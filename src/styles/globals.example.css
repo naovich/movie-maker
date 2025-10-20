@@ -1,0 +1,388 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===================================
+   VARIABLES CSS - Cinema Dark Theme
+   =================================== */
+
+@layer base {
+  :root {
+    /* ============ Backgrounds ============ */
+    --background: 222 84% 5%;           /* #0a0a0f */
+    --background-elevated: 217 33% 8%;  /* #0f1419 */
+    --background-subtle: 220 40% 6%;    /* #0c0d12 */
+
+    /* ============ Foregrounds ============ */
+    --foreground: 210 40% 98%;          /* #f9fafb */
+    --foreground-muted: 217 33% 70%;    /* #a8b3c4 */
+    --foreground-subtle: 217 33% 50%;   /* #6b7894 */
+
+    /* ============ Primary ============ */
+    --primary: 217 91% 60%;             /* #3b82f6 */
+    --primary-hover: 217 91% 50%;       /* #2563eb */
+    --primary-active: 217 91% 40%;      /* #1d4ed8 */
+    --primary-foreground: 0 0% 100%;
+
+    /* ============ Secondary ============ */
+    --secondary: 262 83% 58%;           /* #8b5cf6 */
+    --secondary-hover: 262 83% 48%;     /* #7c3aed */
+    --secondary-foreground: 0 0% 100%;
+
+    /* ============ Semantic Colors ============ */
+    --success: 142 71% 45%;             /* #10b981 */
+    --success-hover: 142 71% 35%;       /* #059669 */
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;              /* #f59e0b */
+    --warning-hover: 38 92% 40%;        /* #d97706 */
+    --warning-foreground: 0 0% 0%;
+
+    --error: 0 72% 51%;                 /* #ef4444 */
+    --error-hover: 0 72% 41%;           /* #dc2626 */
+    --error-foreground: 0 0% 100%;
+
+    --info: 199 89% 48%;                /* #0ea5e9 */
+    --info-hover: 199 89% 38%;          /* #0284c7 */
+    --info-foreground: 0 0% 100%;
+
+    /* ============ Component Colors ============ */
+    --card: 217 33% 10%;
+    --card-hover: 217 33% 12%;
+    --card-foreground: 210 40% 98%;
+
+    --input: 217 33% 8%;
+    --input-border: 217 33% 15%;
+    --input-focus: 217 91% 60%;
+
+    --border: 217 33% 15%;
+    --border-focus: 217 91% 60%;
+
+    --sidebar: 222 84% 5.5%;
+    --header: 222 84% 6%;
+
+    /* ============ shadcn-ui compatibility ============ */
+    --muted: 217 33% 12%;
+    --muted-foreground: 217 33% 70%;
+
+    --accent: 217 33% 15%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --popover: 217 33% 10%;
+    --popover-foreground: 210 40% 98%;
+
+    --ring: 217 91% 60%;
+
+    /* ============ Spacing ============ */
+    --spacing-0: 0;
+    --spacing-1: 0.25rem;   /* 4px */
+    --spacing-2: 0.5rem;    /* 8px */
+    --spacing-3: 0.75rem;   /* 12px */
+    --spacing-4: 1rem;      /* 16px */
+    --spacing-5: 1.25rem;   /* 20px */
+    --spacing-6: 1.5rem;    /* 24px */
+    --spacing-8: 2rem;      /* 32px */
+    --spacing-10: 2.5rem;   /* 40px */
+    --spacing-12: 3rem;     /* 48px */
+    --spacing-16: 4rem;     /* 64px */
+    --spacing-20: 5rem;     /* 80px */
+    --spacing-24: 6rem;     /* 96px */
+
+    /* ============ Border Radius ============ */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-2xl: 20px;
+    --radius-full: 9999px;
+
+    /* ============ Transitions ============ */
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-slow: 350ms;
+
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Future: Light theme support */
+  .light {
+    --background: 0 0% 100%;
+    --foreground: 222 84% 5%;
+    /* ... autres couleurs inversées */
+  }
+}
+
+/* ===================================
+   BASE STYLES
+   =================================== */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background-elevated;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-radius-md;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-border-focus;
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-primary/30 text-foreground;
+  }
+}
+
+/* ===================================
+   COMPONENT UTILITIES
+   =================================== */
+
+@layer components {
+  /* Button variants */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2;
+    @apply px-4 py-2 rounded-md;
+    @apply font-medium text-sm;
+    @apply transition-all duration-normal;
+    @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+  }
+
+  .btn-primary {
+    @apply btn;
+    @apply bg-primary hover:bg-primary-hover active:bg-primary-active;
+    @apply text-primary-foreground;
+    @apply shadow-md hover:shadow-lg;
+  }
+
+  .btn-secondary {
+    @apply btn;
+    @apply bg-transparent hover:bg-card;
+    @apply text-foreground border border-border;
+  }
+
+  .btn-ghost {
+    @apply btn;
+    @apply bg-transparent hover:bg-card/50;
+    @apply text-foreground-muted hover:text-foreground;
+  }
+
+  .btn-destructive {
+    @apply btn;
+    @apply bg-error hover:bg-error-hover;
+    @apply text-error-foreground;
+  }
+
+  .btn-success {
+    @apply btn;
+    @apply bg-success hover:bg-success-hover;
+    @apply text-success-foreground;
+  }
+
+  /* Input styles */
+  .input {
+    @apply w-full;
+    @apply bg-input text-foreground;
+    @apply border border-input-border rounded-md;
+    @apply px-4 py-2.5;
+    @apply transition-all duration-normal;
+    @apply focus:outline-none focus:border-input-focus focus:ring-2 focus:ring-input-focus/20;
+    @apply placeholder:text-foreground-subtle;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .select {
+    @apply input;
+    @apply appearance-none cursor-pointer;
+    @apply pr-10; /* Space for arrow */
+  }
+
+  .textarea {
+    @apply input;
+    @apply resize-none;
+    @apply min-h-[100px];
+  }
+
+  /* Card styles */
+  .card {
+    @apply bg-card border border-border rounded-lg;
+    @apply p-6;
+    @apply shadow-md;
+  }
+
+  .card-interactive {
+    @apply card;
+    @apply hover:bg-card-hover hover:border-border-focus/50;
+    @apply hover:shadow-lg;
+    @apply transition-all duration-normal;
+    @apply cursor-pointer;
+  }
+
+  /* Section styles */
+  .section {
+    @apply py-8 px-6;
+  }
+
+  .section-title {
+    @apply text-2xl font-semibold text-foreground;
+    @apply mb-6;
+  }
+
+  .section-subtitle {
+    @apply text-lg font-medium text-foreground-muted;
+    @apply mb-4;
+  }
+
+  /* Form group */
+  .form-group {
+    @apply flex flex-col gap-2;
+  }
+
+  .form-label {
+    @apply text-sm font-medium text-foreground;
+  }
+
+  .form-hint {
+    @apply text-xs text-foreground-subtle;
+  }
+
+  .form-error {
+    @apply text-xs text-error;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center gap-1;
+    @apply px-2.5 py-0.5;
+    @apply text-xs font-medium;
+    @apply rounded-sm;
+  }
+
+  .badge-primary {
+    @apply badge;
+    @apply bg-primary/10 text-primary;
+    @apply border border-primary/20;
+  }
+
+  .badge-secondary {
+    @apply badge;
+    @apply bg-secondary/10 text-secondary;
+    @apply border border-secondary/20;
+  }
+
+  .badge-success {
+    @apply badge;
+    @apply bg-success/10 text-success;
+    @apply border border-success/20;
+  }
+
+  .badge-error {
+    @apply badge;
+    @apply bg-error/10 text-error;
+    @apply border border-error/20;
+  }
+
+  /* Divider */
+  .divider {
+    @apply border-t border-border;
+    @apply my-6;
+  }
+
+  /* Skeleton loader */
+  .skeleton {
+    @apply bg-muted animate-pulse rounded-md;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    @apply absolute z-50;
+    @apply bg-popover text-popover-foreground;
+    @apply px-3 py-1.5;
+    @apply text-xs rounded-md;
+    @apply border border-border;
+    @apply shadow-lg;
+  }
+
+  /* Drag zone */
+  .drag-zone {
+    @apply border-2 border-dashed border-border;
+    @apply rounded-lg;
+    @apply bg-card;
+    @apply transition-all duration-normal;
+    @apply hover:border-primary hover:bg-primary/5;
+  }
+
+  .drag-zone-active {
+    @apply border-primary bg-primary/10;
+    @apply shadow-glow-primary;
+  }
+}
+
+/* ===================================
+   UTILITY CLASSES
+   =================================== */
+
+@layer utilities {
+  /* Text utilities */
+  .text-gradient-primary {
+    @apply bg-gradient-to-r from-primary to-secondary;
+    @apply bg-clip-text text-transparent;
+  }
+
+  /* Glow effects */
+  .glow-primary {
+    @apply shadow-glow-primary;
+  }
+
+  .glow-secondary {
+    @apply shadow-glow-secondary;
+  }
+
+  /* Glass morphism */
+  .glass {
+    @apply bg-card/50 backdrop-blur-md;
+    @apply border border-border/50;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Smooth scroll */
+  .scroll-smooth {
+    scroll-behavior: smooth;
+  }
+
+  /* Focus visible (for accessibility) */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background;
+  }
+}

@@ -1,0 +1,182 @@
+
+export type GenderType = "male" | "female" | "unspecified";
+
+export type AgeExact =
+  | "birth"
+  | "one_month"
+  | "three_months"
+  | "one_year"
+  | "two_years"
+  | "three_years"
+  | "five_years"
+  | "seven_years"
+  | "ten_years"
+  | "twelve_years"
+  | "fourteen_years"
+  | "sixteen_years"
+  | "eighteen_years"
+  | "twenty_years"
+  | "twenty_five_years"
+  | "thirty_years"
+  | "thirty_five_years"
+  | "forty_years"
+  | "fifty_years"
+  | "sixty_years"
+  | "seventy_years"
+  | "eighty_years"
+  | "ninety_years"
+  | "other";
+
+export type EthnicityType =
+  | "unspecified"
+  | "caucasian"
+  | "swedish"
+  | "slavic"
+  | "spanish"
+  | "latina_latino"
+  | "north_african"
+  | "east_african"
+  | "west_african"
+  | "black_american"
+  | "mixed_black_caucasian"
+  | "asian"
+  | "indian"
+  | "arab"
+  | "other";
+
+
+
+export type HairColor =
+  | "unspecified"
+  | "black"
+  | "dark_brown"
+  | "brown"
+  | "light_brown"
+  | "blonde"
+  | "ash_blonde"
+  | "strawberry_blonde"
+  | "auburn"
+  | "red_natural"
+  | "ginger"
+  | "grey"
+  | "white"
+  | "blue_dark"
+  | "blue_light"
+  | "pink"
+  | "purple"
+  | "green"
+  | "teal"
+  | "orange"
+  | "rainbow"
+  | "silver"
+  | "platinum_blonde"
+  | "rose_gold"
+  | "other";
+
+export type HairLength =
+  | "unspecified"
+  | "bald"
+  | "shaved"
+  | "short"
+  | "medium_length"
+  | "long"
+  | "very_long"
+  | "other";
+
+export type HairStyle =
+  | "unspecified"
+  | "pixie_cut"
+  | "bob_cut"
+  | "lob"
+  | "shag"
+  | "mullet"
+  | "mohawk"
+  | "faux_hawk"
+  | "crew_cut"
+  | "buzz_cut"
+  | "undercut"
+  | "fade"
+  | "taper_cut"
+  | "ponytail"
+  | "bun"
+  | "top_knot"
+  | "pigtails"
+  | "cornrows"
+  | "afro"
+  | "messy"
+  | "slicked_back"
+  | "other";
+
+type HairType =
+  | "unspecified"
+  | "straight"
+  | "wavy"
+  | "curly"
+  | "coiled"
+  | "dreadlocks"
+  | "braided"
+  | "other";
+
+export interface Character {
+  id: string;
+  name: string;
+  gender?: GenderType;
+  age?: AgeExact;
+  physical: CharacterPhysical;
+  ethnicity?: EthnicityType;
+  hair?: HairDetails;
+  description?: string;
+  psychology: CharacterPsychology;
+  clothes: ClothingSet[];
+  relations?: CharacterRelation[];
+  voiceProfile?: VoiceProfile;
+  photos?: {
+    headshot?: string;
+    headShootProfile?: string;
+    fullBody?: string;
+    fullBack?: string;
+  };
+}
+
+export interface VoiceProfile {
+  voiceId?: string
+  tone?: string
+  emotionRange?: string[]
+  accent?: string
+}
+
+export interface ClothingSet {
+  id: string
+  name: string
+  elements: string[]
+  imageRefs?: string[]
+}
+
+export interface HairDetails {
+  type?: HairType;
+  color?: HairColor;
+  length?: HairLength;
+  styleCut?: HairStyle;
+}
+
+export interface CharacterPhysical {
+  gender?: GenderType;
+  ageExact?: AgeExact;
+  ethnicity?: EthnicityType;
+  immutableTraits: string[];
+  defaultOutfit: ClothingSet;
+  visualRefs?: string[];
+}
+
+export interface CharacterPsychology {
+  personality: string[];
+  flaws?: string[];
+  motivations?: string[];
+}
+
+
+export interface CharacterRelation {
+  targetCharacterId: string
+  relationType: string
+  description?: string
+}
