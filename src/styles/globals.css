@@ -1,0 +1,262 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===================================
+   LIGHT THEME - VEED.io Inspired
+   =================================== */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground text-base;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background-secondary;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-md;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-border-hover;
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
+}
+
+/* ===================================
+   COMPONENT UTILITIES
+   =================================== */
+
+@layer components {
+  /* Boutons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2;
+    @apply px-4 py-2 rounded-md;
+    @apply text-sm font-medium;
+    @apply transition-all duration-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2;
+  }
+
+  /* État disabled pour les boutons */
+  .btn:disabled {
+    @apply opacity-50 cursor-not-allowed pointer-events-none;
+    @apply bg-gray-200 text-gray-500 !important;
+    @apply shadow-none !important;
+  }
+
+  .btn-primary {
+    @apply btn;
+    @apply bg-primary hover:bg-primary-hover;
+    @apply text-primary-foreground;
+    @apply shadow-sm hover:shadow-md;
+  }
+
+  .btn-secondary {
+    @apply btn;
+    @apply bg-white hover:bg-background-secondary;
+    @apply text-foreground border border-border;
+    @apply shadow-sm;
+  }
+
+  .btn-ghost {
+    @apply btn;
+    @apply bg-transparent hover:bg-background-secondary;
+    @apply text-foreground-secondary hover:text-foreground;
+    @apply px-3 py-1.5;
+  }
+
+  .btn-destructive {
+    @apply btn;
+    @apply bg-error hover:bg-error/90;
+    @apply text-error-foreground;
+  }
+
+  .btn-success {
+    @apply btn;
+    @apply bg-success hover:bg-success/90;
+    @apply text-success-foreground;
+  }
+
+  /* Inputs - Taille réduite */
+  .input {
+    @apply w-full;
+    @apply bg-white text-foreground text-sm;
+    @apply border border-border rounded-md;
+    @apply px-2.5 py-1.5;
+    @apply transition-all duration-200;
+    @apply focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20;
+    @apply placeholder:text-foreground-tertiary;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Select - Pas d'icône de fond (Radix UI ajoute déjà une icône) */
+  .select {
+    @apply input;
+    @apply appearance-none cursor-pointer;
+  }
+
+  /* Options du select avec fond violet clair au hover */
+  .select option {
+    @apply bg-white text-foreground;
+  }
+
+  .select option:hover,
+  .select option:checked {
+    background-color: #f3efff !important; /* primary-light */
+    color: #8b5cf6 !important; /* primary */
+  }
+
+  .textarea {
+    @apply input;
+    @apply resize-none;
+    @apply min-h-[100px];
+  }
+
+  /* Cards */
+  .card {
+    @apply bg-white border border-border rounded-lg;
+    @apply p-4;
+    @apply shadow-sm;
+  }
+
+  .card-interactive {
+    @apply card;
+    @apply hover:shadow-md hover:border-border-hover;
+    @apply transition-all duration-200;
+    @apply cursor-pointer;
+  }
+
+  /* Sections */
+  .section {
+    @apply py-6 px-4;
+  }
+
+  .section-title {
+    @apply text-2xl font-semibold text-foreground;
+    @apply mb-4;
+  }
+
+  .section-subtitle {
+    @apply text-lg font-medium text-foreground-secondary;
+    @apply mb-3;
+  }
+
+  /* Form group */
+  .form-group {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .form-label {
+    @apply text-sm font-medium text-foreground;
+  }
+
+  .form-hint {
+    @apply text-xs text-foreground-tertiary;
+  }
+
+  .form-error {
+    @apply text-xs text-error;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center gap-1;
+    @apply px-2 py-0.5;
+    @apply text-xs font-medium;
+    @apply rounded;
+  }
+
+  .badge-primary {
+    @apply badge;
+    @apply bg-primary-light text-primary;
+    @apply border border-primary/20;
+  }
+
+  .badge-secondary {
+    @apply badge;
+    @apply bg-background-secondary text-foreground-secondary;
+    @apply border border-border;
+  }
+
+  .badge-success {
+    @apply badge;
+    @apply bg-success-light text-success;
+    @apply border border-success/20;
+  }
+
+  .badge-error {
+    @apply badge;
+    @apply bg-error-light text-error;
+    @apply border border-error/20;
+  }
+
+  /* Divider */
+  .divider {
+    @apply border-t border-border;
+    @apply my-4;
+  }
+
+  /* Skeleton loader */
+  .skeleton {
+    @apply bg-background-secondary animate-pulse rounded-md;
+  }
+
+  /* Drag zone */
+  .drag-zone {
+    @apply border-2 border-dashed border-border;
+    @apply rounded-lg;
+    @apply bg-background-tertiary;
+    @apply transition-all duration-200;
+    @apply hover:border-primary hover:bg-primary-light/30;
+  }
+
+  .drag-zone-active {
+    @apply border-primary bg-primary-light/50;
+  }
+
+  /* Icône dans drag zone - taille fixe */
+  .drag-zone svg {
+    width: 48px !important;
+    height: 48px !important;
+  }
+}
+
+/* ===================================
+   UTILITY CLASSES
+   =================================== */
+
+@layer utilities {
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Focus visible */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2;
+  }
+}
