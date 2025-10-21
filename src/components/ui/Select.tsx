@@ -69,7 +69,8 @@ const SelectContent = React.forwardRef<
       <SelectPrimitive.Viewport
         className={`
           p-1
-          ${position === "popper" ? "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]" : ""}
+          max-h-[300px] overflow-auto
+          ${position === "popper" ? "w-full min-w-[var(--radix-select-trigger-width)]" : ""}
         `}
       >
         {children}

@@ -107,7 +107,7 @@ export type HairStyle =
   | "slicked_back"
   | "other";
 
-type HairType =
+export type HairType =
   | "unspecified"
   | "straight"
   | "wavy"

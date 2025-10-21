@@ -1,0 +1,143 @@
+import { useState, useEffect } from "react"
+import { Plus, Save, Download, Play, Grid3x3 } from "lucide-react"
+import { Button, Card } from "../ui"
+import { useStoryboardStore } from "../../stores/storyboardStore"
+import { useProjectStore } from "../../stores/projectStore"
+import { mockStoryboards } from "../../mocks/storyboards"
+import StoryboardCanvas from "./StoryboardCanvas"
+import StoryboardLibraryPanel from "./StoryboardLibraryPanel"
+
+export default function StoryboardEditorTab() {
+  const { storyboards, currentStoryboard, setCurrentStoryboard, addStoryboard } = useStoryboardStore()
+  const { currentProject } = useProjectStore()
+  const [showLibrary, setShowLibrary] = useState(true)
+
+  // Initialiser avec les données mockées
+  useEffect(() => {
+    if (storyboards.length === 0) {
+      mockStoryboards.forEach((sb) => addStoryboard(sb))
+    }
+    if (!currentStoryboard && storyboards.length > 0) {
+      setCurrentStoryboard(storyboards[0])
+    }
+  }, [])
+
+  const handleCreateStoryboard = () => {
+    const newStoryboard = {
+      id: `storyboard_${Date.now()}`,
+      title: `Nouveau Storyboard ${storyboards.length + 1}`,
+      description: "",
+      projectId: currentProject?.id,
+      video: [],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      tags: [],
+    }
+
+    addStoryboard(newStoryboard)
+    setCurrentStoryboard(newStoryboard)
+  }
+
+  return (
+    <div className="h-full flex flex-col">
+      {/* Toolbar */}
+      <div className="flex items-center justify-between mb-4 pb-4 border-b border-border">
+        <div className="flex items-center gap-3">
+          {/* Sélection du storyboard */}
+          <select
+            value={currentStoryboard?.id || ""}
+            onChange={(e) => {
+              const sb = storyboards.find((s) => s.id === e.target.value)
+              if (sb) setCurrentStoryboard(sb)
+            }}
+            className="px-3 py-2 bg-background border border-border rounded text-sm font-medium text-foreground"
+          >
+            <option value="" disabled>
+              Sélectionner un storyboard
+            </option>
+            {storyboards.map((sb) => (
+              <option key={sb.id} value={sb.id}>
+                {sb.title}
+              </option>
+            ))}
+          </select>
+
+          <Button size="sm" onClick={handleCreateStoryboard}>
+            <Plus className="w-4 h-4 mr-2" />
+            Nouveau
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setShowLibrary(!showLibrary)}
+            className={showLibrary ? "bg-primary/10 text-primary" : ""}
+          >
+            <Grid3x3 className="w-4 h-4 mr-2" />
+            Bibliothèque
+          </Button>
+
+          <Button size="sm" variant="ghost">
+            <Play className="w-4 h-4 mr-2" />
+            Prévisualiser
+          </Button>
+
+          <Button size="sm" variant="secondary">
+            <Save className="w-4 h-4 mr-2" />
+            Sauvegarder
+          </Button>
+
+          <Button size="sm">
+            <Download className="w-4 h-4 mr-2" />
+            Exporter
+          </Button>
+        </div>
+      </div>
+
+      {/* Zone principale */}
+      <div className="flex-1 flex gap-4 overflow-hidden">
+        {/* Panneau gauche - Bibliothèque */}
+        {showLibrary && (
+          <div className="w-80 flex-shrink-0">
+            <StoryboardLibraryPanel />
+          </div>
+        )}
+
+        {/* Canvas central */}
+        <div className="flex-1 overflow-auto">
+          {currentStoryboard ? (
+            <StoryboardCanvas storyboard={currentStoryboard} />
+          ) : (
+            <Card className="p-12 text-center">
+              <div className="max-w-md mx-auto">
+                <Grid3x3 className="w-16 h-16 text-foreground-secondary mx-auto mb-4" />
+                <h4 className="text-lg font-semibold text-foreground mb-2">
+                  Aucun storyboard sélectionné
+                </h4>
+                <p className="text-foreground-secondary mb-6">
+                  Sélectionnez un storyboard existant ou créez-en un nouveau pour commencer.
+                </p>
+                <Button onClick={handleCreateStoryboard}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Créer un storyboard
+                </Button>
+              </div>
+            </Card>
+          )}
+        </div>
+
+        {/* Panneau droit - Propriétés (optionnel pour Phase 0) */}
+        {/* <div className="w-80 flex-shrink-0">
+          <Card>
+            <h4 className="font-semibold text-foreground mb-4">Propriétés</h4>
+            <p className="text-sm text-foreground-secondary">
+              Sélectionnez un élément pour voir ses propriétés
+            </p>
+          </Card>
+        </div> */}
+      </div>
+    </div>
+  )
+}

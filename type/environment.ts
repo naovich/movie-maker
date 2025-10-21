@@ -36,7 +36,7 @@ export interface Environment {
  weather?: WeatherType
  season?: SeasonType
  atmosphere?: AtmosphereType
-  dominantColors?: string;
+  colorPalette?: string;
   ambianceSound?: string;
  lighting?: Lighting
 
