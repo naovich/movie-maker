@@ -1,22 +1,33 @@
-import type { Character } from "../../type/personne"
+import type { Character } from "../../type/personne";
+import { ENABLE_MOCK_DATA } from "../config/mock.config";
 
-export const mockCharacters: Character[] = [
+const mockCharactersData: Character[] = [
   {
     id: "char_hero_001",
     name: "Alex Chen",
     gender: "male",
     age: "thirty_years",
     ethnicity: "asian",
-    description: "Un détective privé au regard perçant et à l'intuition affûtée",
+    description:
+      "Un détective privé au regard perçant et à l'intuition affûtée",
     physical: {
       gender: "male",
       ageExact: "thirty_years",
       ethnicity: "asian",
-      immutableTraits: ["Cicatrice sur la joue gauche", "Yeux noisette", "1m80"],
+      immutableTraits: [
+        "Cicatrice sur la joue gauche",
+        "Yeux noisette",
+        "1m80",
+      ],
       defaultOutfit: {
         id: "outfit_001",
         name: "Tenue de détective",
-        elements: ["Trench coat beige", "Chemise blanche", "Pantalon noir", "Chaussures en cuir"],
+        elements: [
+          "Trench coat beige",
+          "Chemise blanche",
+          "Pantalon noir",
+          "Chaussures en cuir",
+        ],
       },
     },
     hair: {
@@ -54,7 +65,11 @@ export const mockCharacters: Character[] = [
       gender: "female",
       ageExact: "twenty_five_years",
       ethnicity: "latina_latino",
-      immutableTraits: ["Tatouage d'oiseau sur l'avant-bras", "Yeux marron foncé", "1m65"],
+      immutableTraits: [
+        "Tatouage d'oiseau sur l'avant-bras",
+        "Yeux marron foncé",
+        "1m65",
+      ],
       defaultOutfit: {
         id: "outfit_luna_001",
         name: "Style professionnel",
@@ -96,11 +111,21 @@ export const mockCharacters: Character[] = [
       gender: "male",
       ageExact: "fifty_years",
       ethnicity: "caucasian",
-      immutableTraits: ["Cheveux grisonnants", "Regard froid", "1m85", "Posture autoritaire"],
+      immutableTraits: [
+        "Cheveux grisonnants",
+        "Regard froid",
+        "1m85",
+        "Posture autoritaire",
+      ],
       defaultOutfit: {
         id: "outfit_victor_001",
         name: "Costume de luxe",
-        elements: ["Costume trois-pièces noir", "Chemise blanche", "Cravate rouge", "Chaussures italiennes"],
+        elements: [
+          "Costume trois-pièces noir",
+          "Chemise blanche",
+          "Cravate rouge",
+          "Chaussures italiennes",
+        ],
       },
     },
     hair: {
@@ -118,7 +143,11 @@ export const mockCharacters: Character[] = [
       {
         id: "outfit_victor_001",
         name: "Costume de luxe",
-        elements: ["Costume trois-pièces noir", "Chemise blanche", "Cravate rouge"],
+        elements: [
+          "Costume trois-pièces noir",
+          "Chemise blanche",
+          "Cravate rouge",
+        ],
       },
     ],
   },
@@ -137,7 +166,12 @@ export const mockCharacters: Character[] = [
       defaultOutfit: {
         id: "outfit_sarah_001",
         name: "Tenue médicale",
-        elements: ["Blouse blanche", "Chemise bleue", "Pantalon noir", "Chaussures plates"],
+        elements: [
+          "Blouse blanche",
+          "Chemise bleue",
+          "Pantalon noir",
+          "Chaussures plates",
+        ],
       },
     },
     hair: {
@@ -174,7 +208,12 @@ export const mockCharacters: Character[] = [
       defaultOutfit: {
         id: "outfit_marcus_001",
         name: "Style décontracté",
-        elements: ["Veste en jean", "T-shirt blanc", "Pantalon cargo", "Bottines"],
+        elements: [
+          "Veste en jean",
+          "T-shirt blanc",
+          "Pantalon cargo",
+          "Bottines",
+        ],
       },
     },
     hair: {
@@ -196,4 +235,8 @@ export const mockCharacters: Character[] = [
       },
     ],
   },
-]
+];
+
+export const mockCharacters: Character[] = ENABLE_MOCK_DATA
+  ? mockCharactersData
+  : [];

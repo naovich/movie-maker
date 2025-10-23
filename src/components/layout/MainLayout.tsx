@@ -1,14 +1,30 @@
-import { Link, Outlet, useLocation } from "react-router-dom"
-import { Image, Video, Layout } from "lucide-react"
+import { useEffect } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { Image, Video, Layout, Library } from "lucide-react";
+import { useNavigationStore } from "../../stores/navigationStore";
 
 export default function MainLayout() {
-  const location = useLocation()
+  const location = useLocation();
+  const { lastStoryboardPath, setLastStoryboardPath } = useNavigationStore();
+
+  // Sauvegarder le chemin Storyboard actuel quand on navigue dedans
+  useEffect(() => {
+    if (location.pathname.startsWith("/storyboard")) {
+      setLastStoryboardPath(location.pathname);
+    }
+  }, [location.pathname, setLastStoryboardPath]);
 
   const tabs = [
     { path: "/images", label: "Images", icon: Image },
     { path: "/videos", label: "Vidéos", icon: Video },
-    { path: "/storyboard", label: "Storyboard", icon: Layout },
-  ]
+    {
+      path: lastStoryboardPath,
+      label: "Storyboard",
+      icon: Layout,
+      isStoryboard: true,
+    },
+    { path: "/library", label: "Bibliothèque", icon: Library },
+  ];
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -27,8 +43,8 @@ export default function MainLayout() {
         <div className="container mx-auto px-6">
           <div className="flex gap-1">
             {tabs.map((tab) => {
-              const Icon = tab.icon
-              const isActive = location.pathname.startsWith(tab.path)
+              const Icon = tab.icon;
+              const isActive = location.pathname.startsWith(tab.path);
 
               return (
                 <Link
@@ -47,7 +63,7 @@ export default function MainLayout() {
                   <Icon className="w-4 h-4" />
                   {tab.label}
                 </Link>
-              )
+              );
             })}
           </div>
         </div>
@@ -58,5 +74,5 @@ export default function MainLayout() {
         <Outlet />
       </main>
     </div>
-  )
+  );
 }

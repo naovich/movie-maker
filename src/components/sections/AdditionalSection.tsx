@@ -1,12 +1,15 @@
-import { Card, Textarea } from "../ui"
-import { FileText } from "lucide-react"
+import { Card, Textarea } from "../ui";
+import { FileText } from "lucide-react";
 
 interface AdditionalSectionProps {
-  additionalElements?: string
-  onAdditionalElementsChange: (value?: string) => void
+  additionalElements?: string;
+  onAdditionalElementsChange: (value?: string) => void;
 }
 
-export default function AdditionalSection({ additionalElements, onAdditionalElementsChange }: AdditionalSectionProps) {
+export default function AdditionalSection({
+  additionalElements,
+  onAdditionalElementsChange,
+}: AdditionalSectionProps) {
   return (
     <Card>
       <h3 className="font-semibold mb-4 flex items-center gap-2">
@@ -15,10 +18,12 @@ export default function AdditionalSection({ additionalElements, onAdditionalElem
       </h3>
       <Textarea
         value={additionalElements || ""}
-        onChange={(e) => onAdditionalElementsChange(e.target.value || undefined)}
+        onChange={(e) =>
+          onAdditionalElementsChange(e.target.value || undefined)
+        }
         placeholder="Ajoutez des détails supplémentaires, objets, éléments spécifiques à la scène..."
         className="min-h-[80px]"
       />
     </Card>
-  )
+  );
 }

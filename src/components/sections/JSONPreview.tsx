@@ -1,14 +1,14 @@
-import { Card, Button, Modal } from "../ui"
-import { Copy, Save, Code, Shuffle, Sparkles, Trash2 } from "lucide-react"
-import { useState } from "react"
+import { Card, Button, Modal } from "../ui";
+import { Copy, Save, Code, Shuffle, Sparkles, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 interface JSONPreviewProps {
-  jsonData: any
-  onCopy: () => void
-  onSave?: () => void
-  onRandomFill: () => void
-  onEnhanceWithAI: () => void
-  onClearAll: () => void
+  jsonData: any;
+  onCopy: () => void;
+  onSave?: () => void;
+  onRandomFill: () => void;
+  onEnhanceWithAI: () => void;
+  onClearAll: () => void;
 }
 
 export default function JSONPreview({
@@ -17,14 +17,14 @@ export default function JSONPreview({
   onSave,
   onRandomFill,
   onEnhanceWithAI,
-  onClearAll
+  onClearAll,
 }: JSONPreviewProps) {
-  const [showClearModal, setShowClearModal] = useState(false)
+  const [showClearModal, setShowClearModal] = useState(false);
 
   const handleClearConfirm = () => {
-    onClearAll()
-    setShowClearModal(false)
-  }
+    onClearAll();
+    setShowClearModal(false);
+  };
 
   return (
     <>
@@ -95,5 +95,5 @@ export default function JSONPreview({
         variant="destructive"
       />
     </>
-  )
+  );
 }

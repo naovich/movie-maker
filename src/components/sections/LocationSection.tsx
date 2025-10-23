@@ -1,16 +1,28 @@
-import { Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui"
-import { MapPin } from "lucide-react"
-import type { LocationType, TimeOfDayType, PeopleCountType, MoodType } from "../../../type/image"
+import {
+  Card,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui";
+import { MapPin } from "lucide-react";
+import type {
+  LocationType,
+  TimeOfDayType,
+  PeopleCountType,
+  MoodType,
+} from "../../../type/image";
 
 interface LocationSectionProps {
-  location: LocationType
-  time: TimeOfDayType
-  figuresCount: PeopleCountType
-  mode?: MoodType
-  onLocationChange: (value: LocationType) => void
-  onTimeChange: (value: TimeOfDayType) => void
-  onFiguresCountChange: (value: PeopleCountType) => void
-  onModeChange: (value?: MoodType) => void
+  location: LocationType;
+  time: TimeOfDayType;
+  figuresCount: PeopleCountType;
+  mode?: MoodType;
+  onLocationChange: (value: LocationType) => void;
+  onTimeChange: (value: TimeOfDayType) => void;
+  onFiguresCountChange: (value: PeopleCountType) => void;
+  onModeChange: (value?: MoodType) => void;
 }
 
 export default function LocationSection({
@@ -21,7 +33,7 @@ export default function LocationSection({
   onLocationChange,
   onTimeChange,
   onFiguresCountChange,
-  onModeChange
+  onModeChange,
 }: LocationSectionProps) {
   return (
     <Card>
@@ -32,8 +44,13 @@ export default function LocationSection({
       <div className="space-y-3">
         <div className="form-group">
           <label className="form-label">Type de localisation</label>
-          <Select value={location} onValueChange={(v) => onLocationChange(v as LocationType)}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+          <Select
+            value={location}
+            onValueChange={(v) => onLocationChange(v as LocationType)}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="interior">Intérieur</SelectItem>
@@ -49,16 +66,27 @@ export default function LocationSection({
 
         <div className="form-group">
           <label className="form-label">Moment de la journée</label>
-          <Select value={time} onValueChange={(v) => onTimeChange(v as TimeOfDayType)}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+          <Select
+            value={time}
+            onValueChange={(v) => onTimeChange(v as TimeOfDayType)}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
-              <SelectItem value="dawn_sunrise">Aube / Lever du soleil</SelectItem>
+              <SelectItem value="dawn_sunrise">
+                Aube / Lever du soleil
+              </SelectItem>
               <SelectItem value="morning">Matin</SelectItem>
               <SelectItem value="noon_midday">Midi</SelectItem>
               <SelectItem value="afternoon">Après-midi</SelectItem>
-              <SelectItem value="golden_hour_evening">Golden hour / Soirée</SelectItem>
-              <SelectItem value="dusk_sunset">Crépuscule / Coucher du soleil</SelectItem>
+              <SelectItem value="golden_hour_evening">
+                Golden hour / Soirée
+              </SelectItem>
+              <SelectItem value="dusk_sunset">
+                Crépuscule / Coucher du soleil
+              </SelectItem>
               <SelectItem value="twilight">Crépuscule</SelectItem>
               <SelectItem value="night_clear_sky">Nuit claire</SelectItem>
               <SelectItem value="night_starry">Nuit étoilée</SelectItem>
@@ -70,8 +98,13 @@ export default function LocationSection({
 
         <div className="form-group">
           <label className="form-label">Nombre de personnages</label>
-          <Select value={figuresCount} onValueChange={(v) => onFiguresCountChange(v as PeopleCountType)}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+          <Select
+            value={figuresCount}
+            onValueChange={(v) => onFiguresCountChange(v as PeopleCountType)}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="none">Aucun</SelectItem>
@@ -88,8 +121,15 @@ export default function LocationSection({
 
         <div className="form-group">
           <label className="form-label">Ambiance générale</label>
-          <Select value={mode || "unspecified"} onValueChange={(v) => onModeChange(v === "unspecified" ? undefined : v as MoodType)}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+          <Select
+            value={mode || "unspecified"}
+            onValueChange={(v) =>
+              onModeChange(v === "unspecified" ? undefined : (v as MoodType))
+            }
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="happy">Joyeux</SelectItem>
@@ -112,5 +152,5 @@ export default function LocationSection({
         </div>
       </div>
     </Card>
-  )
+  );
 }

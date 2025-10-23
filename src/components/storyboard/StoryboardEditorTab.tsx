@@ -1,26 +1,31 @@
-import { useState, useEffect } from "react"
-import { Plus, Save, Download, Play, Grid3x3 } from "lucide-react"
-import { Button, Card } from "../ui"
-import { useStoryboardStore } from "../../stores/storyboardStore"
-import { useProjectStore } from "../../stores/projectStore"
-import { mockStoryboards } from "../../mocks/storyboards"
-import StoryboardCanvas from "./StoryboardCanvas"
-import StoryboardLibraryPanel from "./StoryboardLibraryPanel"
+import { useState, useEffect } from "react";
+import { Plus, Save, Download, Play, Grid3x3 } from "lucide-react";
+import { Button, Card } from "../ui";
+import { useStoryboardStore } from "../../stores/storyboardStore";
+import { useProjectStore } from "../../stores/projectStore";
+import { mockStoryboards } from "../../mocks/storyboards";
+import StoryboardCanvas from "./StoryboardCanvas";
+import StoryboardLibraryPanel from "./StoryboardLibraryPanel";
 
 export default function StoryboardEditorTab() {
-  const { storyboards, currentStoryboard, setCurrentStoryboard, addStoryboard } = useStoryboardStore()
-  const { currentProject } = useProjectStore()
-  const [showLibrary, setShowLibrary] = useState(true)
+  const {
+    storyboards,
+    currentStoryboard,
+    setCurrentStoryboard,
+    addStoryboard,
+  } = useStoryboardStore();
+  const { currentProject } = useProjectStore();
+  const [showLibrary, setShowLibrary] = useState(true);
 
-  // Initialiser avec les données mockées
+  // Initialiser avec les données mockées si activées
   useEffect(() => {
-    if (storyboards.length === 0) {
-      mockStoryboards.forEach((sb) => addStoryboard(sb))
+    if (storyboards.length === 0 && mockStoryboards.length > 0) {
+      mockStoryboards.forEach((sb) => addStoryboard(sb));
     }
     if (!currentStoryboard && storyboards.length > 0) {
-      setCurrentStoryboard(storyboards[0])
+      setCurrentStoryboard(storyboards[0]);
     }
-  }, [])
+  }, []);
 
   const handleCreateStoryboard = () => {
     const newStoryboard = {
@@ -32,11 +37,11 @@ export default function StoryboardEditorTab() {
       createdAt: new Date(),
       updatedAt: new Date(),
       tags: [],
-    }
+    };
 
-    addStoryboard(newStoryboard)
-    setCurrentStoryboard(newStoryboard)
-  }
+    addStoryboard(newStoryboard);
+    setCurrentStoryboard(newStoryboard);
+  };
 
   return (
     <div className="h-full flex flex-col">
@@ -47,8 +52,8 @@ export default function StoryboardEditorTab() {
           <select
             value={currentStoryboard?.id || ""}
             onChange={(e) => {
-              const sb = storyboards.find((s) => s.id === e.target.value)
-              if (sb) setCurrentStoryboard(sb)
+              const sb = storyboards.find((s) => s.id === e.target.value);
+              if (sb) setCurrentStoryboard(sb);
             }}
             className="px-3 py-2 bg-background border border-border rounded text-sm font-medium text-foreground"
           >
@@ -117,7 +122,8 @@ export default function StoryboardEditorTab() {
                   Aucun storyboard sélectionné
                 </h4>
                 <p className="text-foreground-secondary mb-6">
-                  Sélectionnez un storyboard existant ou créez-en un nouveau pour commencer.
+                  Sélectionnez un storyboard existant ou créez-en un nouveau
+                  pour commencer.
                 </p>
                 <Button onClick={handleCreateStoryboard}>
                   <Plus className="w-4 h-4 mr-2" />
@@ -139,5 +145,5 @@ export default function StoryboardEditorTab() {
         </div> */}
       </div>
     </div>
-  )
+  );
 }

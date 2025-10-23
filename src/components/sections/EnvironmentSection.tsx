@@ -1,13 +1,26 @@
-import { Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Input } from "../ui"
-import { Cloud } from "lucide-react"
-import type { Environment, WeatherType, SeasonType, AtmosphereType } from "../../../type/environment"
+import {
+  Card,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Input,
+} from "../ui";
+import { Cloud } from "lucide-react";
+import type {
+  Environment,
+  WeatherType,
+  SeasonType,
+  AtmosphereType,
+} from "../../../type/environment";
 
 interface EnvironmentSectionProps {
-  environment: Environment
-  onWeatherChange: (value?: WeatherType) => void
-  onSeasonChange: (value?: SeasonType) => void
-  onAtmosphereChange: (value?: AtmosphereType) => void
-  onColorPaletteChange: (value?: string) => void
+  environment: Environment;
+  onWeatherChange: (value?: WeatherType) => void;
+  onSeasonChange: (value?: SeasonType) => void;
+  onAtmosphereChange: (value?: AtmosphereType) => void;
+  onColorPaletteChange: (value?: string) => void;
 }
 
 export default function EnvironmentSection({
@@ -15,7 +28,7 @@ export default function EnvironmentSection({
   onWeatherChange,
   onSeasonChange,
   onAtmosphereChange,
-  onColorPaletteChange
+  onColorPaletteChange,
 }: EnvironmentSectionProps) {
   return (
     <Card>
@@ -28,9 +41,15 @@ export default function EnvironmentSection({
           <label className="form-label">Météo</label>
           <Select
             value={environment.weather || "unspecified"}
-            onValueChange={(v) => onWeatherChange(v === "unspecified" ? undefined : v as WeatherType)}
+            onValueChange={(v) =>
+              onWeatherChange(
+                v === "unspecified" ? undefined : (v as WeatherType),
+              )
+            }
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="sunny">Ensoleillé</SelectItem>
@@ -53,9 +72,15 @@ export default function EnvironmentSection({
           <label className="form-label">Saison</label>
           <Select
             value={environment.season || "unspecified"}
-            onValueChange={(v) => onSeasonChange(v === "unspecified" ? undefined : v as SeasonType)}
+            onValueChange={(v) =>
+              onSeasonChange(
+                v === "unspecified" ? undefined : (v as SeasonType),
+              )
+            }
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="spring">Printemps</SelectItem>
@@ -72,9 +97,15 @@ export default function EnvironmentSection({
           <label className="form-label">Atmosphère</label>
           <Select
             value={environment.atmosphere || "unspecified"}
-            onValueChange={(v) => onAtmosphereChange(v === "unspecified" ? undefined : v as AtmosphereType)}
+            onValueChange={(v) =>
+              onAtmosphereChange(
+                v === "unspecified" ? undefined : (v as AtmosphereType),
+              )
+            }
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="clear">Clair</SelectItem>
@@ -99,5 +130,5 @@ export default function EnvironmentSection({
         </div>
       </div>
     </Card>
-  )
+  );
 }

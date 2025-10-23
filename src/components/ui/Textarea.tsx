@@ -1,9 +1,10 @@
-import * as React from "react"
+import * as React from "react";
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  label?: string
-  hint?: string
-  error?: string
+export interface TextareaProps
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label?: string;
+  hint?: string;
+  error?: string;
 }
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
@@ -19,10 +20,10 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         {hint && !error && <span className="form-hint">{hint}</span>}
         {error && <span className="form-error">{error}</span>}
       </div>
-    )
-  }
-)
+    );
+  },
+);
 
-Textarea.displayName = "Textarea"
+Textarea.displayName = "Textarea";
 
-export { Textarea }
+export { Textarea };

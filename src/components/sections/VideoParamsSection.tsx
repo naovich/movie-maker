@@ -1,15 +1,24 @@
-import { Card, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea } from "../ui"
-import { Video, Music } from "lucide-react"
-import type { Sound } from "../../../type/sound"
+import {
+  Card,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from "../ui";
+import { Video, Music } from "lucide-react";
+import type { Sound } from "../../../type/sound";
 
 interface VideoParamsSectionProps {
-  sound?: Sound
-  startImageUrl?: string
-  endImageUrl?: string
-  onSoundTypeChange: (value: string) => void
-  onSoundDescriptionChange: (value?: string) => void
-  onStartImageUrlChange: (value?: string) => void
-  onEndImageUrlChange: (value?: string) => void
+  sound?: Sound;
+  startImageUrl?: string;
+  endImageUrl?: string;
+  onSoundTypeChange: (value: string) => void;
+  onSoundDescriptionChange: (value?: string) => void;
+  onStartImageUrlChange: (value?: string) => void;
+  onEndImageUrlChange: (value?: string) => void;
 }
 
 export default function VideoParamsSection({
@@ -19,7 +28,7 @@ export default function VideoParamsSection({
   onSoundTypeChange,
   onSoundDescriptionChange,
   onStartImageUrlChange,
-  onEndImageUrlChange
+  onEndImageUrlChange,
 }: VideoParamsSectionProps) {
   return (
     <Card>
@@ -41,7 +50,9 @@ export default function VideoParamsSection({
               value={sound?.type || "unspecified"}
               onValueChange={onSoundTypeChange}
             >
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="unspecified">Non spécifié</SelectItem>
                 <SelectItem value="ambient">Ambiant</SelectItem>
@@ -63,7 +74,9 @@ export default function VideoParamsSection({
             <label className="form-label">Description du son</label>
             <Textarea
               value={sound?.description || ""}
-              onChange={(e) => onSoundDescriptionChange(e.target.value || undefined)}
+              onChange={(e) =>
+                onSoundDescriptionChange(e.target.value || undefined)
+              }
               placeholder="Décrivez l'ambiance sonore souhaitée..."
               className="min-h-[60px]"
             />
@@ -73,10 +86,14 @@ export default function VideoParamsSection({
         {/* Image URLs Section */}
         <div className="space-y-3">
           <div className="form-group">
-            <label className="form-label">Image de départ (URL optionnelle)</label>
+            <label className="form-label">
+              Image de départ (URL optionnelle)
+            </label>
             <Input
               value={startImageUrl || ""}
-              onChange={(e) => onStartImageUrlChange(e.target.value || undefined)}
+              onChange={(e) =>
+                onStartImageUrlChange(e.target.value || undefined)
+              }
               placeholder="https://... ou chemin local"
             />
             <span className="form-hint text-xs">
@@ -98,5 +115,5 @@ export default function VideoParamsSection({
         </div>
       </div>
     </Card>
-  )
+  );
 }

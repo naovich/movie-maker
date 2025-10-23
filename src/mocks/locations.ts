@@ -1,20 +1,21 @@
-import type { Location } from "../stores/storyboardStore"
+import type { Location } from "../../type/location";
+import { ENABLE_MOCK_DATA } from "../config/mock.config";
 
-export const mockLocations: Location[] = [
+const mockLocationsData: Location[] = [
   {
     id: "loc_office_001",
     name: "Bureau du Détective",
-    description: "Un bureau sombre avec des piles de dossiers et une lampe de bureau vintage",
+    description:
+      "Un bureau sombre avec des piles de dossiers et une lampe de bureau vintage",
     type: "interior",
-    imageUrl: "https://images.unsplash.com/photo-1565632963708-60b2ce11ed92?w=800",
     tags: ["bureau", "intérieur", "sombre", "professionnel"],
   },
   {
     id: "loc_street_002",
     name: "Ruelle de Chinatown",
-    description: "Une ruelle étroite avec des néons rouges et des enseignes en chinois",
+    description:
+      "Une ruelle étroite avec des néons rouges et des enseignes en chinois",
     type: "urban",
-    imageUrl: "https://images.unsplash.com/photo-1578070181910-f1e514afdd08?w=800",
     tags: ["extérieur", "urbain", "nuit", "néons"],
   },
   {
@@ -22,7 +23,6 @@ export const mockLocations: Location[] = [
     name: "Appartement Luxueux",
     description: "Un penthouse moderne avec vue panoramique sur la ville",
     type: "interior",
-    imageUrl: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800",
     tags: ["intérieur", "moderne", "luxe", "vue"],
   },
   {
@@ -30,7 +30,6 @@ export const mockLocations: Location[] = [
     name: "Parc Central",
     description: "Un grand parc verdoyant avec des allées bordées d'arbres",
     type: "nature",
-    imageUrl: "https://images.unsplash.com/photo-1516308540548-8936564fbfd8?w=800",
     tags: ["extérieur", "nature", "jour", "paisible"],
   },
   {
@@ -38,15 +37,14 @@ export const mockLocations: Location[] = [
     name: "Entrepôt Abandonné",
     description: "Un vieux entrepôt industriel avec des machines rouillées",
     type: "interior",
-    imageUrl: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?w=800",
     tags: ["intérieur", "industriel", "abandonné", "sombre"],
   },
   {
     id: "loc_restaurant_006",
     name: "Restaurant Japonais",
-    description: "Un restaurant traditionnel avec des lanternes et des tables basses",
+    description:
+      "Un restaurant traditionnel avec des lanternes et des tables basses",
     type: "interior",
-    imageUrl: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800",
     tags: ["intérieur", "restaurant", "japonais", "traditionnel"],
   },
   {
@@ -54,7 +52,6 @@ export const mockLocations: Location[] = [
     name: "Toit d'Immeuble",
     description: "Le toit d'un gratte-ciel avec vue sur la skyline urbaine",
     type: "exterior",
-    imageUrl: "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=800",
     tags: ["extérieur", "urbain", "hauteur", "nuit"],
   },
   {
@@ -62,7 +59,10 @@ export const mockLocations: Location[] = [
     name: "Laboratoire Médical",
     description: "Un laboratoire moderne avec équipement high-tech",
     type: "interior",
-    imageUrl: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800",
     tags: ["intérieur", "scientifique", "moderne", "propre"],
   },
-]
+];
+
+export const mockLocations: Location[] = ENABLE_MOCK_DATA
+  ? mockLocationsData
+  : [];

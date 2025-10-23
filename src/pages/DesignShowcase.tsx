@@ -4,7 +4,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../components/ui/Select"
+} from "../components/ui/Select";
 
 export default function DesignShowcase() {
   return (
@@ -22,7 +22,9 @@ export default function DesignShowcase() {
 
         {/* Palette de couleurs */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-6 text-foreground">Couleurs</h2>
+          <h2 className="text-2xl font-semibold mb-6 text-foreground">
+            Couleurs
+          </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="card p-4">
               <div className="w-full h-20 bg-primary rounded-md mb-3"></div>
@@ -49,10 +51,14 @@ export default function DesignShowcase() {
 
         {/* Boutons */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-6 text-foreground">Boutons</h2>
+          <h2 className="text-2xl font-semibold mb-6 text-foreground">
+            Boutons
+          </h2>
           <div className="space-y-6">
             <div>
-              <p className="text-sm font-medium text-foreground-secondary mb-3">Variantes</p>
+              <p className="text-sm font-medium text-foreground-secondary mb-3">
+                Variantes
+              </p>
               <div className="flex flex-wrap gap-3">
                 <button className="btn-primary">Primary</button>
                 <button className="btn-secondary">Secondary</button>
@@ -62,10 +68,14 @@ export default function DesignShowcase() {
               </div>
             </div>
             <div>
-              <p className="text-sm font-medium text-foreground-secondary mb-3">États</p>
+              <p className="text-sm font-medium text-foreground-secondary mb-3">
+                États
+              </p>
               <div className="flex flex-wrap gap-3">
                 <button className="btn-primary">Normal</button>
-                <button className="btn-primary" disabled>Disabled (gris)</button>
+                <button className="btn-primary" disabled>
+                  Disabled (gris)
+                </button>
               </div>
             </div>
           </div>
@@ -73,21 +83,31 @@ export default function DesignShowcase() {
 
         {/* Inputs */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-6 text-foreground">Formulaires</h2>
+          <h2 className="text-2xl font-semibold mb-6 text-foreground">
+            Formulaires
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="form-group">
               <label className="form-label">Text Input</label>
-              <input type="text" className="input" placeholder="Entrez du texte..." />
+              <input
+                type="text"
+                className="input"
+                placeholder="Entrez du texte..."
+              />
               <span className="form-hint">Ceci est une indication</span>
             </div>
             <div className="form-group">
-              <label className="form-label">Select (options violet clair)</label>
+              <label className="form-label">
+                Select (options violet clair)
+              </label>
               <Select>
                 <SelectTrigger className="select">
                   <SelectValue placeholder="Sélectionnez une option" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="option1">Option 1 - Hover pour voir violet clair</SelectItem>
+                  <SelectItem value="option1">
+                    Option 1 - Hover pour voir violet clair
+                  </SelectItem>
                   <SelectItem value="option2">Option 2</SelectItem>
                   <SelectItem value="option3">Option 3</SelectItem>
                 </SelectContent>
@@ -95,7 +115,10 @@ export default function DesignShowcase() {
             </div>
             <div className="form-group md:col-span-2">
               <label className="form-label">Textarea</label>
-              <textarea className="textarea" placeholder="Description..."></textarea>
+              <textarea
+                className="textarea"
+                placeholder="Description..."
+              ></textarea>
             </div>
           </div>
         </section>
@@ -129,7 +152,9 @@ export default function DesignShowcase() {
 
         {/* Badges */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-6 text-foreground">Badges</h2>
+          <h2 className="text-2xl font-semibold mb-6 text-foreground">
+            Badges
+          </h2>
           <div className="flex flex-wrap gap-2">
             <span className="badge-primary">Primary</span>
             <span className="badge-secondary">Secondary</span>
@@ -140,10 +165,22 @@ export default function DesignShowcase() {
 
         {/* Drag Zone */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-6 text-foreground">Drag & Drop Zone</h2>
+          <h2 className="text-2xl font-semibold mb-6 text-foreground">
+            Drag & Drop Zone
+          </h2>
           <div className="drag-zone p-12 flex flex-col items-center justify-center">
-            <svg className="text-foreground-tertiary mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            <svg
+              className="text-foreground-tertiary mb-3"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+              />
             </svg>
             <p className="text-sm font-medium text-foreground-secondary mb-1">
               Glissez-déposez vos fichiers ici
@@ -156,18 +193,26 @@ export default function DesignShowcase() {
 
         {/* Typographie */}
         <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-6 text-foreground">Typographie</h2>
+          <h2 className="text-2xl font-semibold mb-6 text-foreground">
+            Typographie
+          </h2>
           <div className="space-y-3">
             <p className="text-4xl font-bold">Heading 1 - 32px</p>
             <p className="text-3xl font-semibold">Heading 2 - 24px</p>
             <p className="text-2xl font-semibold">Heading 3 - 20px</p>
             <p className="text-xl font-medium">Heading 4 - 18px</p>
-            <p className="text-base">Base Text - 14px (le texte par défaut de l'app)</p>
-            <p className="text-sm text-foreground-secondary">Small Text - 13px</p>
-            <p className="text-xs text-foreground-tertiary">Extra Small - 12px</p>
+            <p className="text-base">
+              Base Text - 14px (le texte par défaut de l'app)
+            </p>
+            <p className="text-sm text-foreground-secondary">
+              Small Text - 13px
+            </p>
+            <p className="text-xs text-foreground-tertiary">
+              Extra Small - 12px
+            </p>
           </div>
         </section>
       </div>
     </div>
-  )
+  );
 }

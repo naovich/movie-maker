@@ -1,9 +1,9 @@
-import { MapPin, Eye, Edit2, Trash2 } from "lucide-react"
-import { Card } from "../ui"
-import type { Location } from "../../stores/storyboardStore"
+import { MapPin } from "lucide-react";
+import { Card } from "../ui";
+import type { Location } from "../../../type/location";
 
 interface LocationCardProps {
-  location: Location
+  location: Location;
 }
 
 export default function LocationCard({ location }: LocationCardProps) {
@@ -13,9 +13,9 @@ export default function LocationCard({ location }: LocationCardProps) {
       exterior: "🌳",
       urban: "🏙️",
       nature: "🌲",
-    }
-    return icons[type] || "📍"
-  }
+    };
+    return icons[type] || "📍";
+  };
 
   const getTypeLabel = (type: string) => {
     const labels: Record<string, string> = {
@@ -23,19 +23,22 @@ export default function LocationCard({ location }: LocationCardProps) {
       exterior: "Extérieur",
       urban: "Urbain",
       nature: "Nature",
-    }
-    return labels[type] || type
-  }
+    };
+    return labels[type] || type;
+  };
+
+  // Photo à afficher : priorité à photos.main, sinon imageUrl (rétrocompatibilité)
+  const displayPhoto = location.photos?.main || location.imageUrl;
 
   return (
-    <Card className="overflow-hidden hover:shadow-lg transition-shadow group">
+    <Card className="overflow-hidden hover:shadow-lg transition-shadow">
       {/* Image */}
       <div className="h-40 bg-gradient-to-br from-sky-500/20 to-sky-500/5 flex items-center justify-center relative overflow-hidden">
-        {location.imageUrl ? (
+        {displayPhoto ? (
           <img
-            src={location.imageUrl}
+            src={displayPhoto}
             alt={location.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-cover"
           />
         ) : (
           <MapPin className="w-16 h-16 text-sky-500/30" />
@@ -47,19 +50,6 @@ export default function LocationCard({ location }: LocationCardProps) {
             <span>{getTypeIcon(location.type)}</span>
             {getTypeLabel(location.type)}
           </span>
-        </div>
-
-        {/* Actions overlay */}
-        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          <button className="p-2 bg-background rounded shadow-md hover:bg-background-secondary">
-            <Eye className="w-4 h-4 text-foreground" />
-          </button>
-          <button className="p-2 bg-background rounded shadow-md hover:bg-background-secondary">
-            <Edit2 className="w-4 h-4 text-foreground" />
-          </button>
-          <button className="p-2 bg-background rounded shadow-md hover:bg-background-secondary">
-            <Trash2 className="w-4 h-4 text-error" />
-          </button>
         </div>
       </div>
 
@@ -92,5 +82,5 @@ export default function LocationCard({ location }: LocationCardProps) {
         )}
       </div>
     </Card>
-  )
+  );
 }

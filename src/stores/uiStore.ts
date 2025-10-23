@@ -1,12 +1,12 @@
-import { create } from "zustand"
+import { create } from "zustand";
 
 interface UIState {
-  sidebarOpen: boolean
-  libraryPanelOpen: boolean
-  selectedTab: string
-  toggleSidebar: () => void
-  toggleLibraryPanel: () => void
-  setSelectedTab: (tab: string) => void
+  sidebarOpen: boolean;
+  libraryPanelOpen: boolean;
+  selectedTab: string;
+  toggleSidebar: () => void;
+  toggleLibraryPanel: () => void;
+  setSelectedTab: (tab: string) => void;
 }
 
 export const useUIStore = create<UIState>((set) => ({
@@ -25,4 +25,4 @@ export const useUIStore = create<UIState>((set) => ({
     })),
 
   setSelectedTab: (tab) => set({ selectedTab: tab }),
-}))
+}));

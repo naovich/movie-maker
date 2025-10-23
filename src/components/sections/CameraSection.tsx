@@ -1,13 +1,20 @@
-import { Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui"
-import { Camera as CameraIcon } from "lucide-react"
-import type { Camera } from "../../../type/camera"
+import {
+  Card,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui";
+import { Camera as CameraIcon } from "lucide-react";
+import type { Camera } from "../../../type/camera";
 
 interface CameraSectionProps {
-  camera: Camera
-  onCameraAngleChange: (value: string) => void
-  onCameraTypeChange: (value: string) => void
-  onCameraStyleChange: (value: string) => void
-  onMovementChange: (value: string) => void
+  camera: Camera;
+  onCameraAngleChange: (value: string) => void;
+  onCameraTypeChange: (value: string) => void;
+  onCameraStyleChange: (value: string) => void;
+  onMovementChange: (value: string) => void;
 }
 
 export default function CameraSection({
@@ -15,7 +22,7 @@ export default function CameraSection({
   onCameraAngleChange,
   onCameraTypeChange,
   onCameraStyleChange,
-  onMovementChange
+  onMovementChange,
 }: CameraSectionProps) {
   return (
     <Card>
@@ -26,8 +33,13 @@ export default function CameraSection({
       <div className="grid grid-cols-2 gap-3">
         <div className="form-group">
           <label className="form-label">Angle</label>
-          <Select value={camera.cameraAngle} onValueChange={onCameraAngleChange}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+          <Select
+            value={camera.cameraAngle}
+            onValueChange={onCameraAngleChange}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="eye_level">Niveau des yeux</SelectItem>
@@ -44,7 +56,9 @@ export default function CameraSection({
         <div className="form-group">
           <label className="form-label">Type de caméra</label>
           <Select value={camera.cameraType} onValueChange={onCameraTypeChange}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="dslr">DSLR</SelectItem>
@@ -63,8 +77,13 @@ export default function CameraSection({
 
         <div className="form-group">
           <label className="form-label">Style</label>
-          <Select value={camera.cameraStyle} onValueChange={onCameraStyleChange}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+          <Select
+            value={camera.cameraStyle}
+            onValueChange={onCameraStyleChange}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="static">Statique</SelectItem>
@@ -82,7 +101,9 @@ export default function CameraSection({
         <div className="form-group">
           <label className="form-label">Mouvement</label>
           <Select value={camera.movement} onValueChange={onMovementChange}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="static">Statique</SelectItem>
@@ -100,5 +121,5 @@ export default function CameraSection({
         </div>
       </div>
     </Card>
-  )
+  );
 }

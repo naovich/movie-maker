@@ -135,6 +135,7 @@ export interface Character {
     headShootProfile?: string;
     fullBody?: string;
     fullBack?: string;
+    others?: string[]; // Tableau pour les autres photos
   };
 }
 

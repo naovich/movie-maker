@@ -1,9 +1,10 @@
-export { Button } from "./Button"
-export { Input } from "./Input"
-export { Textarea } from "./Textarea"
-export { Card } from "./Card"
-export { Badge } from "./Badge"
-export { default as Modal } from "./Modal"
+export { Button } from "./Button";
+export { Input } from "./Input";
+export { Textarea } from "./Textarea";
+export { Card } from "./Card";
+export { Badge } from "./Badge";
+export { default as Modal } from "./Modal";
+export { default as ImageViewer } from "./ImageViewer";
 export {
   Select,
   SelectGroup,
@@ -13,4 +14,4 @@ export {
   SelectLabel,
   SelectItem,
   SelectSeparator,
-} from "./Select"
+} from "./Select";

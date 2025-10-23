@@ -1,49 +1,52 @@
-import { useState, useEffect } from "react"
-import { Users as UsersIcon, MapPin, Plus, Search } from "lucide-react"
-import { Button, Input, Card } from "../ui"
-import { useStoryboardStore } from "../../stores/storyboardStore"
-import { mockCharacters } from "../../mocks/characters"
-import { mockLocations } from "../../mocks/locations"
-import CharacterCard from "./CharacterCard"
-import LocationCard from "./LocationCard"
+import { useState, useEffect } from "react";
+import { Users as UsersIcon, MapPin, Plus, Search } from "lucide-react";
+import { Button, Input, Card } from "../ui";
+import { useStoryboardStore } from "../../stores/storyboardStore";
+import { mockCharacters } from "../../mocks/characters";
+import { mockLocations } from "../../mocks/locations";
+import CharacterCard from "./CharacterCard";
+import LocationCard from "./LocationCard";
 
-type FilterTab = "all" | "characters" | "locations"
+type FilterTab = "all" | "characters" | "locations";
 
 export default function CharactersLocationsTab() {
-  const { characters, locations, addCharacter, addLocation } = useStoryboardStore()
-  const [filterTab, setFilterTab] = useState<FilterTab>("all")
-  const [searchQuery, setSearchQuery] = useState("")
+  const { characters, locations, addCharacter, addLocation } =
+    useStoryboardStore();
+  const [filterTab, setFilterTab] = useState<FilterTab>("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  // Initialiser avec les données mockées
+  // Initialiser avec les données mockées si activées
   useEffect(() => {
-    if (characters.length === 0) {
-      mockCharacters.forEach((char) => addCharacter(char))
+    if (characters.length === 0 && mockCharacters.length > 0) {
+      mockCharacters.forEach((char) => addCharacter(char));
     }
-    if (locations.length === 0) {
-      mockLocations.forEach((loc) => addLocation(loc))
+    if (locations.length === 0 && mockLocations.length > 0) {
+      mockLocations.forEach((loc) => addLocation(loc));
     }
-  }, [])
+  }, []);
 
   // Filtrage
   const filteredCharacters = characters.filter((char) =>
-    char.name.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+    char.name.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
 
   const filteredLocations = locations.filter(
     (loc) =>
       loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      loc.type.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+      loc.type.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
 
-  const showCharacters = filterTab === "all" || filterTab === "characters"
-  const showLocations = filterTab === "all" || filterTab === "locations"
+  const showCharacters = filterTab === "all" || filterTab === "characters";
+  const showLocations = filterTab === "all" || filterTab === "locations";
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-foreground">Bibliothèque</h3>
+          <h3 className="text-lg font-semibold text-foreground">
+            Bibliothèque
+          </h3>
           <p className="text-sm text-foreground-secondary">
             Gérez vos personnages et lieux pour vos storyboards
           </p>
@@ -125,13 +128,17 @@ export default function CharactersLocationsTab() {
           <div className="flex items-center gap-2">
             <UsersIcon className="w-5 h-5 text-primary" />
             <h4 className="font-semibold text-foreground">Personnages</h4>
-            <span className="text-sm text-foreground-secondary">({filteredCharacters.length})</span>
+            <span className="text-sm text-foreground-secondary">
+              ({filteredCharacters.length})
+            </span>
           </div>
 
           {filteredCharacters.length === 0 ? (
             <Card className="p-8 text-center">
               <p className="text-foreground-secondary">
-                {searchQuery ? "Aucun personnage trouvé" : "Aucun personnage pour le moment"}
+                {searchQuery
+                  ? "Aucun personnage trouvé"
+                  : "Aucun personnage pour le moment"}
               </p>
             </Card>
           ) : (
@@ -150,13 +157,17 @@ export default function CharactersLocationsTab() {
           <div className="flex items-center gap-2">
             <MapPin className="w-5 h-5 text-sky-500" />
             <h4 className="font-semibold text-foreground">Lieux</h4>
-            <span className="text-sm text-foreground-secondary">({filteredLocations.length})</span>
+            <span className="text-sm text-foreground-secondary">
+              ({filteredLocations.length})
+            </span>
           </div>
 
           {filteredLocations.length === 0 ? (
             <Card className="p-8 text-center">
               <p className="text-foreground-secondary">
-                {searchQuery ? "Aucun lieu trouvé" : "Aucun lieu pour le moment"}
+                {searchQuery
+                  ? "Aucun lieu trouvé"
+                  : "Aucun lieu pour le moment"}
               </p>
             </Card>
           ) : (
@@ -169,5 +180,5 @@ export default function CharactersLocationsTab() {
         </div>
       )}
     </div>
-  )
+  );
 }

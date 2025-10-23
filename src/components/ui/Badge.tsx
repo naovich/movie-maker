@@ -1,8 +1,8 @@
-import * as React from "react"
+import * as React from "react";
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: "primary" | "secondary" | "success" | "error"
-  children: React.ReactNode
+  variant?: "primary" | "secondary" | "success" | "error";
+  children: React.ReactNode;
 }
 
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
@@ -12,7 +12,7 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
       secondary: "badge-secondary",
       success: "badge-success",
       error: "badge-error",
-    }
+    };
 
     return (
       <span
@@ -22,10 +22,10 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
       >
         {children}
       </span>
-    )
-  }
-)
+    );
+  },
+);
 
-Badge.displayName = "Badge"
+Badge.displayName = "Badge";
 
-export { Badge }
+export { Badge };

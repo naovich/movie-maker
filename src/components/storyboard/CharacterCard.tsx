@@ -1,34 +1,34 @@
-import { User, Eye, Edit2, Trash2 } from "lucide-react"
-import { Card } from "../ui"
-import type { Character } from "../../../type/personne"
+import { User } from "lucide-react";
+import { Card } from "../ui";
+import type { Character } from "../../../type/personne";
 
 interface CharacterCardProps {
-  character: Character
+  character: Character;
 }
 
 export default function CharacterCard({ character }: CharacterCardProps) {
   const getAgeLabel = (age?: string) => {
-    if (!age) return "Non spécifié"
+    if (!age) return "Non spécifié";
     const labels: Record<string, string> = {
       twenty_five_years: "25 ans",
       thirty_years: "30 ans",
       thirty_five_years: "35 ans",
       forty_years: "40 ans",
       fifty_years: "50 ans",
-    }
-    return labels[age] || age.replace(/_/g, " ")
-  }
+    };
+    return labels[age] || age.replace(/_/g, " ");
+  };
 
   const getGenderIcon = (gender?: string) => {
-    if (gender === "male") return "♂"
-    if (gender === "female") return "♀"
-    return "○"
-  }
+    if (gender === "male") return "♂";
+    if (gender === "female") return "♀";
+    return "○";
+  };
 
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">
       {/* Header avec photo ou icône */}
-      <div className="h-48 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center relative">
+      <div className="h-48 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
         {character.photos?.headshot ? (
           <img
             src={character.photos.headshot}
@@ -38,19 +38,6 @@ export default function CharacterCard({ character }: CharacterCardProps) {
         ) : (
           <User className="w-20 h-20 text-primary/30" />
         )}
-
-        {/* Actions overlay */}
-        <div className="absolute top-2 right-2 flex gap-1 opacity-0 hover:opacity-100 transition-opacity">
-          <button className="p-2 bg-background rounded shadow-md hover:bg-background-secondary">
-            <Eye className="w-4 h-4 text-foreground" />
-          </button>
-          <button className="p-2 bg-background rounded shadow-md hover:bg-background-secondary">
-            <Edit2 className="w-4 h-4 text-foreground" />
-          </button>
-          <button className="p-2 bg-background rounded shadow-md hover:bg-background-secondary">
-            <Trash2 className="w-4 h-4 text-error" />
-          </button>
-        </div>
       </div>
 
       {/* Informations */}
@@ -85,14 +72,15 @@ export default function CharacterCard({ character }: CharacterCardProps) {
           )}
         </div>
 
-        {character.psychology && character.psychology.personality.length > 0 && (
-          <div className="pt-2 border-t border-border">
-            <p className="text-xs text-foreground-secondary">
-              {character.psychology.personality.slice(0, 3).join(" • ")}
-            </p>
-          </div>
-        )}
+        {character.psychology &&
+          character.psychology.personality.length > 0 && (
+            <div className="pt-2 border-t border-border">
+              <p className="text-xs text-foreground-secondary">
+                {character.psychology.personality.slice(0, 3).join(" • ")}
+              </p>
+            </div>
+          )}
       </div>
     </Card>
-  )
+  );
 }

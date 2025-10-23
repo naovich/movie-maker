@@ -1,6 +1,6 @@
-import MediaBuilder from "../components/MediaBuilder"
-import { videoConfig } from "../configs/videoConfig"
+import MediaBuilder from "../components/MediaBuilder";
+import { videoConfig } from "../configs/videoConfig";
 
 export default function VideoBuilderPage() {
-  return <MediaBuilder config={videoConfig} />
+  return <MediaBuilder config={videoConfig} />;
 }

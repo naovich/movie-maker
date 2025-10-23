@@ -1,14 +1,21 @@
-import { Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui"
-import { Palette } from "lucide-react"
-import type { ArtisticStyleType, AspectRatioType } from "../../../type/image"
+import {
+  Card,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui";
+import { Palette } from "lucide-react";
+import type { ArtisticStyleType, AspectRatioType } from "../../../type/image";
 
 interface StyleSectionProps {
-  artisticStyle?: ArtisticStyleType
-  aspectRatio?: AspectRatioType
-  colorGrading: string
-  onArtisticStyleChange: (value?: ArtisticStyleType) => void
-  onAspectRatioChange: (value?: AspectRatioType) => void
-  onColorGradingChange: (value: string) => void
+  artisticStyle?: ArtisticStyleType;
+  aspectRatio?: AspectRatioType;
+  colorGrading: string;
+  onArtisticStyleChange: (value?: ArtisticStyleType) => void;
+  onAspectRatioChange: (value?: AspectRatioType) => void;
+  onColorGradingChange: (value: string) => void;
 }
 
 export default function StyleSection({
@@ -17,7 +24,7 @@ export default function StyleSection({
   colorGrading,
   onArtisticStyleChange,
   onAspectRatioChange,
-  onColorGradingChange
+  onColorGradingChange,
 }: StyleSectionProps) {
   return (
     <Card>
@@ -30,9 +37,15 @@ export default function StyleSection({
           <label className="form-label">Style artistique</label>
           <Select
             value={artisticStyle || "unspecified"}
-            onValueChange={(v) => onArtisticStyleChange(v === "unspecified" ? undefined : v as ArtisticStyleType)}
+            onValueChange={(v) =>
+              onArtisticStyleChange(
+                v === "unspecified" ? undefined : (v as ArtisticStyleType),
+              )
+            }
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="photorealistic">Photoréaliste</SelectItem>
@@ -57,9 +70,15 @@ export default function StyleSection({
           <label className="form-label">Aspect Ratio</label>
           <Select
             value={aspectRatio || "unspecified"}
-            onValueChange={(v) => onAspectRatioChange(v === "unspecified" ? undefined : v as AspectRatioType)}
+            onValueChange={(v) =>
+              onAspectRatioChange(
+                v === "unspecified" ? undefined : (v as AspectRatioType),
+              )
+            }
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
               <SelectItem value="1:1">1:1 (Carré)</SelectItem>
@@ -77,10 +96,14 @@ export default function StyleSection({
         <div className="form-group">
           <label className="form-label">Étalonnage / Color Grading</label>
           <Select value={colorGrading} onValueChange={onColorGradingChange}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="unspecified">Non spécifié</SelectItem>
-              <SelectItem value="cinematic_teal_orange">Cinematic teal/orange</SelectItem>
+              <SelectItem value="cinematic_teal_orange">
+                Cinematic teal/orange
+              </SelectItem>
               <SelectItem value="vintage_film">Vintage film</SelectItem>
               <SelectItem value="bleach_bypass">Bleach bypass</SelectItem>
               <SelectItem value="monochrome_noir">Monochrome noir</SelectItem>
@@ -93,5 +116,5 @@ export default function StyleSection({
         </div>
       </div>
     </Card>
-  )
+  );
 }

@@ -1,9 +1,10 @@
-import * as React from "react"
+import * as React from "react";
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: string
-  hint?: string
-  error?: string
+export interface InputProps
+  extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  hint?: string;
+  error?: string;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -19,10 +20,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {hint && !error && <span className="form-hint">{hint}</span>}
         {error && <span className="form-error">{error}</span>}
       </div>
-    )
-  }
-)
+    );
+  },
+);
 
-Input.displayName = "Input"
+Input.displayName = "Input";
 
-export { Input }
+export { Input };

@@ -1,15 +1,15 @@
-import { X } from "lucide-react"
-import { Button } from "./Button"
+import { X } from "lucide-react";
+import { Button } from "./Button";
 
 interface ModalProps {
-  isOpen: boolean
-  onClose: () => void
-  onConfirm: () => void
-  title: string
-  description: string
-  confirmText?: string
-  cancelText?: string
-  variant?: "destructive" | "primary"
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  title: string;
+  description: string;
+  confirmText?: string;
+  cancelText?: string;
+  variant?: "destructive" | "primary";
 }
 
 export default function Modal({
@@ -20,9 +20,9 @@ export default function Modal({
   description,
   confirmText = "Confirmer",
   cancelText = "Annuler",
-  variant = "primary"
+  variant = "primary",
 }: ModalProps) {
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -41,13 +41,9 @@ export default function Modal({
           <X className="w-5 h-5" />
         </button>
 
-        <h3 className="text-lg font-semibold text-foreground mb-2">
-          {title}
-        </h3>
+        <h3 className="text-lg font-semibold text-foreground mb-2">{title}</h3>
 
-        <p className="text-sm text-foreground-secondary mb-6">
-          {description}
-        </p>
+        <p className="text-sm text-foreground-secondary mb-6">{description}</p>
 
         <div className="flex gap-3 justify-end">
           <Button variant="ghost" onClick={onClose}>
@@ -59,5 +55,5 @@ export default function Modal({
         </div>
       </div>
     </div>
-  )
+  );
 }

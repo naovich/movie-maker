@@ -1,14 +1,19 @@
-import { Card, Input } from "../ui"
-import { Info } from "lucide-react"
+import { Card, Input } from "../ui";
+import { Info } from "lucide-react";
 
 interface InfoSectionProps {
-  title: string
-  description: string
-  onTitleChange: (value: string) => void
-  onDescriptionChange: (value: string) => void
+  title: string;
+  description: string;
+  onTitleChange: (value: string) => void;
+  onDescriptionChange: (value: string) => void;
 }
 
-export default function InfoSection({ title, description, onTitleChange, onDescriptionChange }: InfoSectionProps) {
+export default function InfoSection({
+  title,
+  description,
+  onTitleChange,
+  onDescriptionChange,
+}: InfoSectionProps) {
   return (
     <Card>
       <h3 className="font-semibold mb-4 flex items-center gap-2">
@@ -16,7 +21,8 @@ export default function InfoSection({ title, description, onTitleChange, onDescr
         Informations de base
       </h3>
       <p className="text-xs text-foreground-tertiary mb-3">
-        Ces champs sont pour la base de données et n'apparaîtront pas dans le JSON
+        Ces champs sont pour la base de données et n'apparaîtront pas dans le
+        JSON
       </p>
       <div className="space-y-3">
         <Input
@@ -33,5 +39,5 @@ export default function InfoSection({ title, description, onTitleChange, onDescr
         />
       </div>
     </Card>
-  )
+  );
 }

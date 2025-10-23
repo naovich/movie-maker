@@ -1,52 +1,62 @@
-import { useState } from "react"
-import { Plus, PlayCircle, Trash2, MoveHorizontal, Image as ImageIcon } from "lucide-react"
-import { Card, Button } from "../ui"
-import type { Storyboard } from "../../../type/storyboard"
-import type { Video } from "../../../type/video"
+import { useState } from "react";
+import {
+  Plus,
+  PlayCircle,
+  Trash2,
+  MoveHorizontal,
+  Image as ImageIcon,
+} from "lucide-react";
+import { Card, Button } from "../ui";
+import type { Storyboard } from "../../../type/storyboard";
+import type { Video } from "../../../type/video";
 
 interface StoryboardCanvasProps {
-  storyboard: Storyboard
+  storyboard: Storyboard;
 }
 
-export default function StoryboardCanvas({ storyboard }: StoryboardCanvasProps) {
-  const [selectedSceneIndex, setSelectedSceneIndex] = useState<number | null>(null)
-  const [scenes, setScenes] = useState<Video[]>(storyboard.video)
+export default function StoryboardCanvas({
+  storyboard,
+}: StoryboardCanvasProps) {
+  const [selectedSceneIndex, setSelectedSceneIndex] = useState<number | null>(
+    null,
+  );
+  const [scenes, setScenes] = useState<Video[]>(storyboard.video);
 
   const handleDrop = (e: React.DragEvent, targetIndex: number) => {
-    e.preventDefault()
-    e.stopPropagation()
+    e.preventDefault();
+    e.stopPropagation();
 
-    const sceneData = e.dataTransfer.getData("scene")
-    if (!sceneData) return
+    const sceneData = e.dataTransfer.getData("scene");
+    if (!sceneData) return;
 
     try {
-      const scene = JSON.parse(sceneData)
-      const newScenes = [...scenes]
-      newScenes.splice(targetIndex, 0, scene)
-      setScenes(newScenes)
+      const scene = JSON.parse(sceneData);
+      const newScenes = [...scenes];
+      newScenes.splice(targetIndex, 0, scene);
+      setScenes(newScenes);
     } catch (error) {
-      console.error("Error parsing scene data:", error)
+      console.error("Error parsing scene data:", error);
     }
-  }
+  };
 
   const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault()
-    e.dataTransfer.dropEffect = "copy"
-  }
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  };
 
   const removeScene = (index: number) => {
-    setScenes(scenes.filter((_, i) => i !== index))
+    setScenes(scenes.filter((_, i) => i !== index));
     if (selectedSceneIndex === index) {
-      setSelectedSceneIndex(null)
+      setSelectedSceneIndex(null);
     }
-  }
+  };
 
   const moveScene = (fromIndex: number, toIndex: number) => {
-    const newScenes = [...scenes]
-    const [movedScene] = newScenes.splice(fromIndex, 1)
-    newScenes.splice(toIndex, 0, movedScene)
-    setScenes(newScenes)
-  }
+    const newScenes = [...scenes];
+    const [movedScene] = newScenes.splice(fromIndex, 1);
+    newScenes.splice(toIndex, 0, movedScene);
+    setScenes(newScenes);
+  };
 
   return (
     <div className="space-y-6">
@@ -54,16 +64,25 @@ export default function StoryboardCanvas({ storyboard }: StoryboardCanvasProps) 
       <Card className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-foreground">{storyboard.title}</h3>
+            <h3 className="text-lg font-semibold text-foreground">
+              {storyboard.title}
+            </h3>
             {storyboard.description && (
-              <p className="text-sm text-foreground-secondary mt-1">{storyboard.description}</p>
+              <p className="text-sm text-foreground-secondary mt-1">
+                {storyboard.description}
+              </p>
             )}
             <div className="flex items-center gap-4 mt-3 text-xs text-foreground-secondary">
-              <span>{scenes.length} scène{scenes.length > 1 ? "s" : ""}</span>
+              <span>
+                {scenes.length} scène{scenes.length > 1 ? "s" : ""}
+              </span>
               {storyboard.tags && storyboard.tags.length > 0 && (
                 <div className="flex gap-1">
                   {storyboard.tags.map((tag) => (
-                    <span key={tag} className="px-2 py-0.5 bg-primary/10 text-primary rounded">
+                    <span
+                      key={tag}
+                      className="px-2 py-0.5 bg-primary/10 text-primary rounded"
+                    >
                       {tag}
                     </span>
                   ))}
@@ -78,7 +97,9 @@ export default function StoryboardCanvas({ storyboard }: StoryboardCanvasProps) 
       <div className="bg-background-secondary/30 rounded-lg p-6">
         <div className="flex items-center gap-2 mb-4">
           <div className="h-1 flex-1 bg-primary/20 rounded"></div>
-          <span className="text-xs font-medium text-foreground-secondary">Timeline</span>
+          <span className="text-xs font-medium text-foreground-secondary">
+            Timeline
+          </span>
           <div className="h-1 flex-1 bg-primary/20 rounded"></div>
         </div>
 
@@ -101,7 +122,10 @@ export default function StoryboardCanvas({ storyboard }: StoryboardCanvasProps) 
             {/* Scènes avec espaces pour transitions */}
             <div className="flex items-start gap-4 flex-wrap">
               {scenes.map((scene, index) => (
-                <div key={`${scene.id}-${index}`} className="flex items-center gap-2">
+                <div
+                  key={`${scene.id}-${index}`}
+                  className="flex items-center gap-2"
+                >
                   {/* Zone de drop avant la scène */}
                   <div
                     onDrop={(e) => handleDrop(e, index)}
@@ -171,8 +195,8 @@ export default function StoryboardCanvas({ storyboard }: StoryboardCanvasProps) 
                       <div className="bg-background border-t border-border p-2 flex gap-1">
                         <button
                           onClick={(e) => {
-                            e.stopPropagation()
-                            if (index > 0) moveScene(index, index - 1)
+                            e.stopPropagation();
+                            if (index > 0) moveScene(index, index - 1);
                           }}
                           disabled={index === 0}
                           className="flex-1 p-1 hover:bg-background-secondary rounded disabled:opacity-30 disabled:cursor-not-allowed"
@@ -183,8 +207,8 @@ export default function StoryboardCanvas({ storyboard }: StoryboardCanvasProps) 
 
                         <button
                           onClick={(e) => {
-                            e.stopPropagation()
-                            alert("Prévisualisation mockée pour Phase 0")
+                            e.stopPropagation();
+                            alert("Prévisualisation mockée pour Phase 0");
                           }}
                           className="flex-1 p-1 hover:bg-background-secondary rounded"
                           title="Prévisualiser"
@@ -194,8 +218,9 @@ export default function StoryboardCanvas({ storyboard }: StoryboardCanvasProps) 
 
                         <button
                           onClick={(e) => {
-                            e.stopPropagation()
-                            if (index < scenes.length - 1) moveScene(index, index + 1)
+                            e.stopPropagation();
+                            if (index < scenes.length - 1)
+                              moveScene(index, index + 1);
                           }}
                           disabled={index === scenes.length - 1}
                           className="flex-1 p-1 hover:bg-background-secondary rounded disabled:opacity-30 disabled:cursor-not-allowed"
@@ -206,9 +231,9 @@ export default function StoryboardCanvas({ storyboard }: StoryboardCanvasProps) 
 
                         <button
                           onClick={(e) => {
-                            e.stopPropagation()
+                            e.stopPropagation();
                             if (confirm("Supprimer cette scène ?")) {
-                              removeScene(index)
+                              removeScene(index);
                             }
                           }}
                           className="flex-1 p-1 hover:bg-background-secondary rounded"
@@ -266,11 +291,13 @@ export default function StoryboardCanvas({ storyboard }: StoryboardCanvasProps) 
             <p className="text-xs text-foreground-secondary">Vidéos</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-foreground">~{scenes.length * 3}s</p>
+            <p className="text-2xl font-bold text-foreground">
+              ~{scenes.length * 3}s
+            </p>
             <p className="text-xs text-foreground-secondary">Durée estimée</p>
           </div>
         </div>
       </Card>
     </div>
-  )
+  );
 }

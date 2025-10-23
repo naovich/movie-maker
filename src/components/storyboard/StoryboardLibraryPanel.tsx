@@ -1,11 +1,11 @@
-import { useState } from "react"
-import { Image as ImageIcon, Video as VideoIcon, Search } from "lucide-react"
-import { Card, Input } from "../ui"
-import { useStoryboardStore } from "../../stores/storyboardStore"
+import { useState } from "react";
+import { Image as ImageIcon, Video as VideoIcon, Search } from "lucide-react";
+import { Card, Input } from "../ui";
+import { useStoryboardStore } from "../../stores/storyboardStore";
 
 export default function StoryboardLibraryPanel() {
-  const { storyboards } = useStoryboardStore()
-  const [searchQuery, setSearchQuery] = useState("")
+  const { storyboards } = useStoryboardStore();
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Collecter toutes les images/vidéos de tous les storyboards
   const allScenes = storyboards.flatMap((sb) =>
@@ -13,24 +13,26 @@ export default function StoryboardLibraryPanel() {
       ...v,
       storyboardTitle: sb.title,
       storyboardId: sb.id,
-    }))
-  )
+    })),
+  );
 
   const filteredScenes = allScenes.filter(
     (scene) =>
       scene.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      scene.storyboardTitle.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+      scene.storyboardTitle.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
 
   const handleDragStart = (e: React.DragEvent, scene: any) => {
-    e.dataTransfer.setData("scene", JSON.stringify(scene))
-    e.dataTransfer.effectAllowed = "copy"
-  }
+    e.dataTransfer.setData("scene", JSON.stringify(scene));
+    e.dataTransfer.effectAllowed = "copy";
+  };
 
   return (
     <Card className="h-full flex flex-col">
       <div className="p-4 border-b border-border">
-        <h4 className="font-semibold text-foreground mb-3">Bibliothèque de scènes</h4>
+        <h4 className="font-semibold text-foreground mb-3">
+          Bibliothèque de scènes
+        </h4>
 
         <div className="relative">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-foreground-secondary" />
@@ -87,7 +89,9 @@ export default function StoryboardLibraryPanel() {
 
               {/* Info */}
               <div className="p-2">
-                <p className="text-xs font-medium text-foreground line-clamp-1">{scene.title}</p>
+                <p className="text-xs font-medium text-foreground line-clamp-1">
+                  {scene.title}
+                </p>
                 <p className="text-xs text-foreground-secondary line-clamp-1">
                   {scene.storyboardTitle}
                 </p>
@@ -100,9 +104,10 @@ export default function StoryboardLibraryPanel() {
       {/* Compteur */}
       <div className="p-3 border-t border-border bg-background-secondary/30">
         <p className="text-xs text-foreground-secondary text-center">
-          {filteredScenes.length} scène{filteredScenes.length > 1 ? "s" : ""} disponible{filteredScenes.length > 1 ? "s" : ""}
+          {filteredScenes.length} scène{filteredScenes.length > 1 ? "s" : ""}{" "}
+          disponible{filteredScenes.length > 1 ? "s" : ""}
         </p>
       </div>
     </Card>
-  )
+  );
 }

@@ -1,8 +1,8 @@
-import * as React from "react"
+import * as React from "react";
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
-  interactive?: boolean
-  children: React.ReactNode
+  interactive?: boolean;
+  children: React.ReactNode;
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
@@ -15,10 +15,10 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       >
         {children}
       </div>
-    )
-  }
-)
+    );
+  },
+);
 
-Card.displayName = "Card"
+Card.displayName = "Card";
 
-export { Card }
+export { Card };

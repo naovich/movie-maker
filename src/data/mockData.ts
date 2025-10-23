@@ -1,60 +1,68 @@
-import type { Project } from "../../type/project"
-import type { LibraryItem } from "../../type/library"
-import type { Personne } from "../../type/personne"
-import type { Environment } from "../../type/environment"
+import type { Project } from "../../type/project";
+import type { LibraryItem } from "../../type/library";
+import type { Personne } from "../../type/personne";
+import type { Environment } from "../../type/environment";
+import { ENABLE_MOCK_DATA } from "../config/mock.config";
 
 // Mock Characters
-export const mockCharacters: Personne[] = [
+const mockCharactersData: Personne[] = [
   {
     id: "char-1",
     name: "Alice",
     description: "Une jeune femme brune, cheveux longs, yeux verts, 25 ans",
     tags: ["protagoniste", "femme", "jeune"],
-    prompt: "young woman with long brown hair, green eyes, casual modern clothing, photorealistic",
+    prompt:
+      "young woman with long brown hair, green eyes, casual modern clothing, photorealistic",
   },
   {
     id: "char-2",
     name: "Bob",
     description: "Un homme d'affaires, costume gris, lunettes, 40 ans",
     tags: ["antagoniste", "homme", "adulte"],
-    prompt: "middle-aged businessman in grey suit, glasses, professional, photorealistic",
+    prompt:
+      "middle-aged businessman in grey suit, glasses, professional, photorealistic",
   },
   {
     id: "char-3",
     name: "Charlie",
     description: "Un enfant joueur, t-shirt rouge, souriant, 8 ans",
     tags: ["enfant", "garçon", "secondaire"],
-    prompt: "8 year old boy with red t-shirt, playful expression, joyful, photorealistic",
+    prompt:
+      "8 year old boy with red t-shirt, playful expression, joyful, photorealistic",
   },
-]
+];
 
 // Mock Environments
-export const mockEnvironments: Environment[] = [
+const mockEnvironmentsData: Environment[] = [
   {
     id: "env-1",
     name: "Bureau moderne",
     description: "Un bureau moderne avec grandes fenêtres, vue sur la ville",
     tags: ["intérieur", "professionnel", "moderne"],
-    prompt: "modern office with large windows, city view, minimalist design, bright lighting, photorealistic",
+    prompt:
+      "modern office with large windows, city view, minimalist design, bright lighting, photorealistic",
   },
   {
     id: "env-2",
     name: "Parc ensoleillé",
     description: "Un parc verdoyant avec arbres et bancs, journée ensoleillée",
     tags: ["extérieur", "nature", "jour"],
-    prompt: "sunny park with green trees, benches, blue sky, summer day, photorealistic",
+    prompt:
+      "sunny park with green trees, benches, blue sky, summer day, photorealistic",
   },
   {
     id: "env-3",
     name: "Café cosy",
-    description: "Un petit café chaleureux avec tables en bois et décoration vintage",
+    description:
+      "Un petit café chaleureux avec tables en bois et décoration vintage",
     tags: ["intérieur", "café", "chaleureux"],
-    prompt: "cozy coffee shop interior, wooden tables, vintage decoration, warm lighting, photorealistic",
+    prompt:
+      "cozy coffee shop interior, wooden tables, vintage decoration, warm lighting, photorealistic",
   },
-]
+];
 
 // Mock Library Items
-export const mockLibraryItems: LibraryItem[] = [
+const mockLibraryItemsData: LibraryItem[] = [
   {
     id: "lib-1",
     type: "image",
@@ -103,10 +111,10 @@ export const mockLibraryItems: LibraryItem[] = [
     source: "imported",
     usageCount: 1,
   },
-]
+];
 
 // Mock Projects
-export const mockProjects: Project[] = [
+const mockProjectsData: Project[] = [
   {
     id: "proj-1",
     name: "Court-métrage - La Rencontre",
@@ -117,7 +125,8 @@ export const mockProjects: Project[] = [
   {
     id: "proj-2",
     name: "Publicité - Nouveau produit",
-    description: "Vidéo publicitaire pour le lancement d'un nouveau produit tech",
+    description:
+      "Vidéo publicitaire pour le lancement d'un nouveau produit tech",
     createdAt: new Date("2024-01-12"),
     updatedAt: new Date("2024-01-19"),
   },
@@ -128,4 +137,15 @@ export const mockProjects: Project[] = [
     createdAt: new Date("2024-01-14"),
     updatedAt: new Date("2024-01-18"),
   },
-]
+];
+
+export const mockCharacters: Personne[] = ENABLE_MOCK_DATA
+  ? mockCharactersData
+  : [];
+export const mockEnvironments: Environment[] = ENABLE_MOCK_DATA
+  ? mockEnvironmentsData
+  : [];
+export const mockLibraryItems: LibraryItem[] = ENABLE_MOCK_DATA
+  ? mockLibraryItemsData
+  : [];
+export const mockProjects: Project[] = ENABLE_MOCK_DATA ? mockProjectsData : [];

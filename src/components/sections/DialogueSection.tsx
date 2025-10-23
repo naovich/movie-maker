@@ -1,15 +1,35 @@
-import { useState } from "react"
-import { Card, Button, Input, Textarea, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui"
-import { MessageSquare, Plus, ChevronDown, ChevronUp, Trash2 } from "lucide-react"
-import type { DialogueLine } from "../../../type/video"
-import type { MoodExpression, CharacterInScene } from "../../../type/image"
+import { useState } from "react";
+import {
+  Card,
+  Button,
+  Input,
+  Textarea,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui";
+import {
+  MessageSquare,
+  Plus,
+  ChevronDown,
+  ChevronUp,
+  Trash2,
+} from "lucide-react";
+import type { DialogueLine } from "../../../type/video";
+import type { MoodExpression, CharacterInScene } from "../../../type/image";
 
 interface DialogueSectionProps {
-  dialogues: DialogueLine[]
-  characters?: CharacterInScene[]
-  onAddDialogue: () => void
-  onRemoveDialogue: (index: number) => void
-  onUpdateDialogue: (index: number, field: keyof DialogueLine, value: any) => void
+  dialogues: DialogueLine[];
+  characters?: CharacterInScene[];
+  onAddDialogue: () => void;
+  onRemoveDialogue: (index: number) => void;
+  onUpdateDialogue: (
+    index: number,
+    field: keyof DialogueLine,
+    value: any,
+  ) => void;
 }
 
 function DialogueForm({
@@ -17,18 +37,19 @@ function DialogueForm({
   index,
   characters,
   onUpdate,
-  onRemove
+  onRemove,
 }: {
-  dialogue: DialogueLine
-  index: number
-  characters?: CharacterInScene[]
-  onUpdate: (index: number, field: keyof DialogueLine, value: any) => void
-  onRemove: (index: number) => void
+  dialogue: DialogueLine;
+  index: number;
+  characters?: CharacterInScene[];
+  onUpdate: (index: number, field: keyof DialogueLine, value: any) => void;
+  onRemove: (index: number) => void;
 }) {
-  const [isExpanded, setIsExpanded] = useState(true)
+  const [isExpanded, setIsExpanded] = useState(true);
 
   // Extract available character IDs
-  const availableCharacterIds = characters?.map(c => c.characterId).filter(Boolean) || []
+  const availableCharacterIds =
+    characters?.map((c) => c.characterId).filter(Boolean) || [];
 
   return (
     <div className="border border-border rounded-md overflow-hidden">
@@ -38,9 +59,14 @@ function DialogueForm({
           onClick={() => setIsExpanded(!isExpanded)}
           className="flex items-center gap-2 flex-1 text-left"
         >
-          {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          {isExpanded ? (
+            <ChevronUp className="w-4 h-4" />
+          ) : (
+            <ChevronDown className="w-4 h-4" />
+          )}
           <span className="text-sm font-medium">
-            Dialogue {index + 1} {dialogue.text ? `- "${dialogue.text.substring(0, 30)}..."` : ""}
+            Dialogue {index + 1}{" "}
+            {dialogue.text ? `- "${dialogue.text.substring(0, 30)}..."` : ""}
           </span>
         </button>
         <Button size="sm" variant="destructive" onClick={() => onRemove(index)}>
@@ -69,7 +95,9 @@ function DialogueForm({
                   value={dialogue.speakerId || ""}
                   onValueChange={(v) => onUpdate(index, "speakerId", v)}
                 >
-                  <SelectTrigger><SelectValue placeholder="Sélectionner un personnage" /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Sélectionner un personnage" />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">Aucun</SelectItem>
                     {availableCharacterIds.map((id) => (
@@ -97,9 +125,17 @@ function DialogueForm({
               <label className="form-label">Émotion</label>
               <Select
                 value={dialogue.emotion || "unspecified"}
-                onValueChange={(v) => onUpdate(index, "emotion", v === "unspecified" ? undefined : v as MoodExpression)}
+                onValueChange={(v) =>
+                  onUpdate(
+                    index,
+                    "emotion",
+                    v === "unspecified" ? undefined : (v as MoodExpression),
+                  )
+                }
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="unspecified">Non spécifié</SelectItem>
                   <SelectItem value="happy">Heureux</SelectItem>
@@ -121,7 +157,9 @@ function DialogueForm({
               <Input
                 type="number"
                 value={dialogue.startTime}
-                onChange={(e) => onUpdate(index, "startTime", Number(e.target.value))}
+                onChange={(e) =>
+                  onUpdate(index, "startTime", Number(e.target.value))
+                }
                 placeholder="0"
                 min="0"
                 step="0.1"
@@ -133,7 +171,9 @@ function DialogueForm({
               <Input
                 type="number"
                 value={dialogue.duration}
-                onChange={(e) => onUpdate(index, "duration", Number(e.target.value))}
+                onChange={(e) =>
+                  onUpdate(index, "duration", Number(e.target.value))
+                }
                 placeholder="3"
                 min="0.1"
                 step="0.1"
@@ -146,7 +186,9 @@ function DialogueForm({
               <label className="form-label">Regarde vers</label>
               <Input
                 value={dialogue.lookAt || ""}
-                onChange={(e) => onUpdate(index, "lookAt", e.target.value || undefined)}
+                onChange={(e) =>
+                  onUpdate(index, "lookAt", e.target.value || undefined)
+                }
                 placeholder="ID ou direction"
               />
             </div>
@@ -155,7 +197,9 @@ function DialogueForm({
               <label className="form-label">Geste</label>
               <Input
                 value={dialogue.gesture || ""}
-                onChange={(e) => onUpdate(index, "gesture", e.target.value || undefined)}
+                onChange={(e) =>
+                  onUpdate(index, "gesture", e.target.value || undefined)
+                }
                 placeholder="Description du geste"
               />
             </div>
@@ -166,7 +210,13 @@ function DialogueForm({
               <label className="form-label">Son de fond</label>
               <Input
                 value={dialogue.soundBackground || ""}
-                onChange={(e) => onUpdate(index, "soundBackground", e.target.value || undefined)}
+                onChange={(e) =>
+                  onUpdate(
+                    index,
+                    "soundBackground",
+                    e.target.value || undefined,
+                  )
+                }
                 placeholder="Description du son"
               />
             </div>
@@ -176,7 +226,13 @@ function DialogueForm({
               <Input
                 type="number"
                 value={dialogue.silenceAfter || ""}
-                onChange={(e) => onUpdate(index, "silenceAfter", e.target.value ? Number(e.target.value) : undefined)}
+                onChange={(e) =>
+                  onUpdate(
+                    index,
+                    "silenceAfter",
+                    e.target.value ? Number(e.target.value) : undefined,
+                  )
+                }
                 placeholder="0"
                 min="0"
                 step="0.1"
@@ -186,7 +242,7 @@ function DialogueForm({
         </div>
       )}
     </div>
-  )
+  );
 }
 
 export default function DialogueSection({
@@ -194,7 +250,7 @@ export default function DialogueSection({
   characters,
   onAddDialogue,
   onRemoveDialogue,
-  onUpdateDialogue
+  onUpdateDialogue,
 }: DialogueSectionProps) {
   return (
     <Card>
@@ -228,5 +284,5 @@ export default function DialogueSection({
         )}
       </div>
     </Card>
-  )
+  );
 }

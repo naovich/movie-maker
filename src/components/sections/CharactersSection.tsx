@@ -1,14 +1,18 @@
-import { Card, Button } from "../ui"
-import { Users, Plus } from "lucide-react"
-import CharacterForm from "../CharacterForm"
-import type { CharacterInScene } from "../../../type/image"
+import { Card, Button } from "../ui";
+import { Users, Plus } from "lucide-react";
+import CharacterForm from "../CharacterForm";
+import type { CharacterInScene } from "../../../type/image";
 
 interface CharactersSectionProps {
-  characters: CharacterInScene[]
-  onAddCharacter: () => void
-  onRemoveCharacter: (index: number) => void
-  onUpdateCharacter: (index: number, field: keyof CharacterInScene, value: any) => void
-  onUpdateCharacterHair: (index: number, hairField: string, value: any) => void
+  characters: CharacterInScene[];
+  onAddCharacter: () => void;
+  onRemoveCharacter: (index: number) => void;
+  onUpdateCharacter: (
+    index: number,
+    field: keyof CharacterInScene,
+    value: any,
+  ) => void;
+  onUpdateCharacterHair: (index: number, hairField: string, value: any) => void;
 }
 
 export default function CharactersSection({
@@ -16,7 +20,7 @@ export default function CharactersSection({
   onAddCharacter,
   onRemoveCharacter,
   onUpdateCharacter,
-  onUpdateCharacterHair
+  onUpdateCharacterHair,
 }: CharactersSectionProps) {
   return (
     <Card>
@@ -34,7 +38,8 @@ export default function CharactersSection({
       <div className="space-y-3">
         {characters.length === 0 ? (
           <p className="text-sm text-foreground-secondary text-center py-8">
-            Aucun personnage. Cliquez sur "Ajouter un personnage" pour commencer.
+            Aucun personnage. Cliquez sur "Ajouter un personnage" pour
+            commencer.
           </p>
         ) : (
           characters.map((char, index) => (
@@ -50,5 +55,5 @@ export default function CharactersSection({
         )}
       </div>
     </Card>
-  )
+  );
 }
