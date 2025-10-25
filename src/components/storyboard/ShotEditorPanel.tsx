@@ -74,6 +74,25 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
     }
   }, [shotId, getShotById]);
 
+  // Auto-save: Sauvegarder automatiquement les changements dans le store
+  useEffect(() => {
+    if (formData && formData.id && formData.title?.trim()) {
+      // Sauvegarder uniquement si le shot a un titre (évite de sauvegarder des shots vides)
+      const shotToSave = formData as Shot;
+
+      // Vérifier si le shot existe déjà dans le store
+      const existingShot = getShotById(formData.id);
+
+      if (existingShot) {
+        // Mise à jour d'un shot existant
+        updateShot(shotToSave.id, shotToSave);
+      } else if (shotId) {
+        // C'est un nouveau shot qui a un shotId, l'ajouter au store
+        addShot(shotToSave);
+      }
+    }
+  }, [formData, shotId, getShotById, updateShot, addShot]);
+
   const handleSave = () => {
     if (!formData || !formData.title?.trim()) {
       alert("Le titre est obligatoire");
@@ -232,23 +251,18 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
         </div>
 
         {/* Images */}
-        <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <ImageIcon className="w-4 h-4" />
-            Images
-          </h4>
-
+        <div className="space-y-2">
           {/* Image de début */}
-          <div>
-            <label className="block text-xs font-medium text-foreground mb-1.5">
-              Image de début
-            </label>
-            {formData.startImageUrl ? (
-              <div className="relative rounded-lg overflow-hidden border border-border mb-2">
+          {formData.startImageUrl ? (
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-foreground">
+                Image de début
+              </label>
+              <div className="relative rounded-lg overflow-hidden border border-border">
                 <img
                   src={formData.startImageUrl}
                   alt="Début"
-                  className="w-full h-32 object-cover"
+                  className="w-full aspect-video object-cover object-top"
                 />
                 <div className="absolute top-2 right-2 flex gap-2">
                   <Button
@@ -271,34 +285,33 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                   </Button>
                 </div>
               </div>
-            ) : (
-              <Button
-                variant="secondary"
-                className="w-full h-24 border-2 border-dashed"
-                onClick={() => {
-                  setCurrentImageField('start');
-                  setImagePickerOpen(true);
-                }}
-              >
-                <div className="flex flex-col items-center gap-2">
-                  <Upload className="w-5 h-5" />
-                  <span className="text-xs">Ajouter une image</span>
-                </div>
-              </Button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setCurrentImageField('start');
+                setImagePickerOpen(true);
+              }}
+              className="w-full justify-start"
+            >
+              <ImageIcon className="w-4 h-4 mr-2" />
+              Ajouter une image de début
+            </Button>
+          )}
 
           {/* Image de fin */}
-          <div>
-            <label className="block text-xs font-medium text-foreground mb-1.5">
-              Image de fin
-            </label>
-            {formData.endImageUrl ? (
-              <div className="relative rounded-lg overflow-hidden border border-border mb-2">
+          {formData.endImageUrl ? (
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-foreground">
+                Image de fin
+              </label>
+              <div className="relative rounded-lg overflow-hidden border border-border">
                 <img
                   src={formData.endImageUrl}
                   alt="Fin"
-                  className="w-full h-32 object-cover"
+                  className="w-full aspect-video object-cover object-top"
                 />
                 <div className="absolute top-2 right-2 flex gap-2">
                   <Button
@@ -321,41 +334,40 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                   </Button>
                 </div>
               </div>
-            ) : (
-              <Button
-                variant="secondary"
-                className="w-full h-24 border-2 border-dashed"
-                onClick={() => {
-                  setCurrentImageField('end');
-                  setImagePickerOpen(true);
-                }}
-              >
-                <div className="flex flex-col items-center gap-2">
-                  <Upload className="w-5 h-5" />
-                  <span className="text-xs">Ajouter une image</span>
-                </div>
-              </Button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setCurrentImageField('end');
+                setImagePickerOpen(true);
+              }}
+              className="w-full justify-start"
+            >
+              <ImageIcon className="w-4 h-4 mr-2" />
+              Ajouter une image de fin
+            </Button>
+          )}
         </div>
 
         {/* Vidéo */}
-        <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Film className="w-4 h-4" />
-            Vidéo
-          </h4>
+        {formData.generatedVideoUrl ? (
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Film className="w-4 h-4" />
+              Vidéo
+            </h4>
 
-          <div>
-            <label className="block text-xs font-medium text-foreground mb-1.5">
-              Vidéo générée ou importée
-            </label>
-            {formData.generatedVideoUrl ? (
+            <div>
+              <label className="block text-xs font-medium text-foreground mb-1.5">
+                Vidéo générée ou importée
+              </label>
               <div className="relative rounded-lg overflow-hidden border border-border mb-2">
                 {formData.generatedVideoUrl.includes('youtube.com/embed/') ? (
                   <iframe
                     src={formData.generatedVideoUrl}
-                    className="w-full h-48"
+                    className="w-full aspect-video"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                     title="YouTube video"
@@ -363,7 +375,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                 ) : (
                   <video
                     src={formData.generatedVideoUrl}
-                    className="w-full h-32 object-cover"
+                    className="w-full aspect-video object-cover object-top"
                     controls
                   />
                 )}
@@ -385,20 +397,19 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                   </Button>
                 </div>
               </div>
-            ) : (
-              <Button
-                variant="secondary"
-                className="w-full h-24 border-2 border-dashed"
-                onClick={() => setVideoPickerOpen(true)}
-              >
-                <div className="flex flex-col items-center gap-2">
-                  <Film className="w-5 h-5" />
-                  <span className="text-xs">Ajouter une vidéo</span>
-                </div>
-              </Button>
-            )}
+            </div>
           </div>
-        </div>
+        ) : (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setVideoPickerOpen(true)}
+            className="w-full justify-start"
+          >
+            <Film className="w-4 h-4 mr-2" />
+            Ajouter une vidéo
+          </Button>
+        )}
 
         {/* Personnages */}
         <CharacterSelector
@@ -412,40 +423,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
           onChange={(locationId) => setFormData({ ...formData, locationId })}
         />
 
-        {/* Type de génération */}
-        <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-foreground">Type de média</h4>
-          <div className="flex gap-3">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                checked={formData.generation?.imageOnly === true}
-                onChange={() =>
-                  setFormData({
-                    ...formData,
-                    generation: { imageOnly: true },
-                  })
-                }
-                className="w-4 h-4"
-              />
-              <span className="text-sm">Image</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                checked={formData.generation?.imageOnly === false}
-                onChange={() =>
-                  setFormData({
-                    ...formData,
-                    generation: { imageOnly: false },
-                  })
-                }
-                className="w-4 h-4"
-              />
-              <span className="text-sm">Vidéo</span>
-            </label>
-          </div>
-        </div>
+   
 
         {/* Dialogues */}
         <DialogueSection
