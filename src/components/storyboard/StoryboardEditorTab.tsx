@@ -28,18 +28,20 @@ export default function StoryboardEditorTab() {
 
   // Déterminer les classes CSS pour chaque panneau
   const getLibraryClasses = () => {
-    if (visiblePanelsCount === 1 || visiblePanelsCount === 2) return 'flex-1';
+    if (visiblePanelsCount === 1) return 'flex-1';
+    if (visiblePanelsCount === 2) {
+      // 2 panneaux : si l'éditeur est présent et étendu, bibliothèque = flex-1, sinon largeur fixe
+      if (showEditor && expandedEditor) return 'flex-1';
+      return 'w-80 flex-shrink-0';
+    }
+    // 3 panneaux : bibliothèque a toujours une largeur fixe
     return 'w-80 flex-shrink-0';
   };
 
-  const getStoryboardClasses = () => {
-    return 'flex-1';
-  };
-
   const getEditorClasses = () => {
-    if (visiblePanelsCount === 1 || visiblePanelsCount === 2) return 'flex-1';
-    if (expandedEditor) return 'flex-1';
-    return 'w-96 flex-shrink-0';
+    if (visiblePanelsCount === 1) return 'flex-1';
+    // 2 ou 3 panneaux : l'éditeur peut être soit fixe (w-96) soit étendu (flex-1)
+    return expandedEditor ? 'flex-1' : 'w-96 flex-shrink-0';
   };
 
   // Initialiser avec les données mockées si activées
@@ -157,7 +159,7 @@ export default function StoryboardEditorTab() {
 
         {/* Canvas central - Storyboard */}
         {showStoryboard && (
-          <div className={`overflow-auto transition-all ${getStoryboardClasses()}`}>
+          <div className="overflow-auto transition-all flex-1">
             {currentStoryboard ? (
               <StoryboardCanvas storyboard={currentStoryboard} />
             ) : (
