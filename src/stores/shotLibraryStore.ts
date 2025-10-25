@@ -18,6 +18,9 @@ interface ShotLibraryStoreState {
   /** Shot actuellement en cours d'édition */
   currentShot: Shot | null;
 
+  /** ID du shot sélectionné pour édition dans le panneau */
+  selectedShotId: string | null;
+
   // Actions
   /** Ajouter un nouveau shot à la bibliothèque */
   addShot: (shot: Shot) => void;
@@ -31,6 +34,9 @@ interface ShotLibraryStoreState {
   /** Définir le shot en cours d'édition */
   setCurrentShot: (shot: Shot | null) => void;
 
+  /** Définir le shot sélectionné pour le panneau d'édition */
+  setSelectedShotId: (id: string | null) => void;
+
   /** Obtenir un shot par son ID */
   getShotById: (id: string) => Shot | undefined;
 }
@@ -40,6 +46,7 @@ export const useShotLibraryStore = create<ShotLibraryStoreState>()(
     (set, get) => ({
       shots: [],
       currentShot: null,
+      selectedShotId: null,
 
       addShot: (shot) =>
         set((state) => {
@@ -69,6 +76,8 @@ export const useShotLibraryStore = create<ShotLibraryStoreState>()(
         })),
 
       setCurrentShot: (shot) => set({ currentShot: shot }),
+
+      setSelectedShotId: (id) => set({ selectedShotId: id }),
 
       getShotById: (id) => get().shots.find((s) => s.id === id),
     }),

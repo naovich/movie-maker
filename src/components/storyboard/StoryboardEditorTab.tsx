@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
-import { Plus, Save, Download, Play, Grid3x3 } from "lucide-react";
+import { Plus, Save, Download, Play, Grid3x3, Edit3 } from "lucide-react";
 import { Button, Card } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { useProjectStore } from "../../stores/projectStore";
+import { useShotLibraryStore } from "../../stores/shotLibraryStore";
 import { mockStoryboards } from "../../mocks/storyboards";
 import StoryboardCanvas from "./StoryboardCanvas";
 import ShotLibraryPanel from "./ShotLibraryPanel";
+import ShotEditorPanel from "./ShotEditorPanel";
 
 export default function StoryboardEditorTab() {
   const {
@@ -15,7 +17,10 @@ export default function StoryboardEditorTab() {
     addStoryboard,
   } = useStoryboardStore();
   const { currentProject } = useProjectStore();
+  const { selectedShotId, setSelectedShotId } = useShotLibraryStore();
   const [showLibrary, setShowLibrary] = useState(true);
+  const [showEditor, setShowEditor] = useState(true);
+  const [expandedEditor, setExpandedEditor] = useState(false);
 
   // Initialiser avec les données mockées si activées
   useEffect(() => {
@@ -84,6 +89,16 @@ export default function StoryboardEditorTab() {
             Bibliothèque
           </Button>
 
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setShowEditor(!showEditor)}
+            className={showEditor ? "bg-primary/10 text-primary" : ""}
+          >
+            <Edit3 className="w-4 h-4 mr-2" />
+            Éditeur
+          </Button>
+
           <Button size="sm" variant="ghost">
             <Play className="w-4 h-4 mr-2" />
             Prévisualiser
@@ -111,7 +126,7 @@ export default function StoryboardEditorTab() {
         )}
 
         {/* Canvas central */}
-        <div className="flex-1 overflow-auto">
+        <div className={`overflow-auto transition-all ${expandedEditor && showEditor ? 'flex-1' : 'flex-1'}`}>
           {currentStoryboard ? (
             <StoryboardCanvas storyboard={currentStoryboard} />
           ) : (
@@ -134,15 +149,17 @@ export default function StoryboardEditorTab() {
           )}
         </div>
 
-        {/* Panneau droit - Propriétés (optionnel pour Phase 0) */}
-        {/* <div className="w-80 flex-shrink-0">
-          <Card>
-            <h4 className="font-semibold text-foreground mb-4">Propriétés</h4>
-            <p className="text-sm text-foreground-secondary">
-              Sélectionnez un élément pour voir ses propriétés
-            </p>
-          </Card>
-        </div> */}
+        {/* Panneau droit - Éditeur de shot */}
+        {showEditor && (
+          <div className={`flex-shrink-0 h-full transition-all ${expandedEditor ? 'flex-1' : 'w-96'}`}>
+            <ShotEditorPanel
+              shotId={selectedShotId}
+              onClose={() => setSelectedShotId(null)}
+              isExpanded={expandedEditor}
+              onToggleExpand={() => setExpandedEditor(!expandedEditor)}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { Card, Input, Button } from "../ui";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
-import ShotEditorModal from "./ShotEditorModal";
 import type { Shot } from "../../../type/shot";
 
 /**
@@ -22,10 +21,8 @@ import type { Shot } from "../../../type/shot";
  * - Recherche par titre
  */
 export default function ShotLibraryPanel() {
-  const { shots, addShot, updateShot } = useShotLibraryStore();
+  const { shots, setSelectedShotId } = useShotLibraryStore();
   const [searchQuery, setSearchQuery] = useState("");
-  const [showEditor, setShowEditor] = useState(false);
-  const [editingShot, setEditingShot] = useState<Shot | null>(null);
 
   const filteredShots = shots.filter((shot) =>
     shot.title.toLowerCase().includes(searchQuery.toLowerCase()),
@@ -38,29 +35,19 @@ export default function ShotLibraryPanel() {
   };
 
   const handleCreateShot = () => {
-    setEditingShot(null);
-    setShowEditor(true);
+    // Créer un nouveau shot vide et l'ouvrir dans le panneau
+    setSelectedShotId(null); // null = nouveau shot
   };
 
-  const handleEditShot = (shot: Shot) => {
-    setEditingShot(shot);
-    setShowEditor(true);
-  };
-
-  const handleSaveShot = (shot: Shot) => {
-    if (editingShot) {
-      // Mise à jour
-      updateShot(shot.id, shot);
-    } else {
-      // Création
-      addShot(shot);
-    }
+  const handleSelectShot = (shot: Shot) => {
+    // Ouvrir le shot dans le panneau d'édition
+    setSelectedShotId(shot.id);
   };
 
   return (
     <>
       <Card className="h-full flex flex-col">
-        <div className="p-4 border-b border-border">
+        <div className="border-b border-border">
           <div className="flex justify-between mb-3 gap-2 flex-col">
             <h4 className="font-semibold text-foreground">
               Bibliothèque de shots
@@ -82,7 +69,7 @@ export default function ShotLibraryPanel() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-2">
+        <div className="flex-1 overflow-y-auto space-y-2">
           {filteredShots.length === 0 ? (
             <div className="text-center py-8">
               <ImageIcon className="w-12 h-12 text-foreground-secondary mx-auto mb-2 opacity-30" />
@@ -104,7 +91,8 @@ export default function ShotLibraryPanel() {
                 key={shot.id}
                 draggable
                 onDragStart={(e) => handleDragStart(e, shot)}
-                className="group relative cursor-move hover:shadow-md transition-shadow rounded overflow-hidden bg-background border border-border"
+                onClick={() => handleSelectShot(shot)}
+                className="group relative cursor-pointer hover:shadow-md transition-shadow rounded overflow-hidden bg-background border border-border hover:border-primary/50"
               >
                 {/* Thumbnail */}
                 <div className="h-24 bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center relative">
@@ -141,7 +129,7 @@ export default function ShotLibraryPanel() {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleEditShot(shot);
+                      handleSelectShot(shot);
                     }}
                     className="absolute top-2 left-2 p-1.5 bg-background/90 backdrop-blur-sm rounded hover:bg-background transition-colors opacity-0 group-hover:opacity-100"
                     title="Éditer le shot"
@@ -181,17 +169,6 @@ export default function ShotLibraryPanel() {
           </p>
         </div>
       </Card>
-
-      {/* Modal d'édition */}
-      <ShotEditorModal
-        isOpen={showEditor}
-        onClose={() => {
-          setShowEditor(false);
-          setEditingShot(null);
-        }}
-        onSave={handleSaveShot}
-        shot={editingShot}
-      />
     </>
   );
 }

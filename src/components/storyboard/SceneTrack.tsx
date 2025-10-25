@@ -7,7 +7,6 @@ import {
 } from "lucide-react";
 import { Button } from "../ui";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
-import ShotEditorModal from "./ShotEditorModal";
 import type { Scene } from "../../../type/scene";
 import type { Shot } from "../../../type/shot";
 
@@ -30,9 +29,8 @@ export default function SceneTrack({
   onUpdate,
   onDelete,
 }: SceneTrackProps) {
-  const { getShotById, addShot } = useShotLibraryStore();
+  const { getShotById, addShot, setSelectedShotId } = useShotLibraryStore();
   const [selectedShotIndex, setSelectedShotIndex] = useState<number | null>(null);
-  const [showShotEditor, setShowShotEditor] = useState(false);
 
   // Charger les shots à partir des IDs
   const shots = scene.shotIds.map(id => getShotById(id)).filter(Boolean) as Shot[];
@@ -74,20 +72,53 @@ export default function SceneTrack({
   };
 
   const handleCreateShot = () => {
-    setShowShotEditor(true);
-  };
+    // Créer un nouveau shot avec des valeurs par défaut
+    const newShot: Shot = {
+      id: `shot_${Date.now()}`,
+      title: `Shot ${scene.shotIds.length + 1}`,
+      description: "",
+      location: "urban",
+      environment: {
+        weather: "sunny",
+        atmosphere: "clear",
+      },
+      time: "afternoon",
+      figuresCount: "one",
+      characters: [],
+      camera: {
+        cameraAngle: "eye_level",
+        cameraType: "cinema_camera",
+        cameraStyle: "cinematic",
+        colorGrading: "natural",
+        movement: "static",
+      },
+      sound: {
+        id: `sound_${Date.now()}`,
+        type: "ambient",
+        description: "",
+      },
+      dialogue: [],
+      generation: {
+        imageOnly: true,
+      },
+    };
 
-  const handleSaveShot = (shot: Shot) => {
     // Ajouter à la bibliothèque
-    addShot(shot);
+    addShot(newShot);
 
     // Ajouter à la fin de la scène
     onUpdate({
       ...scene,
-      shotIds: [...scene.shotIds, shot.id],
+      shotIds: [...scene.shotIds, newShot.id],
     });
 
-    setShowShotEditor(false);
+    // Ouvrir dans le panneau d'édition
+    setSelectedShotId(newShot.id);
+  };
+
+  const handleSelectShot = (shot: Shot, index: number) => {
+    setSelectedShotIndex(index);
+    setSelectedShotId(shot.id);
   };
 
   return (
@@ -129,7 +160,7 @@ export default function SceneTrack({
 
                 {/* Clip de shot - style timeline */}
                 <div
-                  onClick={() => setSelectedShotIndex(index)}
+                  onClick={() => handleSelectShot(shot, index)}
                   className={`
                     group flex-shrink-0 w-36 h-32 rounded overflow-hidden transition-all cursor-pointer relative
                     border-2
@@ -215,14 +246,6 @@ export default function SceneTrack({
           </div>
         </div>
       )}
-
-      {/* Modal de création de shot */}
-      <ShotEditorModal
-        isOpen={showShotEditor}
-        onClose={() => setShowShotEditor(false)}
-        onSave={handleSaveShot}
-        shot={null}
-      />
     </div>
   );
 }
