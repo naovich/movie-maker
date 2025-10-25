@@ -210,7 +210,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
         </div>
 
         {/* Titre en dessous */}
-        <div className="px-4 pb-4">
+        <div className="pb-4">
           <h3 className="font-semibold text-foreground flex items-center gap-2">
             <Film className="w-5 h-5 text-primary" />
             {shotId ? "Éditer le shot" : "Nouveau shot"}
@@ -219,7 +219,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
       </div>
 
       {/* Formulaire scrollable */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto py-4 space-y-4">
         {/* Informations de base */}
         <div className="space-y-3">
           <h4 className="text-sm font-semibold text-foreground">Informations de base</h4>
@@ -382,13 +382,13 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                   Vidéo générée ou importée
                 </label>
                 <div className="relative rounded-lg overflow-hidden border border-border mb-2">
-                  {videoUrl.includes('youtube.com/embed/') ? (
+                  {videoUrl.includes('youtube.com/embed/') || videoUrl.includes('drive.google.com/file/d/') ? (
                     <iframe
                       src={videoUrl}
                       className="w-full aspect-video"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
-                      title="YouTube video"
+                      title="Video"
                     />
                   ) : (
                     <video

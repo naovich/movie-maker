@@ -135,7 +135,7 @@
   /* Cards */
   .card {
     @apply bg-white border border-border rounded-lg;
-    @apply p-4;
+    @apply p-2;
     @apply shadow-sm;
   }
 

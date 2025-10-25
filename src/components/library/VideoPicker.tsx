@@ -21,26 +21,39 @@ export default function VideoPicker({
   const [urlInput, setUrlInput] = useState(value || "");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Convertir l'URL YouTube en format embed si nécessaire
+  // Convertir l'URL en format embed si nécessaire
   const getEmbedUrl = (url: string): string => {
     const trimmedUrl = url.trim();
 
     // Détecter les URLs YouTube (plusieurs formats possibles)
     const youtubeRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
-    const match = trimmedUrl.match(youtubeRegex);
+    const youtubeMatch = trimmedUrl.match(youtubeRegex);
 
-    if (match && match[1]) {
+    if (youtubeMatch && youtubeMatch[1]) {
       // Convertir en URL embed YouTube
-      return `https://www.youtube.com/embed/${match[1]}`;
+      return `https://www.youtube.com/embed/${youtubeMatch[1]}`;
     }
 
-    // Si ce n'est pas YouTube, retourner l'URL telle quelle
+    // Détecter les URLs Google Drive
+    // Formats supportés:
+    // - https://drive.google.com/file/d/FILE_ID/view
+    // - https://drive.google.com/file/d/FILE_ID/view?usp=sharing
+    // - https://drive.google.com/open?id=FILE_ID
+    const driveRegex = /drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/;
+    const driveMatch = trimmedUrl.match(driveRegex);
+
+    if (driveMatch && driveMatch[1]) {
+      // Convertir en URL preview Google Drive
+      return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+    }
+
+    // Si ce n'est ni YouTube ni Google Drive, retourner l'URL telle quelle
     return trimmedUrl;
   };
 
-  // Déterminer si c'est une URL YouTube embed ou vidéo directe
-  const isYouTubeEmbed = (url: string) => {
-    return url.includes('youtube.com/embed/');
+  // Déterminer si c'est une URL embed (YouTube, Google Drive, etc.)
+  const isEmbedUrl = (url: string) => {
+    return url.includes('youtube.com/embed/') || url.includes('drive.google.com/file/d/');
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -70,11 +83,19 @@ export default function VideoPicker({
 
       let itemId: string | undefined;
       if (!disableAutoAdd) {
+        // Déterminer le nom selon la source
+        let videoName = "Vidéo externe";
+        if (urlInput.includes('youtube.com') || urlInput.includes('youtu.be')) {
+          videoName = "Vidéo YouTube";
+        } else if (urlInput.includes('drive.google.com')) {
+          videoName = "Vidéo Google Drive";
+        }
+
         // Ajouter la vidéo à la bibliothèque
         itemId = addItem({
           type: "video",
           url: embedUrl,
-          name: urlInput.includes('youtube.com') ? "Vidéo YouTube" : "Vidéo externe",
+          name: videoName,
           tags: [],
           source: "imported",
         });
@@ -165,13 +186,13 @@ export default function VideoPicker({
                 <div className="mt-6">
                   <p className="text-sm font-medium mb-2">Vidéo actuelle:</p>
                   <div className="relative rounded-lg overflow-hidden border border-border">
-                    {isYouTubeEmbed(value) ? (
+                    {isEmbedUrl(value) ? (
                       <iframe
                         src={value}
                         className="w-full aspect-video"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
-                        title="YouTube video preview"
+                        title="Video preview"
                       />
                     ) : (
                       <video
@@ -196,7 +217,7 @@ export default function VideoPicker({
                   type="url"
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
-                  placeholder="https://youtube.com/watch?v=... ou https://example.com/video.mp4"
+                  placeholder="https://youtube.com/watch?v=... ou https://drive.google.com/file/d/..."
                   className="w-full"
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -205,7 +226,7 @@ export default function VideoPicker({
                   }}
                 />
                 <p className="text-xs text-foreground-secondary mt-2">
-                  Entrez l'URL d'une vidéo (YouTube, Vimeo, MP4, etc.)
+                  Supporté : YouTube, Google Drive, liens directs (MP4, WebM, etc.)
                 </p>
               </div>
 
@@ -217,13 +238,13 @@ export default function VideoPicker({
                 <div className="mt-6">
                   <p className="text-sm font-medium mb-2">Prévisualisation:</p>
                   <div className="relative rounded-lg overflow-hidden border border-border">
-                    {isYouTubeEmbed(getEmbedUrl(urlInput)) ? (
+                    {isEmbedUrl(getEmbedUrl(urlInput)) ? (
                       <iframe
                         src={getEmbedUrl(urlInput)}
                         className="w-full aspect-video"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
-                        title="YouTube video preview"
+                        title="Video preview"
                       />
                     ) : (
                       <video
@@ -241,7 +262,7 @@ export default function VideoPicker({
 
         {/* Footer */}
         <div className="p-6 border-t border-border flex justify-end gap-3">
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             Annuler
           </Button>
         </div>

@@ -141,7 +141,7 @@ export default function StoryboardCanvas({
           scenes.map((scene, index) => (
             <Card key={scene.id} className="overflow-hidden">
               {/* En-tête de la scène */}
-              <div className="flex items-center justify-between p-4 bg-background-secondary/30 border-b border-border">
+              <div className="flex items-center justify-between px-4 py-2 bg-background-secondary/30 border-b border-border">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground font-bold text-sm">
                     {index + 1}

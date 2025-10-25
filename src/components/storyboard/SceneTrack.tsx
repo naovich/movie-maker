@@ -205,13 +205,13 @@ export default function SceneTrack({
                   Vidéo finale de la scène
                 </label>
                 <div className="relative rounded-lg overflow-hidden border border-border">
-                  {videoUrl.includes('youtube.com/embed/') ? (
+                  {videoUrl.includes('youtube.com/embed/') || videoUrl.includes('drive.google.com/file/d/') ? (
                     <iframe
                       src={videoUrl}
                       className="w-full aspect-video"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
-                      title="YouTube video"
+                      title="Video"
                     />
                   ) : (
                     <video

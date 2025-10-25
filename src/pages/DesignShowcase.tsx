@@ -26,7 +26,7 @@ export default function DesignShowcase() {
             Couleurs
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="card p-4">
+            <div className="card">
               <div className="w-full h-20 bg-primary rounded-md mb-3"></div>
               <p className="text-sm font-medium">Primary</p>
               <p className="text-xs text-foreground-tertiary">#8b5cf6</p>
@@ -36,12 +36,12 @@ export default function DesignShowcase() {
               <p className="text-sm font-medium">Success</p>
               <p className="text-xs text-foreground-tertiary">#16a34a</p>
             </div>
-            <div className="card p-4">
+            <div className="card">
               <div className="w-full h-20 bg-warning rounded-md mb-3"></div>
               <p className="text-sm font-medium">Warning</p>
               <p className="text-xs text-foreground-tertiary">#f97316</p>
             </div>
-            <div className="card p-4">
+            <div className="card">
               <div className="w-full h-20 bg-error rounded-md mb-3"></div>
               <p className="text-sm font-medium">Error</p>
               <p className="text-xs text-foreground-tertiary">#ef4444</p>
