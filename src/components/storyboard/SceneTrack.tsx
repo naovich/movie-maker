@@ -42,6 +42,8 @@ export default function SceneTrack({
   const [selectedShotIndex, setSelectedShotIndex] = useState<number | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const [videoPickerOpen, setVideoPickerOpen] = useState(false);
+  const [draggedShotIndex, setDraggedShotIndex] = useState<number | null>(null);
+  const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
 
   // Charger les shots à partir des IDs
   const shots = scene.shotIds.map(id => getShotById(id)).filter(Boolean) as Shot[];
@@ -51,28 +53,74 @@ export default function SceneTrack({
     return total + (shot?.generation?.duration || 3); // 3s par défaut si pas de durée
   }, 0);
 
+  // Début du drag d'un shot de la scène
+  const handleShotDragStart = (e: React.DragEvent, index: number) => {
+    setDraggedShotIndex(index);
+    e.dataTransfer.setData("sceneShotIndex", index.toString());
+    e.dataTransfer.setData("sceneId", scene.id);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  // Fin du drag
+  const handleShotDragEnd = () => {
+    setDraggedShotIndex(null);
+    setDropTargetIndex(null);
+  };
+
+  // Survol d'une zone de drop
+  const handleShotDragEnter = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDropTargetIndex(index);
+  };
+
   const handleDrop = (e: React.DragEvent, targetIndex: number) => {
     e.preventDefault();
     e.stopPropagation();
 
+    const sceneShotIndex = e.dataTransfer.getData("sceneShotIndex");
+    const draggedSceneId = e.dataTransfer.getData("sceneId");
     const shotId = e.dataTransfer.getData("shotId");
-    if (!shotId) return;
 
-    const shot = getShotById(shotId);
-    if (!shot) return;
+    // Cas 1 : Réorganisation interne (shot déplacé dans la même scène)
+    if (sceneShotIndex && draggedSceneId === scene.id) {
+      const fromIndex = parseInt(sceneShotIndex, 10);
+      if (fromIndex === targetIndex) return; // Même position
 
-    const newShotIds = [...scene.shotIds];
-    newShotIds.splice(targetIndex, 0, shotId);
+      const newShotIds = [...scene.shotIds];
+      const [movedShotId] = newShotIds.splice(fromIndex, 1);
 
-    onUpdate({
-      ...scene,
-      shotIds: newShotIds,
-    });
+      // Ajuster l'index cible si on déplace vers la droite
+      const adjustedTargetIndex = fromIndex < targetIndex ? targetIndex - 1 : targetIndex;
+      newShotIds.splice(adjustedTargetIndex, 0, movedShotId);
+
+      onUpdate({
+        ...scene,
+        shotIds: newShotIds,
+      });
+    }
+    // Cas 2 : Ajout depuis la bibliothèque
+    else if (shotId) {
+      const shot = getShotById(shotId);
+      if (!shot) return;
+
+      const newShotIds = [...scene.shotIds];
+      newShotIds.splice(targetIndex, 0, shotId);
+
+      onUpdate({
+        ...scene,
+        shotIds: newShotIds,
+      });
+    }
+
+    setDraggedShotIndex(null);
+    setDropTargetIndex(null);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
-    e.dataTransfer.dropEffect = "copy";
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = "move";
   };
 
   const removeShot = (index: number) => {
@@ -292,15 +340,33 @@ export default function SceneTrack({
                 <div
                   onDrop={(e) => handleDrop(e, index)}
                   onDragOver={handleDragOver}
-                  className="w-1 h-32 flex-shrink-0 border-2 border-dashed border-transparent hover:border-primary hover:w-2 transition-all"
+                  onDragEnter={(e) => handleShotDragEnter(e, index)}
+                  className={`
+                    h-32 flex-shrink-0 border-2 border-dashed transition-all
+                    ${
+                      dropTargetIndex === index
+                        ? "border-primary w-8 bg-primary/10"
+                        : draggedShotIndex !== null
+                        ? "border-transparent w-4"
+                        : "border-transparent w-1"
+                    }
+                  `}
                 />
 
                 {/* Clip de shot - style timeline */}
                 <div
+                  draggable
+                  onDragStart={(e) => handleShotDragStart(e, index)}
+                  onDragEnd={handleShotDragEnd}
                   onClick={() => handleSelectShot(shot, index)}
                   className={`
-                    group flex-shrink-0 w-36 h-32 rounded overflow-hidden transition-all cursor-pointer relative
+                    group flex-shrink-0 w-36 h-32 rounded overflow-hidden transition-all relative
                     border-2
+                    ${
+                      draggedShotIndex === index
+                        ? "opacity-50 scale-95 cursor-grabbing"
+                        : "cursor-pointer"
+                    }
                     ${
                       selectedShotIndex === index
                         ? "border-primary shadow-lg shadow-primary/20"

@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
+import { useMediaUrl } from "../../hooks/useMediaUrl";
 
 interface CharacterSelectorProps {
   selectedCharacterIds: string[];
@@ -25,6 +26,7 @@ interface CharacterSelectorProps {
  */
 export default function CharacterSelector({ selectedCharacterIds, onChange }: CharacterSelectorProps) {
   const { characters } = useStoryboardStore();
+  const { resolveImageUrl } = useMediaUrl();
   const [selectValue, setSelectValue] = useState<string>("");
 
   const selectedCharacters = selectedCharacterIds
@@ -84,15 +86,21 @@ export default function CharacterSelector({ selectedCharacterIds, onChange }: Ch
               className="flex items-center gap-3 p-2 border border-border rounded-lg bg-background-secondary/30"
             >
               {/* Photo du personnage */}
-              {character!.photos?.headshot && (
-                <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-background">
-                  <img
-                    src={character!.photos.headshot}
-                    alt={character!.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              )}
+              {(() => {
+                const headshotUrl = resolveImageUrl(
+                  character!.photoIds?.headshot,
+                  character!.photos?.headshot
+                );
+                return headshotUrl ? (
+                  <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-background">
+                    <img
+                      src={headshotUrl}
+                      alt={character!.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ) : null;
+              })()}
 
               {/* Infos */}
               <div className="flex-1 min-w-0">

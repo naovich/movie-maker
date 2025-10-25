@@ -21,13 +21,20 @@ export interface Location {
   /** Type de lieu - définit la catégorie générale */
   type: "interior" | "exterior" | "urban" | "nature"
 
+  // Références aux images de la bibliothèque (par ID)
+  /** ID de l'image principale depuis la bibliothèque */
+  mainPhotoId?: string
+  /** IDs des images supplémentaires */
+  otherPhotoIds?: string[]
+
   /**
    * URL de l'image principale (rétrocompatibilité)
-   * @deprecated Utilisez photos.main à la place
+   * @deprecated Utilisez mainPhotoId à la place
    */
   imageUrl?: string
 
-  /** Photos associées au lieu */
+  /** Photos associées au lieu (DEPRECATED - utilisez mainPhotoId et otherPhotoIds) */
+  /** @deprecated Use mainPhotoId and otherPhotoIds instead */
   photos?: {
     /** Photo principale affichée dans les cartes */
     main?: string

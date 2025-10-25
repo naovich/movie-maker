@@ -25,15 +25,21 @@ export default function ShotLibraryPanel() {
   const { shots, setSelectedShotId } = useShotLibraryStore();
   const { resolveImageUrl } = useMediaUrl();
   const [searchQuery, setSearchQuery] = useState("");
+  const [draggedShotId, setDraggedShotId] = useState<string | null>(null);
 
   const filteredShots = shots.filter((shot) =>
-    shot.title.toLowerCase().includes(searchQuery.toLowerCase()),
+    shot.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleDragStart = (e: React.DragEvent, shot: Shot) => {
     // Envoyer l'ID du shot pour référence
     e.dataTransfer.setData("shotId", shot.id);
-    e.dataTransfer.effectAllowed = "copy";
+    e.dataTransfer.effectAllowed = "move";
+    setDraggedShotId(shot.id);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedShotId(null);
   };
 
   const handleCreateShot = () => {
@@ -48,7 +54,7 @@ export default function ShotLibraryPanel() {
 
   return (
     <>
-      <Card className="h-full flex flex-col">
+      <Card className="min-h-[200px] max-h-[800px] h-full flex flex-col">
         <div className="pb-2 border-b border-border">
           <div className="flex justify-between mb-3 gap-2 flex-col">
             <h4 className="font-semibold text-foreground">
@@ -93,13 +99,19 @@ export default function ShotLibraryPanel() {
                 key={shot.id}
                 draggable
                 onDragStart={(e) => handleDragStart(e, shot)}
+                onDragEnd={handleDragEnd}
                 onClick={() => handleSelectShot(shot)}
-                className="group relative cursor-pointer hover:shadow-md transition-shadow rounded overflow-hidden bg-background border border-border hover:border-primary/50"
+                className={`group relative hover:shadow-md transition-shadow rounded overflow-hidden bg-background border border-border hover:border-primary/50 ${
+                  draggedShotId === shot.id ? "cursor-grabbing opacity-50" : "cursor-pointer"
+                }`}
               >
                 {/* Thumbnail */}
                 <div className="h-24 bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center relative">
                   {(() => {
-                    const thumbnailUrl = resolveImageUrl(shot.startImageId, shot.startImageUrl);
+                    const thumbnailUrl = resolveImageUrl(
+                      shot.startImageId,
+                      shot.startImageUrl
+                    );
                     return thumbnailUrl ? (
                       <img
                         src={thumbnailUrl}
@@ -141,13 +153,6 @@ export default function ShotLibraryPanel() {
                   >
                     <Edit className="w-3.5 h-3.5 text-foreground" />
                   </button>
-
-                  {/* Overlay drag hint */}
-                  <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                    <span className="text-xs font-medium text-white bg-primary/80 px-2 py-1 rounded">
-                      Glisser vers la scène
-                    </span>
-                  </div>
                 </div>
 
                 {/* Info */}

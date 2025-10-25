@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Card,
   Button,
@@ -45,7 +44,7 @@ function DialogueForm({
   onUpdate: (index: number, field: keyof DialogueLine, value: any) => void;
   onRemove: (index: number) => void;
 }) {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const isExpanded = dialogue.isOpen !== false; // Par défaut true si undefined
 
   // Extract available character IDs and names
   const availableCharacterIds =
@@ -60,23 +59,23 @@ function DialogueForm({
 
   // Get speaker name for header
   const speakerName = dialogue.speakerId ? getCharacterName(dialogue.speakerId) : `Dialogue ${index + 1}`;
-  const dialoguePreview = dialogue.text ? `- "${dialogue.text.substring(0, 30)}..."` : "";
+  const dialoguePreview = dialogue.text ? ` - "${dialogue.text}"` : "";
 
   return (
     <div className="border border-border rounded-md overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between p-3 bg-background-secondary">
         <button
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="flex items-center gap-2 flex-1 text-left"
+          onClick={() => onUpdate(index, 'isOpen', !isExpanded)}
+          className="flex items-center gap-2 flex-1 text-left min-w-0"
         >
           {isExpanded ? (
-            <ChevronUp className="w-4 h-4" />
+            <ChevronUp className="w-4 h-4 flex-shrink-0" />
           ) : (
-            <ChevronDown className="w-4 h-4" />
+            <ChevronDown className="w-4 h-4 flex-shrink-0" />
           )}
-          <span className="text-sm font-medium">
-            {speakerName} {dialoguePreview}
+          <span className="text-sm font-medium truncate">
+            {speakerName}{dialoguePreview}
           </span>
         </button>
         <Button size="sm" variant="destructive" onClick={() => onRemove(index)}>
@@ -106,7 +105,7 @@ function DialogueForm({
                   onValueChange={(v) => onUpdate(index, "speakerId", v)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner un personnage">
+                    <SelectValue placeholder="Personnage">
                       {dialogue.speakerId ? getCharacterName(dialogue.speakerId) : "Sélectionner un personnage"}
                     </SelectValue>
                   </SelectTrigger>

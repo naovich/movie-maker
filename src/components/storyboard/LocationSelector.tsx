@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
+import { useMediaUrl } from "../../hooks/useMediaUrl";
 import LocationFormModal from "./LocationFormModal";
 
 interface LocationSelectorProps {
@@ -27,6 +28,7 @@ interface LocationSelectorProps {
  */
 export default function LocationSelector({ locationId, onChange }: LocationSelectorProps) {
   const { locations, addLocation } = useStoryboardStore();
+  const { resolveImageUrl } = useMediaUrl();
   const [showLocationModal, setShowLocationModal] = useState(false);
 
   const selectedLocation = locations.find((loc) => loc.id === locationId);
@@ -92,15 +94,21 @@ export default function LocationSelector({ locationId, onChange }: LocationSelec
       {selectedLocation && (
         <div className="border border-border rounded-lg overflow-hidden">
           {/* Photo du lieu */}
-          {(selectedLocation.photos?.main || selectedLocation.imageUrl) && (
-            <div className="relative h-32">
-              <img
-                src={selectedLocation.photos?.main || selectedLocation.imageUrl}
-                alt={selectedLocation.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          )}
+          {(() => {
+            const mainPhotoUrl = resolveImageUrl(
+              selectedLocation.mainPhotoId,
+              selectedLocation.photos?.main || selectedLocation.imageUrl
+            );
+            return mainPhotoUrl ? (
+              <div className="relative h-32">
+                <img
+                  src={mainPhotoUrl}
+                  alt={selectedLocation.name}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ) : null;
+          })()}
 
           {/* Informations */}
           <div className="p-3 space-y-2">

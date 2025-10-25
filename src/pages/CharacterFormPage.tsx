@@ -161,6 +161,16 @@ export default function CharacterFormPage() {
     }));
   };
 
+  const updatePhotoId = <K extends keyof NonNullable<Character["photoIds"]>>(
+    field: K,
+    value: string | string[] | undefined,
+  ) => {
+    setFormData((prev) => ({
+      ...prev,
+      photoIds: { ...prev.photoIds, [field]: value },
+    }));
+  };
+
   const handleOpenImagePicker = (
     field: keyof NonNullable<Character["photos"]>,
   ) => {
@@ -168,27 +178,39 @@ export default function CharacterFormPage() {
     setImagePickerOpen(true);
   };
 
-  const handleImageSelected = (url: string) => {
+  const handleImageSelected = (url: string, itemId?: string) => {
     if (currentPhotoField) {
       if (currentPhotoField === "others" && currentOtherPhotoIndex !== null) {
         const currentOthers = formData.photos?.others || [];
+        const currentOtherIds = formData.photoIds?.others || [];
 
         // Mettre à jour ou ajouter une photo "autres"
         const newOthers = [...currentOthers];
+        const newOtherIds = [...currentOtherIds];
         newOthers[currentOtherPhotoIndex] = url;
+        if (itemId) {
+          newOtherIds[currentOtherPhotoIndex] = itemId;
+        }
         updatePhoto("others", newOthers as any);
+        updatePhotoId("others", newOtherIds);
         setCurrentOtherPhotoIndex(null);
       } else if (currentPhotoField !== "others") {
         updatePhoto(currentPhotoField, url);
+        if (itemId) {
+          updatePhotoId(currentPhotoField, itemId);
+        }
       }
     }
   };
 
-  const handleMultipleImagesSelected = (urls: string[]) => {
+  const handleMultipleImagesSelected = (urls: string[], itemIds?: string[]) => {
     if (currentPhotoField === "others") {
       const currentOthers = formData.photos?.others || [];
+      const currentOtherIds = formData.photoIds?.others || [];
       const newOthers = [...currentOthers, ...urls];
+      const newOtherIds = [...currentOtherIds, ...(itemIds || [])];
       updatePhoto("others", newOthers as any);
+      updatePhotoId("others", newOtherIds);
     }
   };
 

@@ -130,6 +130,18 @@ export interface Character {
   clothes: ClothingSet[];
   relations?: CharacterRelation[];
   voiceProfile?: VoiceProfile;
+
+  // Références aux images de la bibliothèque (par ID)
+  photoIds?: {
+    headshot?: string;
+    headShootProfile?: string;
+    fullBody?: string;
+    fullBack?: string;
+    others?: string[]; // Tableau d'IDs pour les autres photos
+  };
+
+  // URLs en dur (DEPRECATED - à migrer vers photoIds)
+  /** @deprecated Use photoIds instead */
   photos?: {
     headshot?: string;
     headShootProfile?: string;

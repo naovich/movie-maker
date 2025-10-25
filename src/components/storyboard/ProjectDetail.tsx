@@ -16,14 +16,20 @@ type ProjectSubTab = "characters" | "locations" | "editor";
 export default function ProjectDetail({ project, onBack }: ProjectDetailProps) {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Récupérer l'onglet actif depuis l'URL, par défaut "characters"
-  const activeTab = (searchParams.get("tab") as ProjectSubTab) || "characters";
+  // Récupérer l'onglet actif depuis l'URL, par défaut "editor"
+  const activeTab = (searchParams.get("tab") as ProjectSubTab) || "editor";
 
   const setActiveTab = (tab: ProjectSubTab) => {
     setSearchParams({ tab });
   };
 
   const tabs = [
+    {
+      id: "editor" as ProjectSubTab,
+      label: "Éditeur Storyboard",
+      icon: Film,
+      component: StoryboardEditorTab,
+    },
     {
       id: "characters" as ProjectSubTab,
       label: "Personnages",
@@ -35,12 +41,6 @@ export default function ProjectDetail({ project, onBack }: ProjectDetailProps) {
       label: "Lieux",
       icon: MapPin,
       component: LocationsTab,
-    },
-    {
-      id: "editor" as ProjectSubTab,
-      label: "Éditeur Storyboard",
-      icon: Film,
-      component: StoryboardEditorTab,
     },
   ];
 

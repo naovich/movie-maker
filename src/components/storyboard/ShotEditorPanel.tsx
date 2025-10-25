@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Save, X, Image as ImageIcon, Film, Maximize2, Minimize2, Upload } from "lucide-react";
+import { X, Image as ImageIcon, Film, Maximize2, Minimize2, Upload } from "lucide-react";
 import { Button, Input, Textarea, Card } from "../ui";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
 import { useStoryboardStore } from "../../stores/storyboardStore";
@@ -26,7 +26,7 @@ interface ShotEditorPanelProps {
  * Peut être masqué quand aucun shot n'est sélectionné.
  */
 export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleExpand }: ShotEditorPanelProps) {
-  const { getShotById, updateShot, addShot, setSelectedShotId } = useShotLibraryStore();
+  const { getShotById, updateShot, addShot } = useShotLibraryStore();
   const { characters } = useStoryboardStore();
   const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] = useState<Partial<Shot> | null>(null);
@@ -95,26 +95,6 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
     }
   }, [formData, shotId, getShotById, updateShot, addShot]);
 
-  const handleSave = () => {
-    if (!formData || !formData.title?.trim()) {
-      alert("Le titre est obligatoire");
-      return;
-    }
-
-    const shotToSave = formData as Shot;
-
-    if (shotId) {
-      // Mise à jour d'un shot existant
-      updateShot(shotToSave.id, shotToSave);
-    } else {
-      // Création d'un nouveau shot
-      addShot(shotToSave);
-      // Après création, sélectionner le nouveau shot pour continuer l'édition
-      setSelectedShotId(shotToSave.id);
-    }
-
-    // Note: On ne ferme pas automatiquement le panneau pour permettre de continuer l'édition
-  };
 
   // Dialogue handlers
   const handleAddDialogue = () => {
@@ -126,6 +106,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
       startTime: 0,
       duration: 3,
       text: "",
+      isOpen: true, // Nouveau dialogue ouvert par défaut
     };
 
     setFormData({
@@ -153,6 +134,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
       ),
     });
   };
+
 
   // Adapter: Convertir characterIds en CharacterInScene[] pour DialogueSection
   const characterInScene: CharacterInScene[] = (formData?.characterIds || [])
@@ -458,13 +440,6 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
         />
       </div>
 
-      {/* Footer avec boutons */}
-      <div className="p-4 border-t border-border">
-        <Button onClick={handleSave} className="w-full">
-          <Save className="w-4 h-4 mr-2" />
-          {shotId ? "Enregistrer" : "Créer"}
-        </Button>
-      </div>
 
       {/* Image Picker Modal */}
       {imagePickerOpen && currentImageField && (

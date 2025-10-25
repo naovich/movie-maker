@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Save, MapPin, Plus } from "lucide-react";
+import { X, Save, MapPin, Plus, Upload, Image as ImageIcon } from "lucide-react";
 import {
   Button,
   Input,
@@ -11,6 +11,8 @@ import {
   SelectValue,
   Modal,
 } from "../ui";
+import ImagePicker from "../library/ImagePicker";
+import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Location } from "../../../type/location";
 
 interface LocationFormModalProps {
@@ -34,9 +36,11 @@ export default function LocationFormModal({
   onSave,
   location,
 }: LocationFormModalProps) {
+  const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] =
     useState<Omit<Location, "id">>(getEmptyLocation());
   const [newTag, setNewTag] = useState("");
+  const [imagePickerOpen, setImagePickerOpen] = useState(false);
 
   useEffect(() => {
     if (location) {
@@ -95,8 +99,9 @@ export default function LocationFormModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <div className="p-4 bg-background rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+    <>
+      <Modal isOpen={isOpen} onClose={onClose}>
+        <div className="p-4 bg-background rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-border">
           <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
@@ -161,12 +166,58 @@ export default function LocationFormModal({
               className="min-h-[100px]"
             />
 
-            <Input
-              label="URL de l'image"
-              value={formData.imageUrl || ""}
-              onChange={(e) => updateField("imageUrl", e.target.value)}
-              placeholder="https://example.com/image.jpg"
-            />
+            {/* Image principale */}
+            <div className="space-y-2">
+              <label className="form-label">Photo du lieu</label>
+              {(() => {
+                const mainPhotoUrl = resolveImageUrl(
+                  formData.mainPhotoId,
+                  formData.photos?.main || formData.imageUrl
+                );
+                return mainPhotoUrl ? (
+                  <div className="relative rounded-lg overflow-hidden border border-border">
+                    <img
+                      src={mainPhotoUrl}
+                      alt="Lieu"
+                      className="w-full aspect-video object-cover"
+                    />
+                    <div className="absolute top-2 right-2 flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setImagePickerOpen(true)}
+                      >
+                        <Upload className="w-3 h-3 mr-1" />
+                        Changer
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => {
+                          updateField("mainPhotoId", undefined);
+                          updateField("imageUrl", undefined);
+                          updateField("photos", { ...formData.photos, main: undefined });
+                        }}
+                      >
+                        <X className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setImagePickerOpen(true)}
+                    className="w-full justify-start h-32 border-2 border-dashed"
+                  >
+                    <div className="flex flex-col items-center gap-2">
+                      <ImageIcon className="w-8 h-8" />
+                      <span>Ajouter une photo</span>
+                    </div>
+                  </Button>
+                );
+              })()}
+            </div>
 
             {/* Tags */}
             <div>
@@ -216,30 +267,6 @@ export default function LocationFormModal({
               </span>
             </div>
 
-            {/* Aperçu de l'image */}
-            {formData.imageUrl && (
-              <div>
-                <label className="form-label mb-2 block">Aperçu</label>
-                <div className="relative aspect-video rounded-lg overflow-hidden border border-border bg-background-secondary">
-                  <img
-                    src={formData.imageUrl}
-                    alt={formData.name || "Aperçu"}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                      const parent = e.currentTarget.parentElement;
-                      if (parent) {
-                        parent.innerHTML = `
-                          <div class="flex items-center justify-center h-full text-foreground-secondary">
-                            <span>Image non disponible</span>
-                          </div>
-                        `;
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-            )}
           </div>
         </div>
 
@@ -253,7 +280,22 @@ export default function LocationFormModal({
             {location ? "Mettre à jour" : "Créer"}
           </Button>
         </div>
-      </div>
-    </Modal>
+        </div>
+      </Modal>
+
+      {/* Image Picker Modal */}
+      {imagePickerOpen && (
+        <ImagePicker
+          value={resolveImageUrl(formData.mainPhotoId, formData.photos?.main || formData.imageUrl)}
+          onChange={(url, itemId) => {
+            updateField("mainPhotoId", itemId);
+            updateField("imageUrl", url); // Garder pour compatibilité
+            updateField("photos", { ...formData.photos, main: url });
+            setImagePickerOpen(false);
+          }}
+          onClose={() => setImagePickerOpen(false)}
+        />
+      )}
+    </>
   );
 }

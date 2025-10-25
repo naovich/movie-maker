@@ -48,6 +48,7 @@ export interface DialogueLine {
   gesture?: string;
   soundBackground?: string;
   silenceAfter?: number;
+  isOpen?: boolean; // État d'expansion du dialogue dans l'UI (par défaut true)
 }
 
 export type GenerationStatus = 'pending' | 'processing' | 'completed' | 'failed';
