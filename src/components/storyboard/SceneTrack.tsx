@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button, Textarea } from "../ui";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
+import { useMediaUrl } from "../../hooks/useMediaUrl";
 import VideoPicker from "../library/VideoPicker";
 import type { Scene } from "../../../type/scene";
 import type { Shot } from "../../../type/shot";
@@ -37,6 +38,7 @@ export default function SceneTrack({
   onDelete,
 }: SceneTrackProps) {
   const { getShotById, addShot, setSelectedShotId } = useShotLibraryStore();
+  const { resolveImageUrl } = useMediaUrl();
   const [selectedShotIndex, setSelectedShotIndex] = useState<number | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const [videoPickerOpen, setVideoPickerOpen] = useState(false);
@@ -195,59 +197,66 @@ export default function SceneTrack({
           </div>
 
           {/* Vidéo finale */}
-          {scene.generatedVideoUrl ? (
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-foreground">
-                Vidéo finale de la scène
-              </label>
-              <div className="relative rounded-lg overflow-hidden border border-border">
-                {scene.generatedVideoUrl.includes('youtube.com/embed/') ? (
-                  <iframe
-                    src={scene.generatedVideoUrl}
-                    className="w-full aspect-video"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    title="YouTube video"
-                  />
-                ) : (
-                  <video
-                    src={scene.generatedVideoUrl}
-                    className="w-full aspect-video object-cover object-top"
-                    controls
-                  />
-                )}
-                <div className="absolute top-2 right-2 flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => setVideoPickerOpen(true)}
-                  >
-                    <Upload className="w-3 h-3 mr-1" />
-                    Changer
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() =>
-                      onUpdate({ ...scene, generatedVideoUrl: undefined })
-                    }
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
+          {(() => {
+            const videoUrl = resolveImageUrl(scene.generatedVideoId, scene.generatedVideoUrl);
+            return videoUrl ? (
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-foreground">
+                  Vidéo finale de la scène
+                </label>
+                <div className="relative rounded-lg overflow-hidden border border-border">
+                  {videoUrl.includes('youtube.com/embed/') ? (
+                    <iframe
+                      src={videoUrl}
+                      className="w-full aspect-video"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      title="YouTube video"
+                    />
+                  ) : (
+                    <video
+                      src={videoUrl}
+                      className="w-full aspect-video object-cover object-top"
+                      controls
+                    />
+                  )}
+                  <div className="absolute top-2 right-2 flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setVideoPickerOpen(true)}
+                    >
+                      <Upload className="w-3 h-3 mr-1" />
+                      Changer
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() =>
+                        onUpdate({
+                          ...scene,
+                          generatedVideoId: undefined,
+                          generatedVideoUrl: undefined
+                        })
+                      }
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setVideoPickerOpen(true)}
-              className="w-full justify-start"
-            >
-              <Film className="w-4 h-4 mr-2" />
-              Ajouter une vidéo finale
-            </Button>
-          )}
+            ) : (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setVideoPickerOpen(true)}
+                className="w-full justify-start"
+              >
+                <Film className="w-4 h-4 mr-2" />
+                Ajouter une vidéo finale
+              </Button>
+            );
+          })()}
         </div>
       )}
 
@@ -301,15 +310,18 @@ export default function SceneTrack({
                 >
                   {/* Thumbnail */}
                   <div className="h-full bg-gradient-to-br from-background to-background-secondary flex items-center justify-center relative">
-                    {shot.startImageUrl ? (
-                      <img
-                        src={shot.startImageUrl}
-                        alt={shot.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <ImageIcon className="w-10 h-10 text-foreground-secondary/30" />
-                    )}
+                    {(() => {
+                      const thumbnailUrl = resolveImageUrl(shot.startImageId, shot.startImageUrl);
+                      return thumbnailUrl ? (
+                        <img
+                          src={thumbnailUrl}
+                          alt={shot.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <ImageIcon className="w-10 h-10 text-foreground-secondary/30" />
+                      );
+                    })()}
 
                     {/* Header overlay */}
                     <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-black/70 to-transparent px-2 py-1">
@@ -378,9 +390,13 @@ export default function SceneTrack({
       {/* Video Picker Modal */}
       {videoPickerOpen && (
         <VideoPicker
-          value={scene.generatedVideoUrl}
-          onChange={(url) => {
-            onUpdate({ ...scene, generatedVideoUrl: url });
+          value={resolveImageUrl(scene.generatedVideoId, scene.generatedVideoUrl)}
+          onChange={(url, itemId) => {
+            onUpdate({
+              ...scene,
+              generatedVideoId: itemId,
+              generatedVideoUrl: url // Garder pour compatibilité
+            });
             setVideoPickerOpen(false);
           }}
           onClose={() => setVideoPickerOpen(false)}

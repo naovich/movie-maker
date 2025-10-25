@@ -13,7 +13,7 @@ interface LibraryState {
   clearFilters: () => void;
   addItem: (
     item: Omit<LibraryItem, "id" | "createdAt" | "usageCount" | "lastUsedAt">,
-  ) => void;
+  ) => string; // Retourne l'ID de l'item créé
   updateItem: (id: string, updates: Partial<LibraryItem>) => void;
   deleteItem: (id: string) => void;
   getItem: (id: string) => LibraryItem | undefined;
@@ -69,6 +69,7 @@ export const useLibraryStore = create<LibraryState>()(
           usageCount: 0,
         };
         set((state) => ({ items: [...state.items, newItem] }));
+        return newItem.id; // Retourner l'ID de l'item créé
       },
 
       updateItem: (id, updates) =>

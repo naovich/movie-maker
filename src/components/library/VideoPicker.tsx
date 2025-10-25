@@ -1,18 +1,22 @@
 import { useState, useRef } from "react";
 import { X, Upload, Link as LinkIcon, Film } from "lucide-react";
 import { Button, Input, Card } from "../ui";
+import { useLibraryStore } from "../../stores/libraryStore";
 
 interface VideoPickerProps {
   value?: string; // URL de la vidéo sélectionnée
-  onChange: (url: string) => void;
+  onChange: (url: string, itemId?: string) => void;
   onClose: () => void;
+  disableAutoAdd?: boolean; // Désactiver l'ajout automatique à la bibliothèque
 }
 
 export default function VideoPicker({
   value,
   onChange,
   onClose,
+  disableAutoAdd = false,
 }: VideoPickerProps) {
+  const { addItem } = useLibraryStore();
   const [activeTab, setActiveTab] = useState<"upload" | "url">("upload");
   const [urlInput, setUrlInput] = useState(value || "");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -43,14 +47,40 @@ export default function VideoPicker({
     const file = e.target.files?.[0];
     if (file) {
       const url = URL.createObjectURL(file);
-      onChange(url);
+
+      let itemId: string | undefined;
+      if (!disableAutoAdd) {
+        // Ajouter la vidéo à la bibliothèque
+        itemId = addItem({
+          type: "video",
+          url,
+          name: file.name.replace(/\.[^/.]+$/, ""),
+          tags: [],
+          source: "imported",
+        });
+      }
+
+      onChange(url, itemId);
     }
   };
 
   const handleUrlSubmit = () => {
     if (urlInput.trim()) {
       const embedUrl = getEmbedUrl(urlInput);
-      onChange(embedUrl);
+
+      let itemId: string | undefined;
+      if (!disableAutoAdd) {
+        // Ajouter la vidéo à la bibliothèque
+        itemId = addItem({
+          type: "video",
+          url: embedUrl,
+          name: urlInput.includes('youtube.com') ? "Vidéo YouTube" : "Vidéo externe",
+          tags: [],
+          source: "imported",
+        });
+      }
+
+      onChange(embedUrl, itemId);
     }
   };
 

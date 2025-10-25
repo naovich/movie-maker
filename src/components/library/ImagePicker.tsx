@@ -127,9 +127,12 @@ export default function ImagePicker({
   const handleUploadFromUrl = () => {
     if (!newImageUrl.trim()) return;
 
+    let addedItemId: string | undefined;
+
     // Ajouter à la bibliothèque uniquement si ce n'est pas en mode remplacement
     if (!disableAutoAdd) {
-      addItem({
+      // addItem retourne maintenant l'ID de l'item créé
+      addedItemId = addItem({
         type: "image",
         url: newImageUrl,
         name: newImageName || "Image sans nom",
@@ -140,9 +143,7 @@ export default function ImagePicker({
       });
     }
 
-    // Récupérer l'item qui vient d'être ajouté (seulement si on l'a ajouté)
-    const addedItem = !disableAutoAdd ? items[items.length - 1] : undefined;
-    onChange(newImageUrl, addedItem?.id);
+    onChange(newImageUrl, addedItemId);
     onClose();
   };
 
@@ -217,9 +218,11 @@ export default function ImagePicker({
       onClose();
     } else if (!multiple && uploadedFile && uploadPreviewUrl) {
       // Upload simple
+      let addedItemId: string | undefined;
+
       // Ajouter à la bibliothèque uniquement si ce n'est pas en mode remplacement
       if (!disableAutoAdd) {
-        addItem({
+        addedItemId = addItem({
           type: "image",
           url: uploadPreviewUrl, // URL temporaire (blob)
           name: newImageName || uploadedFile.name.replace(/\.[^/.]+$/, ""),
@@ -230,7 +233,7 @@ export default function ImagePicker({
         });
       }
 
-      onChange(uploadPreviewUrl);
+      onChange(uploadPreviewUrl, addedItemId);
       onClose();
     }
   };

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Card, Input, Button } from "../ui";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
+import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Shot } from "../../../type/shot";
 
 /**
@@ -22,6 +23,7 @@ import type { Shot } from "../../../type/shot";
  */
 export default function ShotLibraryPanel() {
   const { shots, setSelectedShotId } = useShotLibraryStore();
+  const { resolveImageUrl } = useMediaUrl();
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredShots = shots.filter((shot) =>
@@ -96,21 +98,24 @@ export default function ShotLibraryPanel() {
               >
                 {/* Thumbnail */}
                 <div className="h-24 bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center relative">
-                  {shot.startImageUrl ? (
-                    <img
-                      src={shot.startImageUrl}
-                      alt={shot.title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex items-center justify-center">
-                      {shot.generation?.imageOnly ? (
-                        <ImageIcon className="w-8 h-8 text-primary/30" />
-                      ) : (
-                        <VideoIcon className="w-8 h-8 text-primary/30" />
-                      )}
-                    </div>
-                  )}
+                  {(() => {
+                    const thumbnailUrl = resolveImageUrl(shot.startImageId, shot.startImageUrl);
+                    return thumbnailUrl ? (
+                      <img
+                        src={thumbnailUrl}
+                        alt={shot.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex items-center justify-center">
+                        {shot.generation?.imageOnly ? (
+                          <ImageIcon className="w-8 h-8 text-primary/30" />
+                        ) : (
+                          <VideoIcon className="w-8 h-8 text-primary/30" />
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* Badge type */}
                   <div className="absolute top-2 right-2">

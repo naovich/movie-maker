@@ -3,6 +3,7 @@ import { Save, X, Image as ImageIcon, Film, Maximize2, Minimize2, Upload } from 
 import { Button, Input, Textarea, Card } from "../ui";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
 import { useStoryboardStore } from "../../stores/storyboardStore";
+import { useMediaUrl } from "../../hooks/useMediaUrl";
 import ImagePicker from "../library/ImagePicker";
 import VideoPicker from "../library/VideoPicker";
 import CharacterSelector from "./CharacterSelector";
@@ -27,6 +28,7 @@ interface ShotEditorPanelProps {
 export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleExpand }: ShotEditorPanelProps) {
   const { getShotById, updateShot, addShot, setSelectedShotId } = useShotLibraryStore();
   const { characters } = useStoryboardStore();
+  const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] = useState<Partial<Shot> | null>(null);
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
   const [currentImageField, setCurrentImageField] = useState<'start' | 'end' | null>(null);
@@ -253,163 +255,184 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
         {/* Images */}
         <div className="space-y-2">
           {/* Image de début */}
-          {formData.startImageUrl ? (
-            <div className="space-y-2">
-              <label className="block text-xs font-medium text-foreground">
-                Image de début
-              </label>
-              <div className="relative rounded-lg overflow-hidden border border-border">
-                <img
-                  src={formData.startImageUrl}
-                  alt="Début"
-                  className="w-full aspect-video object-cover object-top"
-                />
-                <div className="absolute top-2 right-2 flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      setCurrentImageField('start');
-                      setImagePickerOpen(true);
-                    }}
-                  >
-                    <Upload className="w-3 h-3 mr-1" />
-                    Changer
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => setFormData({ ...formData, startImageUrl: undefined })}
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
+          {(() => {
+            const startImageUrl = resolveImageUrl(formData.startImageId, formData.startImageUrl);
+            return startImageUrl ? (
+              <div className="space-y-2">
+                <label className="block text-xs font-medium text-foreground">
+                  Image de début
+                </label>
+                <div className="relative rounded-lg overflow-hidden border border-border">
+                  <img
+                    src={startImageUrl}
+                    alt="Début"
+                    className="w-full aspect-video object-cover object-top"
+                  />
+                  <div className="absolute top-2 right-2 flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setCurrentImageField('start');
+                        setImagePickerOpen(true);
+                      }}
+                    >
+                      <Upload className="w-3 h-3 mr-1" />
+                      Changer
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => setFormData({
+                        ...formData,
+                        startImageId: undefined,
+                        startImageUrl: undefined
+                      })}
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setCurrentImageField('start');
-                setImagePickerOpen(true);
-              }}
-              className="w-full justify-start"
-            >
-              <ImageIcon className="w-4 h-4 mr-2" />
-              Ajouter une image de début
-            </Button>
-          )}
+            ) : (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setCurrentImageField('start');
+                  setImagePickerOpen(true);
+                }}
+                className="w-full justify-start"
+              >
+                <ImageIcon className="w-4 h-4 mr-2" />
+                Ajouter une image de début
+              </Button>
+            );
+          })()}
 
           {/* Image de fin */}
-          {formData.endImageUrl ? (
-            <div className="space-y-2">
-              <label className="block text-xs font-medium text-foreground">
-                Image de fin
-              </label>
-              <div className="relative rounded-lg overflow-hidden border border-border">
-                <img
-                  src={formData.endImageUrl}
-                  alt="Fin"
-                  className="w-full aspect-video object-cover object-top"
-                />
-                <div className="absolute top-2 right-2 flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      setCurrentImageField('end');
-                      setImagePickerOpen(true);
-                    }}
-                  >
-                    <Upload className="w-3 h-3 mr-1" />
-                    Changer
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => setFormData({ ...formData, endImageUrl: undefined })}
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
+          {(() => {
+            const endImageUrl = resolveImageUrl(formData.endImageId, formData.endImageUrl);
+            return endImageUrl ? (
+              <div className="space-y-2">
+                <label className="block text-xs font-medium text-foreground">
+                  Image de fin
+                </label>
+                <div className="relative rounded-lg overflow-hidden border border-border">
+                  <img
+                    src={endImageUrl}
+                    alt="Fin"
+                    className="w-full aspect-video object-cover object-top"
+                  />
+                  <div className="absolute top-2 right-2 flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setCurrentImageField('end');
+                        setImagePickerOpen(true);
+                      }}
+                    >
+                      <Upload className="w-3 h-3 mr-1" />
+                      Changer
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => setFormData({
+                        ...formData,
+                        endImageId: undefined,
+                        endImageUrl: undefined
+                      })}
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setCurrentImageField('end');
-                setImagePickerOpen(true);
-              }}
-              className="w-full justify-start"
-            >
-              <ImageIcon className="w-4 h-4 mr-2" />
-              Ajouter une image de fin
-            </Button>
-          )}
+            ) : (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setCurrentImageField('end');
+                  setImagePickerOpen(true);
+                }}
+                className="w-full justify-start"
+              >
+                <ImageIcon className="w-4 h-4 mr-2" />
+                Ajouter une image de fin
+              </Button>
+            );
+          })()}
         </div>
 
         {/* Vidéo */}
-        {formData.generatedVideoUrl ? (
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <Film className="w-4 h-4" />
-              Vidéo
-            </h4>
+        {(() => {
+          const videoUrl = resolveImageUrl(formData.generatedVideoId, formData.generatedVideoUrl);
+          return videoUrl ? (
+            <div className="space-y-3">
+              <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <Film className="w-4 h-4" />
+                Vidéo
+              </h4>
 
-            <div>
-              <label className="block text-xs font-medium text-foreground mb-1.5">
-                Vidéo générée ou importée
-              </label>
-              <div className="relative rounded-lg overflow-hidden border border-border mb-2">
-                {formData.generatedVideoUrl.includes('youtube.com/embed/') ? (
-                  <iframe
-                    src={formData.generatedVideoUrl}
-                    className="w-full aspect-video"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    title="YouTube video"
-                  />
-                ) : (
-                  <video
-                    src={formData.generatedVideoUrl}
-                    className="w-full aspect-video object-cover object-top"
-                    controls
-                  />
-                )}
-                <div className="absolute top-2 right-2 flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => setVideoPickerOpen(true)}
-                  >
-                    <Upload className="w-3 h-3 mr-1" />
-                    Changer
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => setFormData({ ...formData, generatedVideoUrl: undefined })}
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
+              <div>
+                <label className="block text-xs font-medium text-foreground mb-1.5">
+                  Vidéo générée ou importée
+                </label>
+                <div className="relative rounded-lg overflow-hidden border border-border mb-2">
+                  {videoUrl.includes('youtube.com/embed/') ? (
+                    <iframe
+                      src={videoUrl}
+                      className="w-full aspect-video"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      title="YouTube video"
+                    />
+                  ) : (
+                    <video
+                      src={videoUrl}
+                      className="w-full aspect-video object-cover object-top"
+                      controls
+                    />
+                  )}
+                  <div className="absolute top-2 right-2 flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setVideoPickerOpen(true)}
+                    >
+                      <Upload className="w-3 h-3 mr-1" />
+                      Changer
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => setFormData({
+                        ...formData,
+                        generatedVideoId: undefined,
+                        generatedVideoUrl: undefined
+                      })}
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ) : (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setVideoPickerOpen(true)}
-            className="w-full justify-start"
-          >
-            <Film className="w-4 h-4 mr-2" />
-            Ajouter une vidéo
-          </Button>
-        )}
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setVideoPickerOpen(true)}
+              className="w-full justify-start"
+            >
+              <Film className="w-4 h-4 mr-2" />
+              Ajouter une vidéo
+            </Button>
+          );
+        })()}
 
         {/* Personnages */}
         <CharacterSelector
@@ -446,12 +469,23 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
       {/* Image Picker Modal */}
       {imagePickerOpen && currentImageField && (
         <ImagePicker
-          value={currentImageField === 'start' ? formData.startImageUrl : formData.endImageUrl}
-          onChange={(url) => {
+          value={resolveImageUrl(
+            currentImageField === 'start' ? formData.startImageId : formData.endImageId,
+            currentImageField === 'start' ? formData.startImageUrl : formData.endImageUrl
+          )}
+          onChange={(url, itemId) => {
             if (currentImageField === 'start') {
-              setFormData({ ...formData, startImageUrl: url });
+              setFormData({
+                ...formData,
+                startImageId: itemId,
+                startImageUrl: url // Garder pour compatibilité
+              });
             } else {
-              setFormData({ ...formData, endImageUrl: url });
+              setFormData({
+                ...formData,
+                endImageId: itemId,
+                endImageUrl: url // Garder pour compatibilité
+              });
             }
             setImagePickerOpen(false);
             setCurrentImageField(null);
@@ -466,9 +500,13 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
       {/* Video Picker Modal */}
       {videoPickerOpen && (
         <VideoPicker
-          value={formData.generatedVideoUrl}
-          onChange={(url) => {
-            setFormData({ ...formData, generatedVideoUrl: url });
+          value={resolveImageUrl(formData.generatedVideoId, formData.generatedVideoUrl)}
+          onChange={(url, itemId) => {
+            setFormData({
+              ...formData,
+              generatedVideoId: itemId,
+              generatedVideoUrl: url // Garder pour compatibilité
+            });
             setVideoPickerOpen(false);
           }}
           onClose={() => setVideoPickerOpen(false)}

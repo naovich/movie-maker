@@ -10,16 +10,31 @@ import { Sound } from "./sound";
  *
  * Les shots sont stockés dans la bibliothèque et peuvent être
  * réutilisés dans plusieurs scènes.
+ *
+ * IMPORTANT: Les images et vidéos sont référencées par ID (pas URL directe)
+ * pour permettre la mise à jour centralisée des assets.
  */
 export interface Shot extends Image {
   sound: Sound;
   dialogue: DialogueLine[];
-  startImageUrl?: string; // URL ou chemin local de l'image source pour le début (si useStartImage: true)
-  endImageUrl?: string;   // URL ou chemin local de l'image source pour la fin (si useEndImage: true)
+
+  // Références aux images de la bibliothèque (par ID)
+  startImageId?: string;  // ID de l'image source pour le début (référence LibraryItem)
+  endImageId?: string;    // ID de l'image source pour la fin (référence LibraryItem)
+  generatedVideoId?: string; // ID de la vidéo générée dans la bibliothèque
+
+  // URLs en dur (DEPRECATED - à migrer vers IDs)
+  // Conservées temporairement pour compatibilité ascendante
+  /** @deprecated Use startImageId instead */
+  startImageUrl?: string;
+  /** @deprecated Use endImageId instead */
+  endImageUrl?: string;
+  /** @deprecated Use generatedVideoId instead */
+  generatedVideoUrl?: string;
+
   characterIds?: string[]; // IDs des personnages sélectionnés depuis la bibliothèque
   locationId?: string;    // ID du lieu depuis la bibliothèque (optionnel, peut utiliser location de Image à la place)
   generation?: ShotGeneration;
-  generatedVideoUrl?: string; // URL de la vidéo générée (pour cache/replay sans régénérer)
 }
 
 export interface DialogueLine {

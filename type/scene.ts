@@ -9,6 +9,9 @@
  * - Les shots sont ordonnés (shotIds est un tableau)
  * - Les shots peuvent être réutilisés dans plusieurs scènes
  * - Supprimer un shot d'une scène ne le supprime pas de la bibliothèque
+ *
+ * IMPORTANT: La vidéo générée est référencée par ID (pas URL directe)
+ * pour permettre la mise à jour centralisée des assets.
  */
 export interface Scene {
   id: string
@@ -21,7 +24,11 @@ export interface Scene {
   /** Durée totale en secondes (calculée depuis les shots) */
   duration?: number
 
-  /** URL de la vidéo finale de la scène (générée ou importée) */
+  /** ID de la vidéo finale de la scène dans la bibliothèque */
+  generatedVideoId?: string
+
+  /** URL de la vidéo finale (DEPRECATED - utiliser generatedVideoId) */
+  /** @deprecated Use generatedVideoId instead */
   generatedVideoUrl?: string
 
   /** Métadonnées */
