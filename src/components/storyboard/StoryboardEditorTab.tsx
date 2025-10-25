@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Save, Download, Play, Grid3x3, Edit3 } from "lucide-react";
+import { Plus, Save, Download, Play, Grid3x3, Edit3, Layout } from "lucide-react";
 import { Button, Card } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { useProjectStore } from "../../stores/projectStore";
@@ -19,8 +19,28 @@ export default function StoryboardEditorTab() {
   const { currentProject } = useProjectStore();
   const { selectedShotId, setSelectedShotId } = useShotLibraryStore();
   const [showLibrary, setShowLibrary] = useState(true);
+  const [showStoryboard, setShowStoryboard] = useState(true);
   const [showEditor, setShowEditor] = useState(true);
   const [expandedEditor, setExpandedEditor] = useState(false);
+
+  // Calculer le nombre de panneaux visibles
+  const visiblePanelsCount = [showLibrary, showStoryboard, showEditor].filter(Boolean).length;
+
+  // Déterminer les classes CSS pour chaque panneau
+  const getLibraryClasses = () => {
+    if (visiblePanelsCount === 1 || visiblePanelsCount === 2) return 'flex-1';
+    return 'w-80 flex-shrink-0';
+  };
+
+  const getStoryboardClasses = () => {
+    return 'flex-1';
+  };
+
+  const getEditorClasses = () => {
+    if (visiblePanelsCount === 1 || visiblePanelsCount === 2) return 'flex-1';
+    if (expandedEditor) return 'flex-1';
+    return 'w-96 flex-shrink-0';
+  };
 
   // Initialiser avec les données mockées si activées
   useEffect(() => {
@@ -92,6 +112,16 @@ export default function StoryboardEditorTab() {
           <Button
             size="sm"
             variant="ghost"
+            onClick={() => setShowStoryboard(!showStoryboard)}
+            className={showStoryboard ? "bg-primary/10 text-primary" : ""}
+          >
+            <Layout className="w-4 h-4 mr-2" />
+            Storyboard
+          </Button>
+
+          <Button
+            size="sm"
+            variant="ghost"
             onClick={() => setShowEditor(!showEditor)}
             className={showEditor ? "bg-primary/10 text-primary" : ""}
           >
@@ -120,38 +150,40 @@ export default function StoryboardEditorTab() {
       <div className="flex-1 flex gap-4 overflow-hidden min-h-0">
         {/* Panneau gauche - Bibliothèque de shots */}
         {showLibrary && (
-          <div className="w-80 flex-shrink-0 h-full">
+          <div className={`h-full transition-all ${getLibraryClasses()}`}>
             <ShotLibraryPanel />
           </div>
         )}
 
-        {/* Canvas central */}
-        <div className={`overflow-auto transition-all ${expandedEditor && showEditor ? 'flex-1' : 'flex-1'}`}>
-          {currentStoryboard ? (
-            <StoryboardCanvas storyboard={currentStoryboard} />
-          ) : (
-            <Card className="p-12 text-center">
-              <div className="max-w-md mx-auto">
-                <Grid3x3 className="w-16 h-16 text-foreground-secondary mx-auto mb-4" />
-                <h4 className="text-lg font-semibold text-foreground mb-2">
-                  Aucun storyboard sélectionné
-                </h4>
-                <p className="text-foreground-secondary mb-6">
-                  Sélectionnez un storyboard existant ou créez-en un nouveau
-                  pour commencer.
-                </p>
-                <Button onClick={handleCreateStoryboard}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Créer un storyboard
-                </Button>
-              </div>
-            </Card>
-          )}
-        </div>
+        {/* Canvas central - Storyboard */}
+        {showStoryboard && (
+          <div className={`overflow-auto transition-all ${getStoryboardClasses()}`}>
+            {currentStoryboard ? (
+              <StoryboardCanvas storyboard={currentStoryboard} />
+            ) : (
+              <Card className="p-12 text-center">
+                <div className="max-w-md mx-auto">
+                  <Grid3x3 className="w-16 h-16 text-foreground-secondary mx-auto mb-4" />
+                  <h4 className="text-lg font-semibold text-foreground mb-2">
+                    Aucun storyboard sélectionné
+                  </h4>
+                  <p className="text-foreground-secondary mb-6">
+                    Sélectionnez un storyboard existant ou créez-en un nouveau
+                    pour commencer.
+                  </p>
+                  <Button onClick={handleCreateStoryboard}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Créer un storyboard
+                  </Button>
+                </div>
+              </Card>
+            )}
+          </div>
+        )}
 
         {/* Panneau droit - Éditeur de shot */}
         {showEditor && (
-          <div className={`flex-shrink-0 h-full transition-all ${expandedEditor ? 'flex-1' : 'w-96'}`}>
+          <div className={`h-full transition-all ${getEditorClasses()}`}>
             <ShotEditorPanel
               shotId={selectedShotId}
               onClose={() => setSelectedShotId(null)}

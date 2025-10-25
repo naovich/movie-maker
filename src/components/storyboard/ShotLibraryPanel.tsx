@@ -47,7 +47,7 @@ export default function ShotLibraryPanel() {
   return (
     <>
       <Card className="h-full flex flex-col">
-        <div className="border-b border-border">
+        <div className="pb-2 border-b border-border">
           <div className="flex justify-between mb-3 gap-2 flex-col">
             <h4 className="font-semibold text-foreground">
               Bibliothèque de shots
