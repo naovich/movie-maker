@@ -17,7 +17,7 @@ import {
   ChevronUp,
   Trash2,
 } from "lucide-react";
-import type { DialogueLine } from "../../../type/video";
+import type { DialogueLine } from "../../../type/shot";
 import type { MoodExpression, CharacterInScene } from "../../../type/image";
 
 interface DialogueSectionProps {
@@ -47,9 +47,20 @@ function DialogueForm({
 }) {
   const [isExpanded, setIsExpanded] = useState(true);
 
-  // Extract available character IDs
+  // Extract available character IDs and names
   const availableCharacterIds =
     characters?.map((c) => c.characterId).filter(Boolean) || [];
+
+  // Helper to get character name from ID
+  const getCharacterName = (characterId: string | undefined) => {
+    if (!characterId) return "";
+    const character = characters?.find((c) => c.characterId === characterId);
+    return character?.description || characterId;
+  };
+
+  // Get speaker name for header
+  const speakerName = dialogue.speakerId ? getCharacterName(dialogue.speakerId) : `Dialogue ${index + 1}`;
+  const dialoguePreview = dialogue.text ? `- "${dialogue.text.substring(0, 30)}..."` : "";
 
   return (
     <div className="border border-border rounded-md overflow-hidden">
@@ -65,8 +76,7 @@ function DialogueForm({
             <ChevronDown className="w-4 h-4" />
           )}
           <span className="text-sm font-medium">
-            Dialogue {index + 1}{" "}
-            {dialogue.text ? `- "${dialogue.text.substring(0, 30)}..."` : ""}
+            {speakerName} {dialoguePreview}
           </span>
         </button>
         <Button size="sm" variant="destructive" onClick={() => onRemove(index)}>
@@ -89,35 +99,29 @@ function DialogueForm({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="form-group">
-              <label className="form-label">Speaker ID</label>
+              <label className="form-label">Personnage</label>
               {availableCharacterIds.length > 0 ? (
                 <Select
-                  value={dialogue.speakerId || ""}
+                  value={dialogue.speakerId || undefined}
                   onValueChange={(v) => onUpdate(index, "speakerId", v)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner un personnage" />
+                    <SelectValue placeholder="Sélectionner un personnage">
+                      {dialogue.speakerId ? getCharacterName(dialogue.speakerId) : "Sélectionner un personnage"}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Aucun</SelectItem>
                     {availableCharacterIds.map((id) => (
                       <SelectItem key={id} value={id!}>
-                        {id}
+                        {getCharacterName(id)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               ) : (
-                <Input
-                  value={dialogue.speakerId}
-                  onChange={(e) => onUpdate(index, "speakerId", e.target.value)}
-                  placeholder="ID du personnage"
-                />
-              )}
-              {availableCharacterIds.length === 0 && (
-                <span className="form-hint text-xs text-yellow-600">
-                  Ajoutez des personnages avec des IDs pour les sélectionner ici
-                </span>
+                <div className="text-sm text-foreground-secondary p-2 border border-border rounded-md bg-background-secondary">
+                  Ajoutez d'abord des personnages au shot
+                </div>
               )}
             </div>
 
@@ -151,93 +155,48 @@ function DialogueForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="form-group">
-              <label className="form-label">Temps de début (s)</label>
-              <Input
-                type="number"
-                value={dialogue.startTime}
-                onChange={(e) =>
-                  onUpdate(index, "startTime", Number(e.target.value))
-                }
-                placeholder="0"
-                min="0"
-                step="0.1"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Durée (s)</label>
-              <Input
-                type="number"
-                value={dialogue.duration}
-                onChange={(e) =>
-                  onUpdate(index, "duration", Number(e.target.value))
-                }
-                placeholder="3"
-                min="0.1"
-                step="0.1"
-              />
-            </div>
+          <div className="form-group">
+            <label className="form-label">Temps de début (s)</label>
+            <Input
+              type="number"
+              value={dialogue.startTime}
+              onChange={(e) =>
+                onUpdate(index, "startTime", Number(e.target.value))
+              }
+              placeholder="0"
+              min="0"
+              step="0.1"
+            />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="form-group">
-              <label className="form-label">Regarde vers</label>
-              <Input
-                value={dialogue.lookAt || ""}
-                onChange={(e) =>
-                  onUpdate(index, "lookAt", e.target.value || undefined)
-                }
-                placeholder="ID ou direction"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Geste</label>
-              <Input
-                value={dialogue.gesture || ""}
-                onChange={(e) =>
-                  onUpdate(index, "gesture", e.target.value || undefined)
-                }
-                placeholder="Description du geste"
-              />
-            </div>
+          <div className="form-group">
+            <label className="form-label">Description (regard, geste, action...)</label>
+            <Textarea
+              value={dialogue.gesture || ""}
+              onChange={(e) =>
+                onUpdate(index, "gesture", e.target.value || undefined)
+              }
+              placeholder="Décrivez le regard, les gestes, les actions du personnage pendant ce dialogue..."
+              className="min-h-[60px]"
+            />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="form-group">
-              <label className="form-label">Son de fond</label>
-              <Input
-                value={dialogue.soundBackground || ""}
-                onChange={(e) =>
-                  onUpdate(
-                    index,
-                    "soundBackground",
-                    e.target.value || undefined,
-                  )
-                }
-                placeholder="Description du son"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Silence après (s)</label>
-              <Input
-                type="number"
-                value={dialogue.silenceAfter || ""}
-                onChange={(e) =>
-                  onUpdate(
-                    index,
-                    "silenceAfter",
-                    e.target.value ? Number(e.target.value) : undefined,
-                  )
-                }
-                placeholder="0"
-                min="0"
-                step="0.1"
-              />
-            </div>
+          <div className="form-group">
+            <label className="form-label">Silence après (s)</label>
+            <Input
+              type="number"
+              value={dialogue.silenceAfter || ""}
+              onChange={(e) =>
+                onUpdate(
+                  index,
+                  "silenceAfter",
+                  e.target.value ? Number(e.target.value) : undefined,
+                )
+              }
+              placeholder="0"
+              min="0"
+              step="0.1"
+            />
           </div>
         </div>
       )}

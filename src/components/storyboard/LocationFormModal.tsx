@@ -96,7 +96,7 @@ export default function LocationFormModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
-      <div className="bg-background rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+      <div className="p-4 bg-background rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-border">
           <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">

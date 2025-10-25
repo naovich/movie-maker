@@ -16,6 +16,8 @@ export interface Shot extends Image {
   dialogue: DialogueLine[];
   startImageUrl?: string; // URL ou chemin local de l'image source pour le début (si useStartImage: true)
   endImageUrl?: string;   // URL ou chemin local de l'image source pour la fin (si useEndImage: true)
+  characterIds?: string[]; // IDs des personnages sélectionnés depuis la bibliothèque
+  locationId?: string;    // ID du lieu depuis la bibliothèque (optionnel, peut utiliser location de Image à la place)
   generation?: ShotGeneration;
   generatedVideoUrl?: string; // URL de la vidéo générée (pour cache/replay sans régénérer)
 }

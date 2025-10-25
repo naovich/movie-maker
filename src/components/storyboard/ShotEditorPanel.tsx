@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
-import { Save, X, Image as ImageIcon, Film, Users, MapPin, Maximize2, Minimize2, Upload } from "lucide-react";
+import { Save, X, Image as ImageIcon, Film, Maximize2, Minimize2, Upload } from "lucide-react";
 import { Button, Input, Textarea, Card } from "../ui";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
+import { useStoryboardStore } from "../../stores/storyboardStore";
 import ImagePicker from "../library/ImagePicker";
-import type { Shot } from "../../../type/shot";
+import VideoPicker from "../library/VideoPicker";
+import CharacterSelector from "./CharacterSelector";
+import LocationSelector from "./LocationSelector";
+import DialogueSection from "../sections/DialogueSection";
+import type { Shot, DialogueLine } from "../../../type/shot";
+import type { CharacterInScene } from "../../../type/image";
 
 interface ShotEditorPanelProps {
   shotId: string | null;
@@ -20,9 +26,11 @@ interface ShotEditorPanelProps {
  */
 export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleExpand }: ShotEditorPanelProps) {
   const { getShotById, updateShot, addShot, setSelectedShotId } = useShotLibraryStore();
+  const { characters } = useStoryboardStore();
   const [formData, setFormData] = useState<Partial<Shot> | null>(null);
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
   const [currentImageField, setCurrentImageField] = useState<'start' | 'end' | null>(null);
+  const [videoPickerOpen, setVideoPickerOpen] = useState(false);
 
   // Charger le shot sélectionné
   useEffect(() => {
@@ -45,6 +53,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
         time: "afternoon",
         figuresCount: "one",
         characters: [],
+        characterIds: [],
         camera: {
           cameraAngle: "eye_level",
           cameraType: "cinema_camera",
@@ -85,6 +94,56 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
 
     // Note: On ne ferme pas automatiquement le panneau pour permettre de continuer l'édition
   };
+
+  // Dialogue handlers
+  const handleAddDialogue = () => {
+    if (!formData) return;
+
+    const newDialogue: DialogueLine = {
+      id: `dialogue_${Date.now()}`,
+      speakerId: "",
+      startTime: 0,
+      duration: 3,
+      text: "",
+    };
+
+    setFormData({
+      ...formData,
+      dialogue: [...(formData.dialogue || []), newDialogue],
+    });
+  };
+
+  const handleRemoveDialogue = (index: number) => {
+    if (!formData) return;
+
+    setFormData({
+      ...formData,
+      dialogue: (formData.dialogue || []).filter((_, i) => i !== index),
+    });
+  };
+
+  const handleUpdateDialogue = (index: number, field: keyof DialogueLine, value: any) => {
+    if (!formData) return;
+
+    setFormData({
+      ...formData,
+      dialogue: (formData.dialogue || []).map((d, i) =>
+        i === index ? { ...d, [field]: value } : d
+      ),
+    });
+  };
+
+  // Adapter: Convertir characterIds en CharacterInScene[] pour DialogueSection
+  const characterInScene: CharacterInScene[] = (formData?.characterIds || [])
+    .map((id) => {
+      const character = characters.find((c) => c.id === id);
+      if (!character) return null;
+      return {
+        characterId: character.id,
+        description: character.name,
+      } as CharacterInScene;
+    })
+    .filter((c) => c !== null) as CharacterInScene[];
 
   if (!formData) {
     return (
@@ -280,31 +339,78 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
           </div>
         </div>
 
-        {/* Personnages */}
+        {/* Vidéo */}
         <div className="space-y-3">
           <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Users className="w-4 h-4" />
-            Personnages
+            <Film className="w-4 h-4" />
+            Vidéo
           </h4>
-          <p className="text-xs text-foreground-secondary">
-            Personnages présents dans ce shot (à implémenter)
-          </p>
+
+          <div>
+            <label className="block text-xs font-medium text-foreground mb-1.5">
+              Vidéo générée ou importée
+            </label>
+            {formData.generatedVideoUrl ? (
+              <div className="relative rounded-lg overflow-hidden border border-border mb-2">
+                {formData.generatedVideoUrl.includes('youtube.com/embed/') ? (
+                  <iframe
+                    src={formData.generatedVideoUrl}
+                    className="w-full h-48"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    title="YouTube video"
+                  />
+                ) : (
+                  <video
+                    src={formData.generatedVideoUrl}
+                    className="w-full h-32 object-cover"
+                    controls
+                  />
+                )}
+                <div className="absolute top-2 right-2 flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setVideoPickerOpen(true)}
+                  >
+                    <Upload className="w-3 h-3 mr-1" />
+                    Changer
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => setFormData({ ...formData, generatedVideoUrl: undefined })}
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button
+                variant="secondary"
+                className="w-full h-24 border-2 border-dashed"
+                onClick={() => setVideoPickerOpen(true)}
+              >
+                <div className="flex flex-col items-center gap-2">
+                  <Film className="w-5 h-5" />
+                  <span className="text-xs">Ajouter une vidéo</span>
+                </div>
+              </Button>
+            )}
+          </div>
         </div>
 
+        {/* Personnages */}
+        <CharacterSelector
+          selectedCharacterIds={formData.characterIds || []}
+          onChange={(characterIds) => setFormData({ ...formData, characterIds })}
+        />
+
         {/* Lieu */}
-        <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <MapPin className="w-4 h-4" />
-            Lieu
-          </h4>
-          <Input
-            value={formData.location || ""}
-            onChange={(e) =>
-              setFormData({ ...formData, location: e.target.value as any })
-            }
-            placeholder="Type de lieu (urban, nature, etc.)"
-          />
-        </div>
+        <LocationSelector
+          locationId={formData.locationId}
+          onChange={(locationId) => setFormData({ ...formData, locationId })}
+        />
 
         {/* Type de génération */}
         <div className="space-y-3">
@@ -340,6 +446,15 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
             </label>
           </div>
         </div>
+
+        {/* Dialogues */}
+        <DialogueSection
+          dialogues={formData.dialogue || []}
+          characters={characterInScene}
+          onAddDialogue={handleAddDialogue}
+          onRemoveDialogue={handleRemoveDialogue}
+          onUpdateDialogue={handleUpdateDialogue}
+        />
       </div>
 
       {/* Footer avec boutons */}
@@ -367,6 +482,18 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
             setImagePickerOpen(false);
             setCurrentImageField(null);
           }}
+        />
+      )}
+
+      {/* Video Picker Modal */}
+      {videoPickerOpen && (
+        <VideoPicker
+          value={formData.generatedVideoUrl}
+          onChange={(url) => {
+            setFormData({ ...formData, generatedVideoUrl: url });
+            setVideoPickerOpen(false);
+          }}
+          onClose={() => setVideoPickerOpen(false)}
         />
       )}
     </Card>
