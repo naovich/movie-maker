@@ -73,13 +73,8 @@ export default function StoryboardCanvas({
   };
 
   const handleEditSceneInfo = (scene: Scene) => {
-    const newTitle = prompt("Nouveau titre :", scene.title);
-    if (newTitle && newTitle.trim()) {
-      updateScene(scene.id, {
-        title: newTitle.trim(),
-        updatedAt: new Date(),
-      });
-    }
+    // Sélectionner la scène pour afficher le panneau d'édition
+    setSelectedSceneId(scene.id);
   };
 
   const totalShots = scenes.reduce((sum, scene) => sum + scene.shotIds.length, 0);

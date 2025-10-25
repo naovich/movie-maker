@@ -3,10 +3,8 @@ import {
   X,
   Upload,
   Search,
-  Tag,
   Image as ImageIcon,
   Plus,
-  Eye,
 } from "lucide-react";
 import { Button, Input, Card, ImageViewer } from "../ui";
 import { useLibraryStore } from "../../stores/libraryStore";
@@ -22,6 +20,8 @@ interface ImagePickerProps {
   excludedUrls?: string[]; // URLs à masquer (déjà utilisées)
   multiple?: boolean; // Permettre la sélection multiple
   onMultipleChange?: (urls: string[]) => void; // Callback pour la sélection multiple
+  hideLibraryTab?: boolean; // Masquer l'onglet Bibliothèque (afficher seulement Upload et URL)
+  disableAutoAdd?: boolean; // Désactiver l'ajout automatique à la bibliothèque (pour mode remplacement)
 }
 
 export default function ImagePicker({
@@ -34,18 +34,16 @@ export default function ImagePicker({
   excludedUrls = [],
   multiple = false,
   onMultipleChange,
+  hideLibraryTab = false,
+  disableAutoAdd = false,
 }: ImagePickerProps) {
   const {
     items,
     addItem,
-    setFilters,
-    getFilteredItems,
     getAllTags,
-    linkCharacter,
-    linkLocation,
   } = useLibraryStore();
   const [activeTab, setActiveTab] = useState<"library" | "upload" | "url">(
-    "library",
+    hideLibraryTab ? "upload" : "library",
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -129,18 +127,21 @@ export default function ImagePicker({
   const handleUploadFromUrl = () => {
     if (!newImageUrl.trim()) return;
 
-    addItem({
-      type: "image",
-      url: newImageUrl,
-      name: newImageName || "Image sans nom",
-      tags: newImageTags,
-      source: "imported",
-      characterId,
-      locationId,
-    });
+    // Ajouter à la bibliothèque uniquement si ce n'est pas en mode remplacement
+    if (!disableAutoAdd) {
+      addItem({
+        type: "image",
+        url: newImageUrl,
+        name: newImageName || "Image sans nom",
+        tags: newImageTags,
+        source: "imported",
+        characterId,
+        locationId,
+      });
+    }
 
-    // Récupérer l'item qui vient d'être ajouté
-    const addedItem = items[items.length - 1];
+    // Récupérer l'item qui vient d'être ajouté (seulement si on l'a ajouté)
+    const addedItem = !disableAutoAdd ? items[items.length - 1] : undefined;
     onChange(newImageUrl, addedItem?.id);
     onClose();
   };
@@ -194,15 +195,19 @@ export default function ImagePicker({
       const uploadedUrls: string[] = [];
       uploadedFiles.forEach((file, index) => {
         const url = uploadPreviewUrls[index];
-        addItem({
-          type: "image",
-          url,
-          name: file.name.replace(/\.[^/.]+$/, ""),
-          tags: newImageTags,
-          source: "imported",
-          characterId,
-          locationId,
-        });
+
+        // Ajouter à la bibliothèque uniquement si ce n'est pas en mode remplacement
+        if (!disableAutoAdd) {
+          addItem({
+            type: "image",
+            url,
+            name: file.name.replace(/\.[^/.]+$/, ""),
+            tags: newImageTags,
+            source: "imported",
+            characterId,
+            locationId,
+          });
+        }
         uploadedUrls.push(url);
       });
 
@@ -212,15 +217,18 @@ export default function ImagePicker({
       onClose();
     } else if (!multiple && uploadedFile && uploadPreviewUrl) {
       // Upload simple
-      addItem({
-        type: "image",
-        url: uploadPreviewUrl, // URL temporaire (blob)
-        name: newImageName || uploadedFile.name.replace(/\.[^/.]+$/, ""),
-        tags: newImageTags,
-        source: "imported",
-        characterId,
-        locationId,
-      });
+      // Ajouter à la bibliothèque uniquement si ce n'est pas en mode remplacement
+      if (!disableAutoAdd) {
+        addItem({
+          type: "image",
+          url: uploadPreviewUrl, // URL temporaire (blob)
+          name: newImageName || uploadedFile.name.replace(/\.[^/.]+$/, ""),
+          tags: newImageTags,
+          source: "imported",
+          characterId,
+          locationId,
+        });
+      }
 
       onChange(uploadPreviewUrl);
       onClose();
@@ -243,16 +251,18 @@ export default function ImagePicker({
 
         {/* Tabs */}
         <div className="flex gap-2 px-4 pt-4 border-b border-border">
-          <button
-            onClick={() => setActiveTab("library")}
-            className={`px-4 py-2 rounded-t-md text-sm font-medium transition-colors ${
-              activeTab === "library"
-                ? "bg-primary text-primary-foreground"
-                : "bg-background-secondary hover:bg-background-tertiary"
-            }`}
-          >
-            Bibliothèque ({filteredImages.length})
-          </button>
+          {!hideLibraryTab && (
+            <button
+              onClick={() => setActiveTab("library")}
+              className={`px-4 py-2 rounded-t-md text-sm font-medium transition-colors ${
+                activeTab === "library"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-background-secondary hover:bg-background-tertiary"
+              }`}
+            >
+              Bibliothèque ({filteredImages.length})
+            </button>
+          )}
           <button
             onClick={() => setActiveTab("upload")}
             className={`px-4 py-2 rounded-t-md text-sm font-medium transition-colors ${
@@ -352,7 +362,7 @@ export default function ImagePicker({
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
                             <Button
                               size="sm"
-                              variant="default"
+                              variant="primary"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleSelectImage(item);
@@ -592,7 +602,7 @@ export default function ImagePicker({
                     label="Nom (optionnel)"
                     value={newImageName}
                     onChange={(e) => setNewImageName(e.target.value)}
-                    placeholder={uploadedFile.name.replace(/\.[^/.]+$/, "")}
+                    placeholder={uploadedFile?.name.replace(/\.[^/.]+$/, "") || "Nom de l'image"}
                   />
 
                   {/* Tags */}

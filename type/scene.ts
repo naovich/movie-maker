@@ -21,6 +21,9 @@ export interface Scene {
   /** Durée totale en secondes (calculée depuis les shots) */
   duration?: number
 
+  /** URL de la vidéo finale de la scène (générée ou importée) */
+  generatedVideoUrl?: string
+
   /** Métadonnées */
   createdAt?: Date
   updatedAt?: Date

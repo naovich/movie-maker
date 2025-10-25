@@ -4,9 +4,16 @@ import {
   Trash2,
   Edit,
   Image as ImageIcon,
+  ChevronDown,
+  ChevronUp,
+  Film,
+  Clock,
+  X,
+  Upload,
 } from "lucide-react";
-import { Button } from "../ui";
+import { Button, Textarea } from "../ui";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
+import VideoPicker from "../library/VideoPicker";
 import type { Scene } from "../../../type/scene";
 import type { Shot } from "../../../type/shot";
 
@@ -31,9 +38,16 @@ export default function SceneTrack({
 }: SceneTrackProps) {
   const { getShotById, addShot, setSelectedShotId } = useShotLibraryStore();
   const [selectedShotIndex, setSelectedShotIndex] = useState<number | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [videoPickerOpen, setVideoPickerOpen] = useState(false);
 
   // Charger les shots à partir des IDs
   const shots = scene.shotIds.map(id => getShotById(id)).filter(Boolean) as Shot[];
+
+  // Calculer la durée totale de la scène (somme des durées des shots)
+  const totalDuration = shots.reduce((total, shot) => {
+    return total + (shot?.generation?.duration || 3); // 3s par défaut si pas de durée
+  }, 0);
 
   const handleDrop = (e: React.DragEvent, targetIndex: number) => {
     e.preventDefault();
@@ -122,7 +136,121 @@ export default function SceneTrack({
   };
 
   return (
-    <div>
+    <div className="space-y-2">
+      {/* Header de la scène - Cliquable pour déployer */}
+      <div
+        className="flex items-center gap-2 p-2 bg-background-secondary/30 rounded-lg hover:bg-background-secondary/50 cursor-pointer transition-colors"
+        onClick={() => setIsExpanded(!isExpanded)}
+      >
+        <button className="p-1">
+          {isExpanded ? (
+            <ChevronUp className="w-4 h-4" />
+          ) : (
+            <ChevronDown className="w-4 h-4" />
+          )}
+        </button>
+        <div className="flex-1 flex items-center gap-3">
+          <span className="text-sm font-medium">{scene.title}</span>
+          <div className="flex items-center gap-2 text-xs text-foreground-secondary">
+            <span className="flex items-center gap-1">
+              <ImageIcon className="w-3 h-3" />
+              {shots.length} shot{shots.length > 1 ? 's' : ''}
+            </span>
+            <span className="flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              {totalDuration.toFixed(1)}s
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Section déployable avec description et vidéo */}
+      {isExpanded && (
+        <div className="p-4 bg-background-secondary/20 rounded-lg space-y-3 border border-border">
+          {/* Description */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-foreground">
+              Description
+            </label>
+            <Textarea
+              value={scene.description || ""}
+              onChange={(e) =>
+                onUpdate({ ...scene, description: e.target.value })
+              }
+              placeholder="Description de la scène..."
+              className="min-h-[60px]"
+            />
+          </div>
+
+          {/* Informations */}
+          <div className="p-3 bg-background rounded-lg space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-foreground-secondary">Nombre de shots:</span>
+              <span className="font-medium">{shots.length}</span>
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-foreground-secondary">Durée totale:</span>
+              <span className="font-medium">{totalDuration.toFixed(1)}s</span>
+            </div>
+          </div>
+
+          {/* Vidéo finale */}
+          {scene.generatedVideoUrl ? (
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-foreground">
+                Vidéo finale de la scène
+              </label>
+              <div className="relative rounded-lg overflow-hidden border border-border">
+                {scene.generatedVideoUrl.includes('youtube.com/embed/') ? (
+                  <iframe
+                    src={scene.generatedVideoUrl}
+                    className="w-full aspect-video"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    title="YouTube video"
+                  />
+                ) : (
+                  <video
+                    src={scene.generatedVideoUrl}
+                    className="w-full aspect-video object-cover object-top"
+                    controls
+                  />
+                )}
+                <div className="absolute top-2 right-2 flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setVideoPickerOpen(true)}
+                  >
+                    <Upload className="w-3 h-3 mr-1" />
+                    Changer
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() =>
+                      onUpdate({ ...scene, generatedVideoUrl: undefined })
+                    }
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setVideoPickerOpen(true)}
+              className="w-full justify-start"
+            >
+              <Film className="w-4 h-4 mr-2" />
+              Ajouter une vidéo finale
+            </Button>
+          )}
+        </div>
+      )}
+
       {/* Timeline horizontale */}
       {shots.length === 0 ? (
         <div
@@ -245,6 +373,18 @@ export default function SceneTrack({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Video Picker Modal */}
+      {videoPickerOpen && (
+        <VideoPicker
+          value={scene.generatedVideoUrl}
+          onChange={(url) => {
+            onUpdate({ ...scene, generatedVideoUrl: url });
+            setVideoPickerOpen(false);
+          }}
+          onClose={() => setVideoPickerOpen(false)}
+        />
       )}
     </div>
   );

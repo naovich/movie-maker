@@ -1,38 +1,30 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import {
   Upload,
   Search,
   Grid3x3,
   List,
-  Filter,
   Tag,
-  X,
   Plus,
   Library as LibraryIcon,
   Trash2,
-  Link as LinkIcon,
+  Edit,
 } from "lucide-react";
 import { Button, Input, Card, ImageViewer } from "../components/ui";
+import ImagePicker from "../components/library/ImagePicker";
 import { useLibraryStore } from "../stores/libraryStore";
-import { useStoryboardStore } from "../stores/storyboardStore";
 import type { LibraryItem } from "../../type/library";
 
 export default function LibraryPage() {
   const {
     items,
-    addItem,
     deleteItem,
+    updateItem,
     getFilteredItems,
     getAllTags,
     viewMode,
     setViewMode,
-    setFilters,
-    filters,
-    linkCharacter,
-    linkLocation,
   } = useLibraryStore();
-
-  const { characters, locations } = useStoryboardStore();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -40,14 +32,14 @@ export default function LibraryPage() {
     "all",
   );
   const [selectedItem, setSelectedItem] = useState<LibraryItem | null>(null);
-  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [showAddImageModal, setShowAddImageModal] = useState(false);
+  const [showReplaceImageModal, setShowReplaceImageModal] = useState(false);
+  const [itemToReplace, setItemToReplace] = useState<LibraryItem | null>(null);
 
   // State pour le viewer d'images
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerImageUrl, setViewerImageUrl] = useState<string>("");
   const [viewerImageName, setViewerImageName] = useState<string>("");
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Filtrer les items
   const filteredItems = getFilteredItems().filter((item) => {
@@ -80,41 +72,26 @@ export default function LibraryPage() {
     }
   };
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    Array.from(files).forEach((file) => {
-      // Créer une URL temporaire pour la prévisualisation
-      const url = URL.createObjectURL(file);
-
-      // Ajouter à la bibliothèque
-      addItem({
-        type: "image",
-        url, // URL temporaire (sera remplacée par l'URL du serveur plus tard)
-        name: file.name.replace(/\.[^/.]+$/, ""), // Nom du fichier sans extension
-        tags: [],
-        source: "imported",
-      });
-    });
-
-    // Réinitialiser l'input
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+  const handleAddImage = (url: string, itemId?: string) => {
+    // L'image a déjà été ajoutée par ImagePicker
+    // On ferme simplement le modal
+    setShowAddImageModal(false);
   };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    const files = e.dataTransfer.files;
+  const handleReplaceImage = (newUrl: string, newItemId?: string) => {
+    if (!itemToReplace) return;
 
-    if (files && files.length > 0) {
-      const input = fileInputRef.current;
-      if (input) {
-        input.files = files;
-        handleFileSelect({ target: input } as any);
-      }
-    }
+    // Mettre à jour l'URL de l'item existant (ne pas créer un nouveau)
+    updateItem(itemToReplace.id, { url: newUrl });
+
+    setShowReplaceImageModal(false);
+    setItemToReplace(null);
+  };
+
+  const handleOpenReplaceModal = (item: LibraryItem, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setItemToReplace(item);
+    setShowReplaceImageModal(true);
   };
 
   const handleDelete = (itemId: string) => {
@@ -148,17 +125,9 @@ export default function LibraryPage() {
           </div>
 
           <div className="flex gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              onChange={handleFileSelect}
-            />
-            <Button onClick={() => fileInputRef.current?.click()}>
-              <Upload className="w-4 h-4" />
-              Uploader des images
+            <Button onClick={() => setShowAddImageModal(true)}>
+              <Plus className="w-4 h-4" />
+              Ajouter des images
             </Button>
           </div>
         </div>
@@ -209,21 +178,21 @@ export default function LibraryPage() {
           {/* Type filter */}
           <div className="flex gap-2">
             <Button
-              variant={selectedType === "all" ? "default" : "outline"}
+              variant={selectedType === "all" ? "primary" : "secondary"}
               size="sm"
               onClick={() => setSelectedType("all")}
             >
               Tout
             </Button>
             <Button
-              variant={selectedType === "image" ? "default" : "outline"}
+              variant={selectedType === "image" ? "primary" : "secondary"}
               size="sm"
               onClick={() => setSelectedType("image")}
             >
               Images
             </Button>
             <Button
-              variant={selectedType === "video" ? "default" : "outline"}
+              variant={selectedType === "video" ? "primary" : "secondary"}
               size="sm"
               onClick={() => setSelectedType("video")}
             >
@@ -234,14 +203,14 @@ export default function LibraryPage() {
           {/* View mode */}
           <div className="flex gap-2">
             <Button
-              variant={viewMode === "grid" ? "default" : "outline"}
+              variant={viewMode === "grid" ? "primary" : "secondary"}
               size="sm"
               onClick={() => setViewMode("grid")}
             >
               <Grid3x3 className="w-4 h-4" />
             </Button>
             <Button
-              variant={viewMode === "list" ? "default" : "outline"}
+              variant={viewMode === "list" ? "primary" : "secondary"}
               size="sm"
               onClick={() => setViewMode("list")}
             >
@@ -284,23 +253,19 @@ export default function LibraryPage() {
         )}
       </div>
 
-      {/* Upload Zone (Drag & Drop) */}
+      {/* Empty State */}
       {items.length === 0 && (
-        <div
-          className="border-2 border-dashed border-border rounded-lg p-12 text-center mb-6"
-          onDrop={handleDrop}
-          onDragOver={(e) => e.preventDefault()}
-        >
+        <div className="border-2 border-dashed border-border rounded-lg p-12 text-center mb-6">
           <Upload className="w-16 h-16 mx-auto mb-4 text-foreground-tertiary" />
           <h3 className="text-lg font-semibold mb-2">
             Aucune image dans la bibliothèque
           </h3>
           <p className="text-foreground-secondary mb-4">
-            Glissez-déposez des images ici ou cliquez sur le bouton ci-dessous
+            Ajoutez vos premières images via upload ou URL
           </p>
-          <Button onClick={() => fileInputRef.current?.click()}>
-            <Upload className="w-4 h-4" />
-            Uploader des images
+          <Button onClick={() => setShowAddImageModal(true)}>
+            <Plus className="w-4 h-4" />
+            Ajouter des images
           </Button>
         </div>
       )}
@@ -326,7 +291,14 @@ export default function LibraryPage() {
                     alt={item.name || "Image"}
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={(e) => handleOpenReplaceModal(item, e)}
+                    >
+                      <Edit className="w-4 h-4" />
+                    </Button>
                     <Button
                       size="sm"
                       variant="destructive"
@@ -401,6 +373,13 @@ export default function LibraryPage() {
                   <div className="flex gap-2">
                     <Button
                       size="sm"
+                      variant="secondary"
+                      onClick={(e) => handleOpenReplaceModal(item, e)}
+                    >
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      size="sm"
                       variant="destructive"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -425,6 +404,31 @@ export default function LibraryPage() {
           imageUrl={viewerImageUrl}
           imageName={viewerImageName}
           onClose={() => setViewerOpen(false)}
+        />
+      )}
+
+      {/* Add Image Modal - Seulement Upload et URL (pas Bibliothèque) */}
+      {showAddImageModal && (
+        <ImagePicker
+          onChange={handleAddImage}
+          onClose={() => setShowAddImageModal(false)}
+          filterType="image"
+          hideLibraryTab={true}
+        />
+      )}
+
+      {/* Replace Image Modal - Tous les onglets (Bibliothèque + Upload + URL) */}
+      {showReplaceImageModal && itemToReplace && (
+        <ImagePicker
+          value={itemToReplace.url}
+          onChange={handleReplaceImage}
+          onClose={() => {
+            setShowReplaceImageModal(false);
+            setItemToReplace(null);
+          }}
+          filterType="image"
+          hideLibraryTab={false}
+          disableAutoAdd={true}
         />
       )}
     </div>

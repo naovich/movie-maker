@@ -21,7 +21,8 @@
       "Bash(npx prettier:*)",
       "Bash(taskkill:*)",
       "Bash(del \"src\\components\\storyboard\\StoryboardCanvas.tsx\")",
-      "Bash(move:*)"
+      "Bash(move:*)",
+      "Bash(del \"src\\components\\storyboard\\SceneEditorPanel.tsx\")"
     ],
     "deny": [],
     "ask": []
