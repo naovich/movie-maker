@@ -12,7 +12,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     { className = "", variant = "primary", size = "md", children, ...props },
     ref,
   ) => {
-    const baseClass = "btn";
 
     const variantClasses = {
       primary: "btn-primary",

@@ -102,10 +102,10 @@ export default function StoryboardEditorTab() {
       </div>
 
       {/* Zone principale */}
-      <div className="flex-1 flex gap-4 overflow-hidden">
+      <div className="flex-1 flex gap-4 overflow-hidden min-h-0">
         {/* Panneau gauche - Bibliothèque */}
         {showLibrary && (
-          <div className="w-80 flex-shrink-0">
+          <div className="w-80 flex-shrink-0 h-full">
             <StoryboardLibraryPanel />
           </div>
         )}

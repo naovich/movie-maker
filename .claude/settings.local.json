@@ -18,7 +18,10 @@
       "Bash(findstr:*)",
       "Bash(npm run typecheck)",
       "Bash(npx tsc:*)",
-      "Bash(npx prettier:*)"
+      "Bash(npx prettier:*)",
+      "Bash(taskkill:*)",
+      "Bash(del \"src\\components\\storyboard\\StoryboardCanvas.tsx\")",
+      "Bash(move:*)"
     ],
     "deny": [],
     "ask": []
