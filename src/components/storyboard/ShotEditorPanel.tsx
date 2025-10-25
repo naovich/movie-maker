@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Save, X, Image as ImageIcon, Film, Users, MapPin, Maximize2, Minimize2 } from "lucide-react";
+import { Save, X, Image as ImageIcon, Film, Users, MapPin, Maximize2, Minimize2, Upload } from "lucide-react";
 import { Button, Input, Textarea, Card } from "../ui";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
+import ImagePicker from "../library/ImagePicker";
 import type { Shot } from "../../../type/shot";
 
 interface ShotEditorPanelProps {
@@ -20,6 +21,8 @@ interface ShotEditorPanelProps {
 export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleExpand }: ShotEditorPanelProps) {
   const { getShotById, updateShot, addShot, setSelectedShotId } = useShotLibraryStore();
   const [formData, setFormData] = useState<Partial<Shot> | null>(null);
+  const [imagePickerOpen, setImagePickerOpen] = useState(false);
+  const [currentImageField, setCurrentImageField] = useState<'start' | 'end' | null>(null);
 
   // Charger le shot sélectionné
   useEffect(() => {
@@ -176,56 +179,104 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
             Images
           </h4>
 
+          {/* Image de début */}
           <div>
             <label className="block text-xs font-medium text-foreground mb-1.5">
               Image de début
             </label>
-            <div className="h-24 border-2 border-dashed border-border rounded flex items-center justify-center bg-background-secondary/30 mb-2">
-              {formData.startImageUrl ? (
+            {formData.startImageUrl ? (
+              <div className="relative rounded-lg overflow-hidden border border-border mb-2">
                 <img
                   src={formData.startImageUrl}
                   alt="Début"
-                  className="w-full h-full object-cover rounded"
+                  className="w-full h-32 object-cover"
                 />
-              ) : (
-                <ImageIcon className="w-6 h-6 text-foreground-secondary/30" />
-              )}
-            </div>
-            <Input
-              type="text"
-              value={formData.startImageUrl || ""}
-              onChange={(e) =>
-                setFormData({ ...formData, startImageUrl: e.target.value })
-              }
-              placeholder="URL de l'image"
-              className="text-xs"
-            />
+                <div className="absolute top-2 right-2 flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      setCurrentImageField('start');
+                      setImagePickerOpen(true);
+                    }}
+                  >
+                    <Upload className="w-3 h-3 mr-1" />
+                    Changer
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => setFormData({ ...formData, startImageUrl: undefined })}
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button
+                variant="secondary"
+                className="w-full h-24 border-2 border-dashed"
+                onClick={() => {
+                  setCurrentImageField('start');
+                  setImagePickerOpen(true);
+                }}
+              >
+                <div className="flex flex-col items-center gap-2">
+                  <Upload className="w-5 h-5" />
+                  <span className="text-xs">Ajouter une image</span>
+                </div>
+              </Button>
+            )}
           </div>
 
+          {/* Image de fin */}
           <div>
             <label className="block text-xs font-medium text-foreground mb-1.5">
               Image de fin
             </label>
-            <div className="h-24 border-2 border-dashed border-border rounded flex items-center justify-center bg-background-secondary/30 mb-2">
-              {formData.endImageUrl ? (
+            {formData.endImageUrl ? (
+              <div className="relative rounded-lg overflow-hidden border border-border mb-2">
                 <img
                   src={formData.endImageUrl}
                   alt="Fin"
-                  className="w-full h-full object-cover rounded"
+                  className="w-full h-32 object-cover"
                 />
-              ) : (
-                <ImageIcon className="w-6 h-6 text-foreground-secondary/30" />
-              )}
-            </div>
-            <Input
-              type="text"
-              value={formData.endImageUrl || ""}
-              onChange={(e) =>
-                setFormData({ ...formData, endImageUrl: e.target.value })
-              }
-              placeholder="URL de l'image"
-              className="text-xs"
-            />
+                <div className="absolute top-2 right-2 flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      setCurrentImageField('end');
+                      setImagePickerOpen(true);
+                    }}
+                  >
+                    <Upload className="w-3 h-3 mr-1" />
+                    Changer
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => setFormData({ ...formData, endImageUrl: undefined })}
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button
+                variant="secondary"
+                className="w-full h-24 border-2 border-dashed"
+                onClick={() => {
+                  setCurrentImageField('end');
+                  setImagePickerOpen(true);
+                }}
+              >
+                <div className="flex flex-col items-center gap-2">
+                  <Upload className="w-5 h-5" />
+                  <span className="text-xs">Ajouter une image</span>
+                </div>
+              </Button>
+            )}
           </div>
         </div>
 
@@ -298,6 +349,26 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
           {shotId ? "Enregistrer" : "Créer"}
         </Button>
       </div>
+
+      {/* Image Picker Modal */}
+      {imagePickerOpen && currentImageField && (
+        <ImagePicker
+          value={currentImageField === 'start' ? formData.startImageUrl : formData.endImageUrl}
+          onChange={(url) => {
+            if (currentImageField === 'start') {
+              setFormData({ ...formData, startImageUrl: url });
+            } else {
+              setFormData({ ...formData, endImageUrl: url });
+            }
+            setImagePickerOpen(false);
+            setCurrentImageField(null);
+          }}
+          onClose={() => {
+            setImagePickerOpen(false);
+            setCurrentImageField(null);
+          }}
+        />
+      )}
     </Card>
   );
 }
