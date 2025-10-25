@@ -7,53 +7,53 @@ import {
   Edit,
 } from "lucide-react";
 import { Card, Input, Button } from "../ui";
-import { useSceneStore } from "../../stores/sceneStore";
-import SceneEditorModal from "./SceneEditorModal";
-import type { Video } from "../../../type/video";
+import { useShotLibraryStore } from "../../stores/shotLibraryStore";
+import ShotEditorModal from "./ShotEditorModal";
+import type { Shot } from "../../../type/shot";
 
 /**
- * Panneau de bibliothèque de scènes
+ * Panneau de bibliothèque de shots
  *
  * Fonctionnalités:
- * - Affiche toutes les scènes de la bibliothèque
- * - Permet de créer une nouvelle scène
- * - Permet d'éditer une scène existante
- * - Permet le drag & drop vers le storyboard
+ * - Affiche tous les shots de la bibliothèque
+ * - Permet de créer un nouveau shot
+ * - Permet d'éditer un shot existant
+ * - Permet le drag & drop vers les scènes
  * - Recherche par titre
  */
-export default function StoryboardLibraryPanel() {
-  const { scenes, addScene, updateScene } = useSceneStore();
+export default function ShotLibraryPanel() {
+  const { shots, addShot, updateShot } = useShotLibraryStore();
   const [searchQuery, setSearchQuery] = useState("");
   const [showEditor, setShowEditor] = useState(false);
-  const [editingScene, setEditingScene] = useState<Video | null>(null);
+  const [editingShot, setEditingShot] = useState<Shot | null>(null);
 
-  const filteredScenes = scenes.filter((scene) =>
-    scene.title.toLowerCase().includes(searchQuery.toLowerCase()),
+  const filteredShots = shots.filter((shot) =>
+    shot.title.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  const handleDragStart = (e: React.DragEvent, scene: Video) => {
-    // Envoyer l'ID de la scène pour référence
-    e.dataTransfer.setData("sceneId", scene.id);
+  const handleDragStart = (e: React.DragEvent, shot: Shot) => {
+    // Envoyer l'ID du shot pour référence
+    e.dataTransfer.setData("shotId", shot.id);
     e.dataTransfer.effectAllowed = "copy";
   };
 
-  const handleCreateScene = () => {
-    setEditingScene(null);
+  const handleCreateShot = () => {
+    setEditingShot(null);
     setShowEditor(true);
   };
 
-  const handleEditScene = (scene: Video) => {
-    setEditingScene(scene);
+  const handleEditShot = (shot: Shot) => {
+    setEditingShot(shot);
     setShowEditor(true);
   };
 
-  const handleSaveScene = (scene: Video) => {
-    if (editingScene) {
+  const handleSaveShot = (shot: Shot) => {
+    if (editingShot) {
       // Mise à jour
-      updateScene(scene.id, scene);
+      updateShot(shot.id, shot);
     } else {
       // Création
-      addScene(scene);
+      addShot(shot);
     }
   };
 
@@ -63,11 +63,11 @@ export default function StoryboardLibraryPanel() {
         <div className="p-4 border-b border-border">
           <div className="flex justify-between mb-3 gap-2 flex-col">
             <h4 className="font-semibold text-foreground">
-              Bibliothèque de scènes
+              Bibliothèque de shots
             </h4>
-            <Button size="sm" onClick={handleCreateScene}>
+            <Button size="sm" onClick={handleCreateShot}>
               <Plus className="w-4 h-4 mr-1" />
-              Nouvelle
+              Nouveau
             </Button>
           </div>
 
@@ -83,40 +83,40 @@ export default function StoryboardLibraryPanel() {
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-2">
-          {filteredScenes.length === 0 ? (
+          {filteredShots.length === 0 ? (
             <div className="text-center py-8">
               <ImageIcon className="w-12 h-12 text-foreground-secondary mx-auto mb-2 opacity-30" />
               <p className="text-sm text-foreground-secondary mb-4">
                 {searchQuery
-                  ? "Aucune scène trouvée"
-                  : "Aucune scène dans la bibliothèque"}
+                  ? "Aucun shot trouvé"
+                  : "Aucun shot dans la bibliothèque"}
               </p>
               {!searchQuery && (
-                <Button size="sm" onClick={handleCreateScene}>
+                <Button size="sm" onClick={handleCreateShot}>
                   <Plus className="w-4 h-4 mr-2" />
-                  Créer une scène
+                  Créer un shot
                 </Button>
               )}
             </div>
           ) : (
-            filteredScenes.map((scene) => (
+            filteredShots.map((shot) => (
               <div
-                key={scene.id}
+                key={shot.id}
                 draggable
-                onDragStart={(e) => handleDragStart(e, scene)}
+                onDragStart={(e) => handleDragStart(e, shot)}
                 className="group relative cursor-move hover:shadow-md transition-shadow rounded overflow-hidden bg-background border border-border"
               >
                 {/* Thumbnail */}
                 <div className="h-24 bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center relative">
-                  {scene.startImageUrl ? (
+                  {shot.startImageUrl ? (
                     <img
-                      src={scene.startImageUrl}
-                      alt={scene.title}
+                      src={shot.startImageUrl}
+                      alt={shot.title}
                       className="w-full h-full object-cover"
                     />
                   ) : (
                     <div className="flex items-center justify-center">
-                      {scene.generation?.imageOnly ? (
+                      {shot.generation?.imageOnly ? (
                         <ImageIcon className="w-8 h-8 text-primary/30" />
                       ) : (
                         <VideoIcon className="w-8 h-8 text-primary/30" />
@@ -126,7 +126,7 @@ export default function StoryboardLibraryPanel() {
 
                   {/* Badge type */}
                   <div className="absolute top-2 right-2">
-                    {scene.generation?.imageOnly ? (
+                    {shot.generation?.imageOnly ? (
                       <span className="px-2 py-0.5 bg-background/90 backdrop-blur-sm rounded text-xs font-medium text-foreground">
                         Image
                       </span>
@@ -141,10 +141,10 @@ export default function StoryboardLibraryPanel() {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleEditScene(scene);
+                      handleEditShot(shot);
                     }}
                     className="absolute top-2 left-2 p-1.5 bg-background/90 backdrop-blur-sm rounded hover:bg-background transition-colors opacity-0 group-hover:opacity-100"
-                    title="Éditer la scène"
+                    title="Éditer le shot"
                   >
                     <Edit className="w-3.5 h-3.5 text-foreground" />
                   </button>
@@ -152,7 +152,7 @@ export default function StoryboardLibraryPanel() {
                   {/* Overlay drag hint */}
                   <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
                     <span className="text-xs font-medium text-white bg-primary/80 px-2 py-1 rounded">
-                      Glisser vers le storyboard
+                      Glisser vers la scène
                     </span>
                   </div>
                 </div>
@@ -160,11 +160,11 @@ export default function StoryboardLibraryPanel() {
                 {/* Info */}
                 <div className="p-2">
                   <p className="text-xs font-medium text-foreground line-clamp-1">
-                    {scene.title}
+                    {shot.title}
                   </p>
-                  {scene.description && (
+                  {shot.description && (
                     <p className="text-xs text-foreground-secondary line-clamp-1 mt-0.5">
-                      {scene.description}
+                      {shot.description}
                     </p>
                   )}
                 </div>
@@ -176,21 +176,21 @@ export default function StoryboardLibraryPanel() {
         {/* Compteur */}
         <div className="p-3 border-t border-border bg-background-secondary/30">
           <p className="text-xs text-foreground-secondary text-center">
-            {filteredScenes.length} scène{filteredScenes.length > 1 ? "s" : ""}{" "}
-            disponible{filteredScenes.length > 1 ? "s" : ""}
+            {filteredShots.length} shot{filteredShots.length > 1 ? "s" : ""}{" "}
+            disponible{filteredShots.length > 1 ? "s" : ""}
           </p>
         </div>
       </Card>
 
       {/* Modal d'édition */}
-      <SceneEditorModal
+      <ShotEditorModal
         isOpen={showEditor}
         onClose={() => {
           setShowEditor(false);
-          setEditingScene(null);
+          setEditingShot(null);
         }}
-        onSave={handleSaveScene}
-        scene={editingScene}
+        onSave={handleSaveShot}
+        shot={editingShot}
       />
     </>
   );

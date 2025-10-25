@@ -1,12 +1,12 @@
 import { Video as VideoIcon } from "lucide-react";
 import type { MediaBuilderConfig } from "../components/MediaBuilder";
-import type { Video, DialogueLine } from "../../type/video";
+import type { Shot, DialogueLine } from "../../type/shot";
 import type { Sound } from "../../type/sound";
 import VideoParamsSection from "../components/sections/VideoParamsSection";
 import DialogueSection from "../components/sections/DialogueSection";
 import { imageConfig } from "./imageConfig";
 
-type VideoData = Omit<Video, "id" | "title" | "description">;
+type VideoData = Omit<Shot, "id" | "title" | "description">;
 
 const initialVideoData: VideoData = {
   // Paramètres vidéo spécifiques

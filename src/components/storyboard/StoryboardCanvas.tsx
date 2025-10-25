@@ -1,49 +1,41 @@
 import React, { useState, useEffect } from "react";
-import {
-  Plus,
-  PlayCircle,
-  Trash2,
-  Edit,
-  Image as ImageIcon,
-} from "lucide-react";
+import { Plus, Trash2, Edit2 } from "lucide-react";
 import { Card, Button } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { useSceneStore } from "../../stores/sceneStore";
-import SceneEditorModal from "./SceneEditorModal";
+import SceneTrack from "./SceneTrack";
 import type { Storyboard } from "../../../type/storyboard";
-import type { Video } from "../../../type/video";
+import type { Scene } from "../../../type/scene";
 
 interface StoryboardCanvasProps {
   storyboard: Storyboard;
 }
 
+/**
+ * StoryboardCanvas - Affichage vertical de scènes
+ *
+ * Affiche un storyboard comme une collection verticale de scènes.
+ * Chaque scène est une ligne horizontale de shots.
+ */
 export default function StoryboardCanvas({
   storyboard,
 }: StoryboardCanvasProps) {
   const { updateStoryboard } = useStoryboardStore();
-  const { addScene: addSceneToLibrary, updateScene, getSceneById, scenes: allScenes } = useSceneStore();
-  const [selectedSceneIndex, setSelectedSceneIndex] = useState<number | null>(
-    null,
-  );
-  // Utiliser sceneIds au lieu de video[]
-  const [sceneIds, setSceneIds] = useState<string[]>(
-    storyboard.sceneIds || storyboard.video?.map(v => v.id) || []
-  );
-  const [showEditor, setShowEditor] = useState(false);
-  const [editingScene, setEditingScene] = useState<Video | null>(null);
+  const { addScene, updateScene, deleteScene, getSceneById } = useSceneStore();
+  const [sceneIds, setSceneIds] = useState<string[]>(storyboard.sceneIds || []);
 
   // Charger les scènes à partir des IDs
-  const scenes = sceneIds.map(id => getSceneById(id)).filter(Boolean) as Video[];
+  const scenes = sceneIds.map(id => getSceneById(id)).filter(Boolean) as Scene[];
 
   // Synchroniser sceneIds quand le storyboard change
   useEffect(() => {
-    const newSceneIds = storyboard.sceneIds || storyboard.video?.map(v => v.id) || [];
+    const newSceneIds = storyboard.sceneIds || [];
     if (JSON.stringify(newSceneIds) !== JSON.stringify(sceneIds)) {
       setSceneIds(newSceneIds);
     }
-  }, [storyboard.id, storyboard.sceneIds, storyboard.video]);
+  }, [storyboard.id, storyboard.sceneIds]);
 
-  // Sauvegarder automatiquement les changements de scènes (uniquement les IDs)
+  // Sauvegarder automatiquement les changements
   useEffect(() => {
     const currentIds = storyboard.sceneIds || [];
     if (JSON.stringify(sceneIds) !== JSON.stringify(currentIds)) {
@@ -51,80 +43,46 @@ export default function StoryboardCanvas({
     }
   }, [sceneIds, storyboard.id, storyboard.sceneIds, updateStoryboard]);
 
-  const handleDrop = (e: React.DragEvent, targetIndex: number) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const sceneId = e.dataTransfer.getData("sceneId");
-    if (!sceneId) return;
-
-    const scene = getSceneById(sceneId);
-    if (!scene) return;
-
-    const newSceneIds = [...sceneIds];
-    newSceneIds.splice(targetIndex, 0, sceneId);
-    setSceneIds(newSceneIds);
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "copy";
-  };
-
-  const removeScene = (index: number) => {
-    setSceneIds(sceneIds.filter((_, i) => i !== index));
-    if (selectedSceneIndex === index) {
-      setSelectedSceneIndex(null);
-    }
-  };
-
   const handleCreateScene = () => {
-    const newScene: Video = {
+    const newScene: Scene = {
       id: `scene_${Date.now()}`,
       title: `Scène ${scenes.length + 1}`,
       description: "",
-      location: "urban",
-      environment: {
-        weather: "sunny",
-        atmosphere: "clear",
-      },
-      time: "afternoon",
-      figuresCount: "one",
-      characters: [],
-      camera: {
-        cameraAngle: "eye_level",
-        cameraType: "cinema_camera",
-        cameraStyle: "cinematic",
-        colorGrading: "natural",
-        movement: "static",
-      },
-      sound: {
-        id: `sound_${Date.now()}`,
-        type: "ambient",
-        description: "",
-      },
-      dialogue: [],
-      generation: {
-        imageOnly: true,
-      },
+      shotIds: [],
+      createdAt: new Date(),
+      updatedAt: new Date(),
     };
 
-    addSceneToLibrary(newScene);
+    // Ajouter au store de scènes
+    addScene(newScene);
+
+    // Ajouter au storyboard
     setSceneIds([...sceneIds, newScene.id]);
   };
 
-  const handleEditScene = (scene: Video) => {
-    setEditingScene(scene);
-    setShowEditor(true);
+  const handleUpdateScene = (scene: Scene) => {
+    updateScene(scene.id, {
+      ...scene,
+      updatedAt: new Date(),
+    });
   };
 
-  const handleSaveScene = (scene: Video) => {
-    // Update in library
-    updateScene(scene.id, scene);
-
-    // Pas besoin de mettre à jour sceneIds car on utilise déjà les références
-    // Les scènes seront automatiquement mises à jour via getSceneById
+  const handleDeleteScene = (sceneId: string) => {
+    // Retirer du storyboard (ne supprime pas du store)
+    setSceneIds(sceneIds.filter(id => id !== sceneId));
   };
+
+  const handleEditSceneInfo = (scene: Scene) => {
+    const newTitle = prompt("Nouveau titre :", scene.title);
+    if (newTitle && newTitle.trim()) {
+      updateScene(scene.id, {
+        title: newTitle.trim(),
+        updatedAt: new Date(),
+      });
+    }
+  };
+
+  const totalShots = scenes.reduce((sum, scene) => sum + scene.shotIds.length, 0);
 
   return (
     <div className="space-y-6">
@@ -144,211 +102,134 @@ export default function StoryboardCanvas({
               <span>
                 {scenes.length} scène{scenes.length > 1 ? "s" : ""}
               </span>
+              <span>•</span>
+              <span>
+                {totalShots} shot{totalShots > 1 ? "s" : ""}
+              </span>
               {storyboard.tags && storyboard.tags.length > 0 && (
-                <div className="flex gap-1">
-                  {storyboard.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2 py-0.5 bg-primary/10 text-primary rounded"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+                <>
+                  <span>•</span>
+                  <div className="flex gap-1">
+                    {storyboard.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2 py-0.5 bg-primary/10 text-primary rounded"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </>
               )}
             </div>
           </div>
         </div>
       </Card>
 
-      {/* Canvas - Timeline horizontale infinie style logiciel de montage */}
-      <div className="bg-background-secondary/30 rounded-lg overflow-hidden">
-        {/* Header toolbar */}
-        <div className="flex items-center justify-between gap-4 p-3 border-b border-border bg-background/50">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
-              Timeline
-            </span>
-            <span className="text-xs text-foreground-secondary">
-              {scenes.length} clip{scenes.length > 1 ? "s" : ""}
-            </span>
-          </div>
-          <Button size="sm" onClick={handleCreateScene}>
-            <Plus className="w-4 h-4 mr-1" />
-            Ajouter
-          </Button>
-        </div>
-
+      {/* Scènes empilées verticalement */}
+      <div className="space-y-4">
         {scenes.length === 0 ? (
-          <div
-            onDrop={(e) => handleDrop(e, 0)}
-            onDragOver={handleDragOver}
-            className="border-2 border-dashed border-border rounded-lg p-12 m-6 text-center hover:border-primary/50 hover:bg-primary/5 transition-colors"
-          >
+          <Card className="p-12 text-center">
             <Plus className="w-12 h-12 text-foreground-secondary mx-auto mb-3 opacity-30" />
             <p className="text-foreground-secondary mb-2">
-              Timeline vide
+              Aucune scène dans ce storyboard
             </p>
             <p className="text-xs text-foreground-secondary mb-4">
-              Glissez-déposez des scènes depuis la bibliothèque
+              Créez une scène pour commencer
             </p>
             <Button onClick={handleCreateScene}>
               <Plus className="w-4 h-4 mr-2" />
               Créer une scène
             </Button>
-          </div>
+          </Card>
         ) : (
-          <div className="overflow-x-auto overflow-y-hidden bg-background-secondary/20">
-            {/* Timeline track - scroll horizontal infini */}
-            <div
-              className="flex items-center gap-1 p-3"
-              style={{ minHeight: "160px", minWidth: "100%" }}
-            >
-              {scenes.map((scene, index) => (
-                <React.Fragment key={`${scene.id}-${index}`}>
-                  {/* Zone de drop */}
-                  <div
-                    onDrop={(e) => handleDrop(e, index)}
-                    onDragOver={handleDragOver}
-                    className="w-1 h-32 flex-shrink-0 border-2 border-dashed border-transparent hover:border-primary hover:w-2 transition-all"
-                  />
-
-                  {/* Clip de scène - style timeline professionnel */}
-                  <div
-                    onClick={() => setSelectedSceneIndex(index)}
-                    className={`
-                      group flex-shrink-0 w-36 h-32 rounded overflow-hidden transition-all cursor-pointer relative
-                      border-2
-                      ${
-                        selectedSceneIndex === index
-                          ? "border-primary shadow-lg shadow-primary/20"
-                          : "border-border hover:border-primary/50"
-                      }
-                    `}
-                  >
-                    {/* Thumbnail */}
-                    <div className="h-full bg-gradient-to-br from-background to-background-secondary flex items-center justify-center relative">
-                      {scene.startImageUrl ? (
-                        <img
-                          src={scene.startImageUrl}
-                          alt={scene.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <ImageIcon className="w-10 h-10 text-foreground-secondary/30" />
-                      )}
-
-                      {/* Header overlay */}
-                      <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-black/70 to-transparent px-2 py-1">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-white">
-                            {index + 1}
-                          </span>
-                          <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                              scene.generation?.imageOnly
-                                ? "bg-blue-500 text-white"
-                                : "bg-green-500 text-white"
-                            }`}
-                          >
-                            {scene.generation?.imageOnly ? "IMG" : "VID"}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Bottom title bar */}
-                      <div className="absolute bottom-0 left-0 right-0 bg-black/80 px-2 py-1">
-                        <p className="text-[10px] font-medium text-white line-clamp-1">
-                          {scene.title}
-                        </p>
-                      </div>
-
-                      {/* Actions au hover/select */}
-                      {selectedSceneIndex === index && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleEditScene(scene);
-                            }}
-                            className="p-2 bg-white/90 hover:bg-white rounded-full transition-colors"
-                            title="Éditer"
-                          >
-                            <Edit className="w-4 h-4 text-background" />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (confirm("Retirer cette scène du storyboard ?")) {
-                                removeScene(index);
-                              }
-                            }}
-                            className="p-2 bg-red-500/90 hover:bg-red-500 rounded-full transition-colors"
-                            title="Retirer"
-                          >
-                            <Trash2 className="w-4 h-4 text-white" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
+          scenes.map((scene, index) => (
+            <Card key={scene.id} className="overflow-hidden">
+              {/* En-tête de la scène */}
+              <div className="flex items-center justify-between p-4 bg-background-secondary/30 border-b border-border">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground font-bold text-sm">
+                    {index + 1}
                   </div>
-                </React.Fragment>
-              ))}
+                  <div>
+                    <h4 className="font-semibold text-foreground">{scene.title}</h4>
+                    {scene.description && (
+                      <p className="text-xs text-foreground-secondary mt-0.5">
+                        {scene.description}
+                      </p>
+                    )}
+                  </div>
+                  <span className="text-xs text-foreground-secondary ml-2">
+                    ({scene.shotIds.length} shot{scene.shotIds.length > 1 ? "s" : ""})
+                  </span>
+                </div>
 
-              {/* Zone de drop finale - toujours visible pour continuer la timeline */}
-              <div
-                onDrop={(e) => handleDrop(e, scenes.length)}
-                onDragOver={handleDragOver}
-                className="flex-shrink-0 w-24 h-32 border-2 border-dashed border-border hover:border-primary/50 rounded transition-colors flex flex-col items-center justify-center gap-2 bg-background/30"
-              >
-                <Plus className="w-6 h-6 text-foreground-secondary/40" />
-                <span className="text-[10px] text-foreground-secondary/60 font-medium">
-                  Glisser ici
-                </span>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleEditSceneInfo(scene)}
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      if (confirm(`Retirer "${scene.title}" du storyboard ?`)) {
+                        handleDeleteScene(scene.id);
+                      }
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
-            </div>
-          </div>
+
+              {/* Timeline horizontale de la scène */}
+              <div className="p-4">
+                <SceneTrack
+                  scene={scene}
+                  onUpdate={handleUpdateScene}
+                  onDelete={() => handleDeleteScene(scene.id)}
+                />
+              </div>
+            </Card>
+          ))
+        )}
+
+        {/* Bouton ajouter scène */}
+        {scenes.length > 0 && (
+          <Button
+            variant="ghost"
+            onClick={handleCreateScene}
+            className="w-full border-2 border-dashed border-border hover:border-primary/50 hover:bg-primary/5 h-16"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            Ajouter une scène
+          </Button>
         )}
       </div>
 
       {/* Statistiques */}
       <Card className="p-4">
-        <div className="grid grid-cols-4 gap-4 text-center">
+        <div className="grid grid-cols-3 gap-4 text-center">
           <div>
             <p className="text-2xl font-bold text-primary">{scenes.length}</p>
             <p className="text-xs text-foreground-secondary">Scènes</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-foreground">
-              {scenes.filter((s) => s.generation?.imageOnly).length}
-            </p>
-            <p className="text-xs text-foreground-secondary">Images</p>
+            <p className="text-2xl font-bold text-foreground">{totalShots}</p>
+            <p className="text-xs text-foreground-secondary">Shots</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-foreground">
-              {scenes.filter((s) => !s.generation?.imageOnly).length}
-            </p>
-            <p className="text-xs text-foreground-secondary">Vidéos</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-foreground">
-              ~{scenes.length * 3}s
+              ~{totalShots * 3}s
             </p>
             <p className="text-xs text-foreground-secondary">Durée estimée</p>
           </div>
         </div>
       </Card>
-
-      {/* Modal d'édition */}
-      <SceneEditorModal
-        isOpen={showEditor}
-        onClose={() => {
-          setShowEditor(false);
-          setEditingScene(null);
-        }}
-        onSave={handleSaveScene}
-        scene={editingScene}
-      />
     </div>
   );
 }

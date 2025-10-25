@@ -1,12 +1,22 @@
 import { Image, MoodExpression } from "./image";
 import { Sound } from "./sound";
 
-export interface Video extends Image {
+/**
+ * Shot = Rendu unitaire (image ou vidéo)
+ *
+ * Un shot représente un élément atomique de contenu :
+ * - Soit une image statique
+ * - Soit une courte vidéo générée
+ *
+ * Les shots sont stockés dans la bibliothèque et peuvent être
+ * réutilisés dans plusieurs scènes.
+ */
+export interface Shot extends Image {
   sound: Sound;
   dialogue: DialogueLine[];
   startImageUrl?: string; // URL ou chemin local de l'image source pour le début (si useStartImage: true)
   endImageUrl?: string;   // URL ou chemin local de l'image source pour la fin (si useEndImage: true)
-  generation?: SceneGeneration;
+  generation?: ShotGeneration;
   generatedVideoUrl?: string; // URL de la vidéo générée (pour cache/replay sans régénérer)
 }
 
@@ -25,7 +35,7 @@ export interface DialogueLine {
 
 export type GenerationStatus = 'pending' | 'processing' | 'completed' | 'failed';
 
-export interface SceneGeneration {
+export interface ShotGeneration {
   // Mode de génération
   imageOnly?: boolean;        // Si true, ne pas générer de vidéo, afficher juste l'image statique
 

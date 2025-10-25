@@ -5,7 +5,7 @@ import { useStoryboardStore } from "../../stores/storyboardStore";
 import { useProjectStore } from "../../stores/projectStore";
 import { mockStoryboards } from "../../mocks/storyboards";
 import StoryboardCanvas from "./StoryboardCanvas";
-import StoryboardLibraryPanel from "./StoryboardLibraryPanel";
+import ShotLibraryPanel from "./ShotLibraryPanel";
 
 export default function StoryboardEditorTab() {
   const {
@@ -33,7 +33,7 @@ export default function StoryboardEditorTab() {
       title: `Nouveau Storyboard ${storyboards.length + 1}`,
       description: "",
       projectId: currentProject?.id,
-      video: [],
+      sceneIds: [],
       createdAt: new Date(),
       updatedAt: new Date(),
       tags: [],
@@ -103,10 +103,10 @@ export default function StoryboardEditorTab() {
 
       {/* Zone principale */}
       <div className="flex-1 flex gap-4 overflow-hidden min-h-0">
-        {/* Panneau gauche - Bibliothèque */}
+        {/* Panneau gauche - Bibliothèque de shots */}
         {showLibrary && (
           <div className="w-80 flex-shrink-0 h-full">
-            <StoryboardLibraryPanel />
+            <ShotLibraryPanel />
           </div>
         )}
 

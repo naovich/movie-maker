@@ -1,9 +1,9 @@
 import { create } from "zustand";
-import type { Video, CharacterInScene } from "../../type/video";
+import type { Shot, CharacterInScene } from "../../type/shot";
 import type { Environment } from "../../type/environment";
 import type { Camera } from "../../type/camera";
 
-type VideoData = Omit<Video, "id" | "title" | "description">;
+type VideoData = Omit<Shot, "id" | "title" | "description">;
 
 interface VideoFormState {
   title: string;

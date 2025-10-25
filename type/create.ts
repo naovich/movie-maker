@@ -1,8 +1,8 @@
-import { Video } from "./video";
+import { Shot } from "./shot";
 import { Storyboard } from "./storyboard";
 
 interface Image
-  extends Omit<Video, "id" | "dialogues" | "sounds" | "generation"> {
+  extends Omit<Shot, "id" | "dialogue" | "sound" | "generation"> {
   id: string;
 }
 export interface CreateImage {
@@ -11,10 +11,10 @@ export interface CreateImage {
   scene: Image;
 }
 
-export interface CreateVideo {
+export interface CreateShot {
   id: string;
   title: string;
-  video: Video;
+  shot: Shot;
 }
 
 export interface CreateStoryboard {

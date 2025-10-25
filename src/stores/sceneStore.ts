@@ -1,38 +1,38 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Video } from "../../type/video";
+import type { Scene } from "../../type/scene";
 
 /**
- * Store pour la bibliothèque de scènes
+ * Store pour la gestion des scènes (lignes de timeline)
  *
  * Règles:
- * - Les scènes sont indépendantes des storyboards
- * - Une scène peut être utilisée dans plusieurs storyboards
- * - Supprimer une scène d'un storyboard ne la supprime pas de la bibliothèque
- * - Les scènes sont persistées dans localStorage via "scene-library-storage"
+ * - Les scènes sont des lignes de timeline contenant des shots
+ * - Les scènes peuvent être réutilisées dans plusieurs storyboards
+ * - Supprimer une scène d'un storyboard ne la supprime pas du store
+ * - Les scènes sont persistées dans localStorage via "scene-storage"
  */
 interface SceneStoreState {
-  /** Bibliothèque de toutes les scènes créées */
-  scenes: Video[];
+  /** Liste de toutes les scènes créées */
+  scenes: Scene[];
 
   /** Scène actuellement en cours d'édition */
-  currentScene: Video | null;
+  currentScene: Scene | null;
 
   // Actions
-  /** Ajouter une nouvelle scène à la bibliothèque */
-  addScene: (scene: Video) => void;
+  /** Ajouter une nouvelle scène */
+  addScene: (scene: Scene) => void;
 
   /** Mettre à jour une scène existante */
-  updateScene: (id: string, updates: Partial<Video>) => void;
+  updateScene: (id: string, updates: Partial<Scene>) => void;
 
-  /** Supprimer une scène de la bibliothèque (attention: peut casser les références) */
+  /** Supprimer une scène (attention: peut casser les références dans les storyboards) */
   deleteScene: (id: string) => void;
 
   /** Définir la scène en cours d'édition */
-  setCurrentScene: (scene: Video | null) => void;
+  setCurrentScene: (scene: Scene | null) => void;
 
   /** Obtenir une scène par son ID */
-  getSceneById: (id: string) => Video | undefined;
+  getSceneById: (id: string) => Scene | undefined;
 }
 
 export const useSceneStore = create<SceneStoreState>()(
@@ -73,7 +73,7 @@ export const useSceneStore = create<SceneStoreState>()(
       getSceneById: (id) => get().scenes.find((s) => s.id === id),
     }),
     {
-      name: "scene-library-storage",
+      name: "scene-storage",
     },
   ),
 );

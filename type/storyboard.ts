@@ -1,13 +1,14 @@
-import { Video } from "./video";
-
 /**
- * Interface pour un storyboard
+ * Storyboard = Collection de scènes empilées verticalement
+ *
+ * Un storyboard représente le conteneur principal qui organise
+ * plusieurs scènes (lignes de timeline) de manière verticale.
  *
  * Règles:
- * - Un storyboard contient une séquence de scènes (sceneIds)
- * - Les scènes sont stockées dans la bibliothèque de scènes (sceneStore)
- * - Supprimer une scène du storyboard ne la supprime pas de la bibliothèque
- * - video[] est maintenu pour rétrocompatibilité mais deprecated
+ * - Un storyboard contient une ou plusieurs scènes
+ * - Les scènes sont ordonnées verticalement (sceneIds est un tableau)
+ * - Les scènes sont stockées dans le sceneStore
+ * - Supprimer une scène du storyboard ne la supprime pas du store
  */
 export interface Storyboard {
   id: string;
@@ -15,16 +16,10 @@ export interface Storyboard {
   description?: string;
 
   /**
-   * @deprecated Utilisez sceneIds à la place
-   * Maintenu pour rétrocompatibilité avec les anciens storyboards
-   */
-  video?: Video[];
-
-  /**
-   * Séquence de scènes (références par ID)
+   * Liste ordonnée des scènes (lignes de timeline)
    * Les scènes sont stockées dans sceneStore
    */
-  sceneIds?: string[];
+  sceneIds: string[];
 
   // Métadonnées
   projectId?: string; // Lien vers le projet parent
@@ -37,6 +32,5 @@ export interface Storyboard {
   metadata?: {
     characterIds?: string[]; // IDs des personnages utilisés dans ce storyboard
     locationIds?: string[]; // IDs des lieux utilisés
-    sceneIds?: string[]; // IDs des scènes (redondant avec sceneIds racine, à supprimer)
   };
 }

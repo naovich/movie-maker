@@ -1,17 +1,17 @@
 import { useState, useEffect } from "react";
 import { X, Save, Image as ImageIcon, Film, Users, MapPin } from "lucide-react";
 import { Button, Input, Textarea, ModalContainer } from "../ui";
-import type { Video } from "../../../type/video";
+import type { Shot } from "../../../type/shot";
 
-interface SceneEditorModalProps {
+interface ShotEditorModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (scene: Video) => void;
-  scene?: Video | null;
+  onSave: (shot: Shot) => void;
+  shot?: Shot | null;
 }
 
 /**
- * Modal d'édition complète d'une scène
+ * Modal d'édition complète d'un shot
  *
  * Affiche:
  * - Infos de base: titre, description
@@ -20,14 +20,14 @@ interface SceneEditorModalProps {
  * - Lieu
  * - Paramètres caméra, environnement, etc.
  */
-export default function SceneEditorModal({
+export default function ShotEditorModal({
   isOpen,
   onClose,
   onSave,
-  scene,
-}: SceneEditorModalProps) {
-  const [formData, setFormData] = useState<Partial<Video>>({
-    id: scene?.id || `scene_${Date.now()}`,
+  shot,
+}: ShotEditorModalProps) {
+  const [formData, setFormData] = useState<Partial<Shot>>({
+    id: shot?.id || `shot_${Date.now()}`,
     title: "",
     description: "",
     location: "urban",
@@ -57,12 +57,12 @@ export default function SceneEditorModal({
   });
 
   useEffect(() => {
-    if (scene) {
-      setFormData(scene);
+    if (shot) {
+      setFormData(shot);
     } else {
-      // Reset pour nouvelle scène
+      // Reset pour nouveau shot
       setFormData({
-        id: `scene_${Date.now()}`,
+        id: `shot_${Date.now()}`,
         title: "",
         description: "",
         location: "urban",
@@ -91,14 +91,14 @@ export default function SceneEditorModal({
         },
       });
     }
-  }, [scene, isOpen]);
+  }, [shot, isOpen]);
 
   const handleSave = () => {
     if (!formData.title?.trim()) {
       alert("Le titre est obligatoire");
       return;
     }
-    onSave(formData as Video);
+    onSave(formData as Shot);
     onClose();
   };
 
@@ -107,7 +107,7 @@ export default function SceneEditorModal({
       <div className="flex items-center justify-between p-6 border-b border-border">
         <h3 className="text-xl font-semibold text-foreground flex items-center gap-2">
           <Film className="w-6 h-6 text-primary" />
-          {scene ? "Modifier la scène" : "Nouvelle scène"}
+          {shot ? "Modifier le shot" : "Nouveau shot"}
         </h3>
         <button
           onClick={onClose}
@@ -131,7 +131,7 @@ export default function SceneEditorModal({
               onChange={(e) =>
                 setFormData({ ...formData, title: e.target.value })
               }
-              placeholder="Nom de la scène"
+              placeholder="Nom du shot"
             />
           </div>
 
@@ -144,7 +144,7 @@ export default function SceneEditorModal({
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              placeholder="Description courte de la scène"
+              placeholder="Description courte du shot"
               rows={3}
             />
           </div>
@@ -219,7 +219,7 @@ export default function SceneEditorModal({
             Personnages
           </h4>
           <p className="text-sm text-foreground-secondary">
-            Personnages présents dans cette scène (à implémenter)
+            Personnages présents dans ce shot (à implémenter)
           </p>
         </div>
 
@@ -280,7 +280,7 @@ export default function SceneEditorModal({
         </Button>
         <Button onClick={handleSave}>
           <Save className="w-4 h-4 mr-2" />
-          {scene ? "Mettre à jour" : "Créer"}
+          {shot ? "Mettre à jour" : "Créer"}
         </Button>
       </div>
     </ModalContainer>
