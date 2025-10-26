@@ -11,6 +11,7 @@ import {
   Upload,
   Plus,
   X,
+  Trash2,
 } from "lucide-react";
 import {
   Button,
@@ -24,6 +25,7 @@ import {
   ImageViewer,
 } from "../components/ui";
 import { useStoryboardStore } from "../stores/storyboardStore";
+import { useShotLibraryStore } from "../stores/shotLibraryStore";
 import ImagePicker from "../components/library/ImagePicker";
 import type {
   Character,
@@ -65,7 +67,7 @@ const getEmptyCharacter = (): Omit<Character, "id"> => ({
 export default function CharacterFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { characters, addCharacter, updateCharacter } = useStoryboardStore();
+  const { characters, addCharacter, updateCharacter, deleteCharacter } = useStoryboardStore();
   const [formData, setFormData] =
     useState<Omit<Character, "id">>(getEmptyCharacter());
   const [activeSection, setActiveSection] = useState<
@@ -132,6 +134,30 @@ export default function CharacterFormPage() {
     }
 
     navigate("/storyboard?tab=characters");
+  };
+
+  const handleDelete = () => {
+    if (!existingCharacter) return;
+
+    // Vérifier si le personnage est utilisé dans des shots
+    const { shots } = useShotLibraryStore.getState();
+    const usedInShots = shots.filter(shot =>
+      shot.characterIds?.includes(existingCharacter.id)
+    );
+
+    if (usedInShots.length > 0) {
+      alert(
+        `Impossible de supprimer "${existingCharacter.name}".\n\n` +
+        `Ce personnage est utilisé dans ${usedInShots.length} shot(s).\n` +
+        `Veuillez d'abord le retirer de tous les shots avant de pouvoir le supprimer.`
+      );
+      return;
+    }
+
+    if (confirm(`Voulez-vous vraiment supprimer le personnage "${existingCharacter.name}" ?\n\nCette action est irréversible.`)) {
+      deleteCharacter(existingCharacter.id);
+      navigate("/storyboard?tab=characters");
+    }
   };
 
   const updateField = <K extends keyof Omit<Character, "id">>(
@@ -302,6 +328,12 @@ export default function CharacterFormPage() {
             </p>
           </div>
           <div className="flex gap-3">
+            {isEdit && (
+              <Button variant="destructive" onClick={handleDelete}>
+                <Trash2 className="w-4 h-4" />
+                Supprimer
+              </Button>
+            )}
             <Button variant="ghost" onClick={() => navigate("/storyboard")}>
               Annuler
             </Button>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Card,
   Button,
@@ -15,6 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
   Trash2,
+  GripVertical,
 } from "lucide-react";
 import type { DialogueLine } from "../../../type/shot";
 import type { MoodExpression, CharacterInScene } from "../../../type/image";
@@ -29,6 +31,7 @@ interface DialogueSectionProps {
     field: keyof DialogueLine,
     value: any,
   ) => void;
+  onReorderDialogues?: (dialogues: DialogueLine[]) => void;
 }
 
 function DialogueForm({
@@ -37,12 +40,18 @@ function DialogueForm({
   characters,
   onUpdate,
   onRemove,
+  onDragStart,
+  onDragEnd,
+  isDragging,
 }: {
   dialogue: DialogueLine;
   index: number;
   characters?: CharacterInScene[];
   onUpdate: (index: number, field: keyof DialogueLine, value: any) => void;
   onRemove: (index: number) => void;
+  onDragStart: (e: React.DragEvent, index: number) => void;
+  onDragEnd: () => void;
+  isDragging: boolean;
 }) {
   const isExpanded = dialogue.isOpen !== false; // Par défaut true si undefined
 
@@ -62,9 +71,17 @@ function DialogueForm({
   const dialoguePreview = dialogue.text ? ` - "${dialogue.text}"` : "";
 
   return (
-    <div className="border border-border rounded-md overflow-hidden">
+    <div
+      draggable
+      onDragStart={(e) => onDragStart(e, index)}
+      onDragEnd={onDragEnd}
+      className={`border border-border rounded-md overflow-hidden transition-all ${
+        isDragging ? "opacity-50 scale-95 cursor-grabbing" : "cursor-grab"
+      }`}
+    >
       {/* Header */}
-      <div className="flex items-center justify-between p-3 bg-background-secondary">
+      <div className="flex items-center gap-2 p-3 bg-background-secondary">
+        <GripVertical className="w-4 h-4 text-foreground-secondary flex-shrink-0" />
         <button
           onClick={() => onUpdate(index, 'isOpen', !isExpanded)}
           className="flex items-center gap-2 flex-1 text-left min-w-0"
@@ -209,7 +226,49 @@ export default function DialogueSection({
   onAddDialogue,
   onRemoveDialogue,
   onUpdateDialogue,
+  onReorderDialogues,
 }: DialogueSectionProps) {
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
+
+  const handleDragStart = (e: React.DragEvent, index: number) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDropTargetIndex(null);
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDropTargetIndex(index);
+  };
+
+  const handleDrop = (e: React.DragEvent, targetIndex: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (draggedIndex === null || draggedIndex === targetIndex) {
+      setDraggedIndex(null);
+      setDropTargetIndex(null);
+      return;
+    }
+
+    if (!onReorderDialogues) return;
+
+    const newDialogues = [...dialogues];
+    const [movedDialogue] = newDialogues.splice(draggedIndex, 1);
+    const adjustedTargetIndex = draggedIndex < targetIndex ? targetIndex - 1 : targetIndex;
+    newDialogues.splice(adjustedTargetIndex, 0, movedDialogue);
+
+    onReorderDialogues(newDialogues);
+    setDraggedIndex(null);
+    setDropTargetIndex(null);
+  };
+
   return (
     <Card>
       <div className="flex items-center justify-between mb-4">
@@ -230,14 +289,27 @@ export default function DialogueSection({
           </p>
         ) : (
           dialogues.map((dialogue, index) => (
-            <DialogueForm
+            <div
               key={dialogue.id}
-              dialogue={dialogue}
-              index={index}
-              characters={characters}
-              onUpdate={onUpdateDialogue}
-              onRemove={onRemoveDialogue}
-            />
+              onDragOver={(e) => handleDragOver(e, index)}
+              onDrop={(e) => handleDrop(e, index)}
+              className={`relative ${
+                dropTargetIndex === index && draggedIndex !== index
+                  ? "border-t-2 border-primary pt-2"
+                  : ""
+              }`}
+            >
+              <DialogueForm
+                dialogue={dialogue}
+                index={index}
+                characters={characters}
+                onUpdate={onUpdateDialogue}
+                onRemove={onRemoveDialogue}
+                onDragStart={handleDragStart}
+                onDragEnd={handleDragEnd}
+                isDragging={draggedIndex === index}
+              />
+            </div>
           ))
         )}
       </div>

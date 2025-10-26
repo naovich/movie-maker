@@ -135,6 +135,15 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
     });
   };
 
+  const handleReorderDialogues = (newDialogues: DialogueLine[]) => {
+    if (!formData) return;
+
+    setFormData({
+      ...formData,
+      dialogue: newDialogues,
+    });
+  };
+
 
   // Adapter: Convertir characterIds en CharacterInScene[] pour DialogueSection
   const characterInScene: CharacterInScene[] = (formData?.characterIds || [])
@@ -437,6 +446,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
           onAddDialogue={handleAddDialogue}
           onRemoveDialogue={handleRemoveDialogue}
           onUpdateDialogue={handleUpdateDialogue}
+          onReorderDialogues={handleReorderDialogues}
         />
       </div>
 

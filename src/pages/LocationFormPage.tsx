@@ -7,6 +7,7 @@ import {
   Plus,
   X,
   Image as ImageIcon,
+  Trash2,
 } from "lucide-react";
 import {
   Button,
@@ -19,6 +20,7 @@ import {
   SelectValue,
 } from "../components/ui";
 import { useStoryboardStore } from "../stores/storyboardStore";
+import { useShotLibraryStore } from "../stores/shotLibraryStore";
 import type { Location } from "../../type/location";
 import PhotosSection from "../components/forms/PhotosSection";
 
@@ -36,7 +38,7 @@ const getEmptyLocation = (): Omit<Location, "id"> => ({
 export default function LocationFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { locations, addLocation, updateLocation } = useStoryboardStore();
+  const { locations, addLocation, updateLocation, deleteLocation } = useStoryboardStore();
   const [formData, setFormData] =
     useState<Omit<Location, "id">>(getEmptyLocation());
   const [activeSection, setActiveSection] = useState<"basic" | "photos">(
@@ -46,6 +48,29 @@ export default function LocationFormPage() {
 
   const isEdit = id !== "new" && id !== undefined;
   const existingLocation = isEdit ? locations.find((l) => l.id === id) : null;
+
+  const handleDelete = () => {
+    if (!existingLocation) return;
+
+    const { shots } = useShotLibraryStore.getState();
+    const usedInShots = shots.filter(shot =>
+      shot.locationId === existingLocation.id
+    );
+
+    if (usedInShots.length > 0) {
+      alert(
+        `Impossible de supprimer "${existingLocation.name}".\n\n` +
+        `Ce lieu est utilisé dans ${usedInShots.length} shot(s).\n` +
+        `Veuillez d'abord le retirer de tous les shots avant de pouvoir le supprimer.`
+      );
+      return;
+    }
+
+    if (confirm(`Voulez-vous vraiment supprimer le lieu "${existingLocation.name}" ?\n\nCette action est irréversible.`)) {
+      deleteLocation(existingLocation.id);
+      navigate("/storyboard?tab=locations");
+    }
+  };
 
   console.log("=== LocationFormPage render ===");
   console.log("id from useParams:", id);
@@ -158,6 +183,12 @@ export default function LocationFormPage() {
             </p>
           </div>
           <div className="flex gap-3">
+            {isEdit && (
+              <Button variant="destructive" onClick={handleDelete}>
+                <Trash2 className="w-4 h-4" />
+                Supprimer
+              </Button>
+            )}
             <Button variant="ghost" onClick={() => navigate("/storyboard")}>
               Annuler
             </Button>
