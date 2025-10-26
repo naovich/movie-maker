@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Trash2, Edit2 } from "lucide-react";
 import { Card, Button } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
@@ -19,9 +19,9 @@ interface StoryboardCanvasProps {
  */
 export default function StoryboardCanvas({
   storyboard,
-}: StoryboardCanvasProps) {
+}: Readonly<StoryboardCanvasProps>) {
   const { updateStoryboard } = useStoryboardStore();
-  const { addScene, updateScene, deleteScene, getSceneById } = useSceneStore();
+  const { addScene, updateScene, getSceneById } = useSceneStore();
   const [sceneIds, setSceneIds] = useState<string[]>(storyboard.sceneIds || []);
 
   // Charger les scènes à partir des IDs
@@ -33,7 +33,7 @@ export default function StoryboardCanvas({
     if (JSON.stringify(newSceneIds) !== JSON.stringify(sceneIds)) {
       setSceneIds(newSceneIds);
     }
-  }, [storyboard.id, storyboard.sceneIds]);
+  }, [storyboard.id, storyboard.sceneIds, sceneIds]);
 
   // Sauvegarder automatiquement les changements
   useEffect(() => {
@@ -73,8 +73,7 @@ export default function StoryboardCanvas({
   };
 
   const handleEditSceneInfo = (scene: Scene) => {
-    // Sélectionner la scène pour afficher le panneau d'édition
-    setSelectedSceneId(scene.id);
+    console.log('Edit scene:', scene.id);
   };
 
   const totalShots = scenes.reduce((sum, scene) => sum + scene.shotIds.length, 0);

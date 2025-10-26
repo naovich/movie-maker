@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Users, Plus, X } from "lucide-react";
+import { Users, X } from "lucide-react";
 import {
   Button,
   Select,
@@ -12,8 +12,8 @@ import { useStoryboardStore } from "../../stores/storyboardStore";
 import { useMediaUrl } from "../../hooks/useMediaUrl";
 
 interface CharacterSelectorProps {
-  selectedCharacterIds: string[];
-  onChange: (characterIds: string[]) => void;
+  readonly selectedCharacterIds: string[];
+  readonly onChange: (characterIds: string[]) => void;
 }
 
 /**
@@ -88,8 +88,7 @@ export default function CharacterSelector({ selectedCharacterIds, onChange }: Ch
               {/* Photo du personnage */}
               {(() => {
                 const headshotUrl = resolveImageUrl(
-                  character!.photoIds?.headshot,
-                  character!.photos?.headshot
+                  character!.photoIds?.headshot
                 );
                 return headshotUrl ? (
                   <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-background">

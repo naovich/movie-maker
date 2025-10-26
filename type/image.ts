@@ -147,6 +147,9 @@ export interface Image {
 
 
 export interface CharacterInScene {
+  // Identifiant unique pour cette instance du personnage dans la scène
+  id: string;
+
   // Référence (optionnelle si on crée un perso sur place)
   characterId?: string;
 

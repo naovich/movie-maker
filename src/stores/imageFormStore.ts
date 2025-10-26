@@ -13,17 +13,17 @@ interface ImageFormState {
   setTitle: (title: string) => void;
   setDescription: (description: string) => void;
   setImageData: (imageData: ImageData) => void;
-  updateField: (field: keyof ImageData, value: any) => void;
-  updateEnvironment: (field: keyof Environment, value: any) => void;
-  updateCamera: (field: keyof Camera, value: any) => void;
+  updateField: (field: keyof ImageData, value: unknown) => void;
+  updateEnvironment: (field: keyof Environment, value: unknown) => void;
+  updateCamera: (field: keyof Camera, value: unknown) => void;
   addCharacter: () => void;
   removeCharacter: (index: number) => void;
   updateCharacter: (
     index: number,
     field: keyof CharacterInScene,
-    value: any,
+    value: unknown,
   ) => void;
-  updateCharacterHair: (index: number, hairField: string, value: any) => void;
+  updateCharacterHair: (index: number, hairField: string, value: unknown) => void;
   clearAll: () => void;
 }
 
@@ -80,7 +80,7 @@ export const useImageFormStore = create<ImageFormState>((set) => ({
     set((state) => ({
       imageData: {
         ...state.imageData,
-        characters: [...state.imageData.characters, {}],
+        characters: [...state.imageData.characters, { id: crypto.randomUUID() }],
       },
     })),
 
@@ -102,28 +102,31 @@ export const useImageFormStore = create<ImageFormState>((set) => ({
       },
     })),
 
-  updateCharacterHair: (index, hairField, value) =>
+  updateCharacterHair: (index, hairField, value) => {
+    const updateCharacterAtIndex = (char: CharacterInScene, i: number) => {
+      if (i !== index) return char;
+
+      const currentHair = char.hair || {};
+      const updatedHair = { ...currentHair, [hairField]: value };
+
+      // Si tous les champs hair sont undefined, retirer hair complètement
+      const hasAnyHairValue = Object.values(updatedHair).some(
+        (v) => v !== undefined,
+      );
+
+      return {
+        ...char,
+        hair: hasAnyHairValue ? updatedHair : undefined,
+      };
+    };
+
     set((state) => ({
       imageData: {
         ...state.imageData,
-        characters: state.imageData.characters.map((char, i) => {
-          if (i !== index) return char;
-
-          const currentHair = char.hair || {};
-          const updatedHair = { ...currentHair, [hairField]: value };
-
-          // Si tous les champs hair sont undefined, retirer hair complètement
-          const hasAnyHairValue = Object.values(updatedHair).some(
-            (v) => v !== undefined,
-          );
-
-          return {
-            ...char,
-            hair: hasAnyHairValue ? updatedHair : undefined,
-          };
-        }),
+        characters: state.imageData.characters.map(updateCharacterAtIndex),
       },
-    })),
+    }));
+  },
 
   clearAll: () =>
     set({

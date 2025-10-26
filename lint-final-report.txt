@@ -1,0 +1,116 @@
+
+> movie-maker@0.0.0 lint
+> eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0
+
+
+d:\Dev\Project\movie-maker\src\components\CharacterForm.tsx
+  28:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  29:55  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\MediaBuilder.tsx
+   33:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   46:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   47:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   50:59  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   51:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   62:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   63:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   64:16  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   65:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   66:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   67:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   97:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  107:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  138:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  150:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  239:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  242:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  256:57  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  258:72  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  260:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  262:72  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  309:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\sections\CharactersSection.tsx
+  13:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  15:68  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\sections\DialogueSection.tsx
+  32:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  50:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\sections\JSONPreview.tsx
+  6:13  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\CharacterEditorPanel.tsx
+  163:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  170:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\CharacterFormModal.tsx
+  103:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  110:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  120:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\CharactersLocationsTab.tsx
+  76:21  warning  Define a constant instead of duplicating this literal 3 times  sonarjs/no-duplicate-string
+  77:21  warning  Define a constant instead of duplicating this literal 3 times  sonarjs/no-duplicate-string
+
+d:\Dev\Project\movie-maker\src\components\storyboard\LocationEditorPanel.tsx
+  129:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\LocationFormModal.tsx
+  71:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\LocationSelector.tsx
+  40:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\ShotEditorModal.tsx
+  235:70  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\ShotEditorPanel.tsx
+  127:82  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\StoryboardEditorTab.tsx
+  108:38  warning  Define a constant instead of duplicating this literal 3 times  sonarjs/no-duplicate-string
+
+d:\Dev\Project\movie-maker\src\configs\imageConfig.tsx
+  42:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  42:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  50:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\configs\videoConfig.tsx
+   49:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  113:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  115:36  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  125:36  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  127:72  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  128:68  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  143:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  150:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  156:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\pages\CharacterFormPage.tsx
+  165:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  172:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  220:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  238:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  265:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  270:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\pages\ImagesPage.tsx
+  71:31  warning  Unexpected any. Specify a different type                                             @typescript-eslint/no-explicit-any
+  71:37  warning  Unexpected any. Specify a different type                                             @typescript-eslint/no-explicit-any
+  71:41  warning  Refactor this function to reduce its Cognitive Complexity from 22 to the 20 allowed  sonarjs/cognitive-complexity
+  79:24  warning  Unexpected any. Specify a different type                                             @typescript-eslint/no-explicit-any
+  96:15  warning  This branch's code block is the same as the block for the branch on line 91          sonarjs/no-duplicated-branches
+
+d:\Dev\Project\movie-maker\src\pages\LocationFormPage.tsx
+  127:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\pages\ProjectFormPage.tsx
+  17:26  warning  Define a constant instead of duplicating this literal 3 times  sonarjs/no-duplicate-string
+  73:12  warning  Unexpected any. Specify a different type                       @typescript-eslint/no-explicit-any
+  80:12  warning  Unexpected any. Specify a different type                       @typescript-eslint/no-explicit-any
+
+✖ 69 problems (0 errors, 69 warnings)
+

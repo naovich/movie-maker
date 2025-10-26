@@ -1,12 +1,15 @@
 import { MapPin } from "lucide-react";
 import { Card } from "../ui";
+import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Location } from "../../../type/location";
 
 interface LocationCardProps {
-  location: Location;
+  readonly location: Location;
 }
 
 export default function LocationCard({ location }: LocationCardProps) {
+  const { resolveImageUrl } = useMediaUrl();
+
   const getTypeIcon = (type: string) => {
     const icons: Record<string, string> = {
       interior: "🏠",
@@ -27,8 +30,8 @@ export default function LocationCard({ location }: LocationCardProps) {
     return labels[type] || type;
   };
 
-  // Photo à afficher : priorité à photos.main, sinon imageUrl (rétrocompatibilité)
-  const displayPhoto = location.photos?.main || location.imageUrl;
+  // Photo à afficher depuis la bibliothèque via mainPhotoId
+  const displayPhoto = resolveImageUrl(location.mainPhotoId);
 
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">

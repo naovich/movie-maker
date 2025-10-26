@@ -10,9 +10,9 @@ interface CharactersSectionProps {
   onUpdateCharacter: (
     index: number,
     field: keyof CharacterInScene,
-    value: any,
+    value: CharacterInScene[keyof CharacterInScene],
   ) => void;
-  onUpdateCharacterHair: (index: number, hairField: string, value: any) => void;
+  onUpdateCharacterHair: (index: number, hairField: string, value: unknown) => void;
 }
 
 export default function CharactersSection({
@@ -21,7 +21,7 @@ export default function CharactersSection({
   onRemoveCharacter,
   onUpdateCharacter,
   onUpdateCharacterHair,
-}: CharactersSectionProps) {
+}: Readonly<CharactersSectionProps>) {
   return (
     <Card>
       <div className="flex items-center justify-between mb-4">
@@ -44,7 +44,7 @@ export default function CharactersSection({
         ) : (
           characters.map((char, index) => (
             <CharacterForm
-              key={index}
+              key={char.id}
               character={char}
               index={index}
               onUpdate={onUpdateCharacter}

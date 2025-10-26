@@ -6,13 +6,11 @@ import {
   Palette,
   Shirt,
   Brain,
-  Image as ImageIcon,
 } from "lucide-react";
 import {
   Button,
   Input,
   Textarea,
-  Card,
   Select,
   SelectContent,
   SelectItem,
@@ -29,7 +27,6 @@ import type {
   HairLength,
   HairStyle,
   HairType,
-  ClothingSet,
 } from "../../../type/personne";
 
 interface CharacterFormModalProps {
@@ -70,7 +67,7 @@ export default function CharacterFormModal({
   onClose,
   onSave,
   character,
-}: CharacterFormModalProps) {
+}: Readonly<CharacterFormModalProps>) {
   const [formData, setFormData] =
     useState<Omit<Character, "id">>(getEmptyCharacter());
   const [activeSection, setActiveSection] = useState<
@@ -79,7 +76,7 @@ export default function CharacterFormModal({
 
   useEffect(() => {
     if (character) {
-      const { id, ...rest } = character;
+      const { id: _id, ...rest } = character;
       setFormData(rest);
     } else {
       setFormData(getEmptyCharacter());
@@ -103,14 +100,14 @@ export default function CharacterFormModal({
 
   const updateField = <K extends keyof Omit<Character, "id">>(
     field: K,
-    value: any,
+    value: Omit<Character, "id">[K],
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const updateHair = <K extends keyof NonNullable<Character["hair"]>>(
     field: K,
-    value: any,
+    value: NonNullable<Character["hair"]>[K],
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -120,7 +117,7 @@ export default function CharacterFormModal({
 
   const updatePsychology = <K extends keyof Character["psychology"]>(
     field: K,
-    value: any,
+    value: Character["psychology"][K],
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -133,16 +130,19 @@ export default function CharacterFormModal({
     value: string,
   ) => {
     if (!value.trim()) return;
-    updatePsychology(field, [...(formData.psychology[field] || []), value]);
+    updatePsychology(field, [
+      ...(formData.psychology[field] || []),
+      { id: crypto.randomUUID(), value: value.trim() },
+    ]);
   };
 
   const removeArrayItem = (
     field: "personality" | "flaws" | "motivations",
-    index: number,
+    id: string,
   ) => {
     updatePsychology(
       field,
-      formData.psychology[field]?.filter((_, i) => i !== index) || [],
+      formData.psychology[field]?.filter((trait) => trait.id !== id) || [],
     );
   };
 
@@ -208,7 +208,7 @@ export default function CharacterFormModal({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="form-group">
-                  <label className="form-label">Genre</label>
+                  <div className="form-label">Genre</div>
                   <Select
                     value={formData.gender || "unspecified"}
                     onValueChange={(v) =>
@@ -227,7 +227,7 @@ export default function CharacterFormModal({
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Âge</label>
+                  <div className="form-label">Âge</div>
                   <Select
                     value={formData.age || "unspecified"}
                     onValueChange={(v) => updateField("age", v as AgeExact)}
@@ -253,7 +253,7 @@ export default function CharacterFormModal({
               </div>
 
               <div className="form-group">
-                <label className="form-label">Ethnicité</label>
+                <div className="form-label">Ethnicité</div>
                 <Select
                   value={formData.ethnicity || "unspecified"}
                   onValueChange={(v) =>
@@ -296,7 +296,7 @@ export default function CharacterFormModal({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="form-group">
-                  <label className="form-label">Type de cheveux</label>
+                  <div className="form-label">Type de cheveux</div>
                   <Select
                     value={formData.hair?.type || "unspecified"}
                     onValueChange={(v) => updateHair("type", v as HairType)}
@@ -317,7 +317,7 @@ export default function CharacterFormModal({
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Couleur</label>
+                  <div className="form-label">Couleur</div>
                   <Select
                     value={formData.hair?.color || "unspecified"}
                     onValueChange={(v) => updateHair("color", v as HairColor)}
@@ -341,7 +341,7 @@ export default function CharacterFormModal({
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Longueur</label>
+                  <div className="form-label">Longueur</div>
                   <Select
                     value={formData.hair?.length || "unspecified"}
                     onValueChange={(v) => updateHair("length", v as HairLength)}
@@ -362,7 +362,7 @@ export default function CharacterFormModal({
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Coupe/Style</label>
+                  <div className="form-label">Coupe/Style</div>
                   <Select
                     value={formData.hair?.styleCut || "unspecified"}
                     onValueChange={(v) =>
@@ -395,17 +395,17 @@ export default function CharacterFormModal({
             <div className="space-y-6">
               {/* Personnalité */}
               <div>
-                <label className="form-label mb-2 block">
+                <div className="form-label mb-2 block">
                   Traits de personnalité
-                </label>
+                </div>
                 <div className="space-y-2">
-                  {formData.psychology.personality.map((trait, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                      <Input value={trait} disabled className="flex-1" />
+                  {formData.psychology.personality.map((trait) => (
+                    <div key={trait.id} className="flex items-center gap-2">
+                      <Input value={trait.value} disabled className="flex-1" />
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => removeArrayItem("personality", index)}
+                        onClick={() => removeArrayItem("personality", trait.id)}
                       >
                         <X className="w-4 h-4" />
                       </Button>
@@ -437,15 +437,15 @@ export default function CharacterFormModal({
 
               {/* Défauts */}
               <div>
-                <label className="form-label mb-2 block">Défauts</label>
+                <div className="form-label mb-2 block">Défauts</div>
                 <div className="space-y-2">
-                  {(formData.psychology.flaws || []).map((flaw, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                      <Input value={flaw} disabled className="flex-1" />
+                  {(formData.psychology.flaws || []).map((flaw) => (
+                    <div key={flaw.id} className="flex items-center gap-2">
+                      <Input value={flaw.value} disabled className="flex-1" />
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => removeArrayItem("flaws", index)}
+                        onClick={() => removeArrayItem("flaws", flaw.id)}
                       >
                         <X className="w-4 h-4" />
                       </Button>
@@ -477,16 +477,16 @@ export default function CharacterFormModal({
 
               {/* Motivations */}
               <div>
-                <label className="form-label mb-2 block">Motivations</label>
+                <div className="form-label mb-2 block">Motivations</div>
                 <div className="space-y-2">
                   {(formData.psychology.motivations || []).map(
-                    (motivation, index) => (
-                      <div key={index} className="flex items-center gap-2">
-                        <Input value={motivation} disabled className="flex-1" />
+                    (motivation) => (
+                      <div key={motivation.id} className="flex items-center gap-2">
+                        <Input value={motivation.value} disabled className="flex-1" />
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => removeArrayItem("motivations", index)}
+                          onClick={() => removeArrayItem("motivations", motivation.id)}
                         >
                           <X className="w-4 h-4" />
                         </Button>

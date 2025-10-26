@@ -15,7 +15,7 @@ export default function VideoPicker({
   onChange,
   onClose,
   disableAutoAdd = false,
-}: VideoPickerProps) {
+}: Readonly<VideoPickerProps>) {
   const { addItem } = useLibraryStore();
   const [activeTab, setActiveTab] = useState<"upload" | "url">("upload");
   const [urlInput, setUrlInput] = useState(value || "");
@@ -26,12 +26,23 @@ export default function VideoPicker({
     const trimmedUrl = url.trim();
 
     // Détecter les URLs YouTube (plusieurs formats possibles)
-    const youtubeRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
-    const youtubeMatch = trimmedUrl.match(youtubeRegex);
+    let youtubeId: string | null = null;
+    
+    // Format youtu.be/VIDEO_ID
+    const shortMatch = /youtu\.be\/([^"&?/\s]{11})/.exec(trimmedUrl);
+    if (shortMatch) {
+      youtubeId = shortMatch[1];
+    } else {
+      // Format youtube.com avec paramètre v=
+      const paramMatch = /[?&]v=([^"&?/\s]{11})/.exec(trimmedUrl);
+      if (paramMatch) {
+        youtubeId = paramMatch[1];
+      }
+    }
 
-    if (youtubeMatch && youtubeMatch[1]) {
+    if (youtubeId) {
       // Convertir en URL embed YouTube
-      return `https://www.youtube.com/embed/${youtubeMatch[1]}`;
+      return `https://www.youtube.com/embed/${youtubeId}`;
     }
 
     // Détecter les URLs Google Drive
@@ -40,9 +51,9 @@ export default function VideoPicker({
     // - https://drive.google.com/file/d/FILE_ID/view?usp=sharing
     // - https://drive.google.com/open?id=FILE_ID
     const driveRegex = /drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/;
-    const driveMatch = trimmedUrl.match(driveRegex);
+    const driveMatch = driveRegex.exec(trimmedUrl);
 
-    if (driveMatch && driveMatch[1]) {
+    if (driveMatch?.[1]) {
       // Convertir en URL preview Google Drive
       return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
     }
@@ -199,7 +210,9 @@ export default function VideoPicker({
                         src={value}
                         className="w-full max-h-96 object-contain bg-black"
                         controls
-                      />
+                      >
+                        <track kind="captions" />
+                      </video>
                     )}
                   </div>
                 </div>
@@ -210,9 +223,9 @@ export default function VideoPicker({
           {activeTab === "url" && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <div className="block text-sm font-medium mb-2">
                   URL de la vidéo
-                </label>
+                </div>
                 <Input
                   type="url"
                   value={urlInput}
@@ -251,7 +264,9 @@ export default function VideoPicker({
                         src={urlInput}
                         className="w-full max-h-96 object-contain bg-black"
                         controls
-                      />
+                      >
+                        <track kind="captions" />
+                      </video>
                     )}
                   </div>
                 </div>

@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import {
   Plus,
   Trash2,
-  Edit,
   Image as ImageIcon,
   ChevronDown,
   ChevronUp,
@@ -24,19 +23,10 @@ interface SceneTrackProps {
   onDelete: () => void;
 }
 
-/**
- * SceneTrack - Ligne de timeline horizontale
- *
- * Affiche une scène comme une ligne horizontale avec:
- * - Shots enchaînés horizontalement
- * - Drag & drop pour ajouter des shots
- * - Scroll horizontal infini
- */
 export default function SceneTrack({
   scene,
   onUpdate,
-  onDelete,
-}: SceneTrackProps) {
+}: Readonly<SceneTrackProps>) {
   const { getShotById, addShot, setSelectedShotId } = useShotLibraryStore();
   const { resolveImageUrl } = useMediaUrl();
   const [selectedShotIndex, setSelectedShotIndex] = useState<number | null>(null);
@@ -84,7 +74,7 @@ export default function SceneTrack({
 
     // Cas 1 : Réorganisation interne (shot déplacé dans la même scène)
     if (sceneShotIndex && draggedSceneId === scene.id) {
-      const fromIndex = parseInt(sceneShotIndex, 10);
+      const fromIndex = Number.parseInt(sceneShotIndex, 10);
       if (fromIndex === targetIndex) return; // Même position
 
       const newShotIds = [...scene.shotIds];
@@ -152,8 +142,8 @@ export default function SceneTrack({
       camera: {
         cameraAngle: "eye_level",
         cameraType: "cinema_camera",
-        cameraStyle: "cinematic",
-        colorGrading: "natural",
+        cameraStyle: "static",
+        colorGrading: "unspecified",
         movement: "static",
       },
       sound: {
@@ -188,17 +178,18 @@ export default function SceneTrack({
   return (
     <div className="space-y-2">
       {/* Header de la scène - Cliquable pour déployer */}
-      <div
-        className="flex items-center gap-2 p-2 bg-background-secondary/30 rounded-lg hover:bg-background-secondary/50 cursor-pointer transition-colors"
+      <button
+        type="button"
+        className="w-full text-left flex items-center gap-2 p-2 bg-background-secondary/30 rounded-lg hover:bg-background-secondary/50 cursor-pointer transition-colors border-0"
         onClick={() => setIsExpanded(!isExpanded)}
       >
-        <button className="p-1">
+        <span className="p-1">
           {isExpanded ? (
             <ChevronUp className="w-4 h-4" />
           ) : (
             <ChevronDown className="w-4 h-4" />
           )}
-        </button>
+        </span>
         <div className="flex-1 flex items-center gap-3">
           <span className="text-sm font-medium">{scene.title}</span>
           <div className="flex items-center gap-2 text-xs text-foreground-secondary">
@@ -212,16 +203,16 @@ export default function SceneTrack({
             </span>
           </div>
         </div>
-      </div>
+      </button>
 
       {/* Section déployable avec description et vidéo */}
       {isExpanded && (
         <div className="p-4 bg-background-secondary/20 rounded-lg space-y-3 border border-border">
           {/* Description */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-foreground">
+            <div className="block text-sm font-medium text-foreground">
               Description
-            </label>
+            </div>
             <Textarea
               value={scene.description || ""}
               onChange={(e) =>
@@ -246,12 +237,12 @@ export default function SceneTrack({
 
           {/* Vidéo finale */}
           {(() => {
-            const videoUrl = resolveImageUrl(scene.generatedVideoId, scene.generatedVideoUrl);
+            const videoUrl = resolveImageUrl(scene.generatedVideoId);
             return videoUrl ? (
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-foreground">
+                <div className="block text-sm font-medium text-foreground">
                   Vidéo finale de la scène
-                </label>
+                </div>
                 <div className="relative rounded-lg overflow-hidden border border-border">
                   {videoUrl.includes('youtube.com/embed/') || videoUrl.includes('drive.google.com/file/d/') ? (
                     <iframe
@@ -266,7 +257,9 @@ export default function SceneTrack({
                       src={videoUrl}
                       className="w-full aspect-video object-cover object-top"
                       controls
-                    />
+                    >
+                      <track kind="captions" />
+                    </video>
                   )}
                   <div className="absolute top-2 right-2 flex gap-2">
                     <Button
@@ -284,7 +277,6 @@ export default function SceneTrack({
                         onUpdate({
                           ...scene,
                           generatedVideoId: undefined,
-                          generatedVideoUrl: undefined
                         })
                       }
                     >
@@ -341,27 +333,28 @@ export default function SceneTrack({
                   onDrop={(e) => handleDrop(e, index)}
                   onDragOver={handleDragOver}
                   onDragEnter={(e) => handleShotDragEnter(e, index)}
-                  className={`
-                    h-32 flex-shrink-0 border-2 border-dashed transition-all
-                    ${
-                      dropTargetIndex === index
-                        ? "border-primary w-8 bg-primary/10"
-                        : draggedShotIndex !== null
-                        ? "border-transparent w-4"
-                        : "border-transparent w-1"
+                  className={(() => {
+                    const baseClasses = "h-32 flex-shrink-0 border-2 border-dashed transition-all";
+                    if (dropTargetIndex === index) {
+                      return `${baseClasses} border-primary w-8 bg-primary/10`;
                     }
-                  `}
+                    if (draggedShotIndex !== null) {
+                      return `${baseClasses} border-transparent w-4`;
+                    }
+                    return `${baseClasses} border-transparent w-1`;
+                  })()}
                 />
 
                 {/* Clip de shot - style timeline */}
-                <div
+                <button
+                  type="button"
                   draggable
                   onDragStart={(e) => handleShotDragStart(e, index)}
                   onDragEnd={handleShotDragEnd}
                   onClick={() => handleSelectShot(shot, index)}
                   className={`
                     group flex-shrink-0 w-36 h-32 rounded overflow-hidden transition-all relative
-                    border-2
+                    border-2 p-0 bg-transparent
                     ${
                       draggedShotIndex === index
                         ? "opacity-50 scale-95 cursor-grabbing"
@@ -377,7 +370,7 @@ export default function SceneTrack({
                   {/* Thumbnail */}
                   <div className="h-full bg-gradient-to-br from-background to-background-secondary flex items-center justify-center relative">
                     {(() => {
-                      const thumbnailUrl = resolveImageUrl(shot.startImageId, shot.startImageUrl);
+                      const thumbnailUrl = resolveImageUrl(shot.startImageId);
                       return thumbnailUrl ? (
                         <img
                           src={thumbnailUrl}
@@ -418,6 +411,7 @@ export default function SceneTrack({
                     {selectedShotIndex === index && (
                       <div className="absolute inset-0 bg-black/50 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
+                          type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             if (confirm("Retirer ce shot de la scène ?")) {
@@ -432,15 +426,16 @@ export default function SceneTrack({
                       </div>
                     )}
                   </div>
-                </div>
+                </button>
               </React.Fragment>
             ))}
 
             {/* Zone de drop finale */}
-            <div
+            <button
+              type="button"
               onDrop={(e) => handleDrop(e, shots.length)}
               onDragOver={handleDragOver}
-              className="flex-shrink-0 w-24 h-32 border-2 border-dashed border-border hover:border-primary/50 rounded transition-colors flex flex-col items-center justify-center gap-2 bg-background/30 cursor-pointer"
+              className="flex-shrink-0 w-24 h-32 border-2 border-dashed border-border hover:border-primary/50 rounded transition-colors flex flex-col items-center justify-center gap-2 bg-background/30 cursor-pointer p-0"
               onClick={handleCreateShot}
               title="Créer un nouveau shot"
             >
@@ -448,7 +443,7 @@ export default function SceneTrack({
               <span className="text-[10px] text-foreground-secondary/60 font-medium">
                 Nouveau shot
               </span>
-            </div>
+            </button>
           </div>
         </div>
       )}
@@ -456,12 +451,11 @@ export default function SceneTrack({
       {/* Video Picker Modal */}
       {videoPickerOpen && (
         <VideoPicker
-          value={resolveImageUrl(scene.generatedVideoId, scene.generatedVideoUrl)}
-          onChange={(url, itemId) => {
+          value={resolveImageUrl(scene.generatedVideoId)}
+          onChange={(_url, itemId) => {
             onUpdate({
               ...scene,
               generatedVideoId: itemId,
-              generatedVideoUrl: url // Garder pour compatibilité
             });
             setVideoPickerOpen(false);
           }}

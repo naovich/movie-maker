@@ -5,18 +5,21 @@ import type {
   CharacterInScene,
   ArtisticStyleType,
   AspectRatioType,
-  LocationType,
+
   TimeOfDayType,
-  PeopleCountType,
   MoodType,
+
 } from "../../type/image";
 import type {
   WeatherType,
   SeasonType,
   AtmosphereType,
+  LocationType,
 } from "../../type/environment";
 
-const initialImageData: Omit<Image, "id" | "title" | "description"> = {
+type ImageFormData = Omit<Image, "id" | "title" | "description">;
+
+const initialImageData: ImageFormData = {
   artisticStyle: "unspecified",
   aspectRatio: "unspecified",
   location: "unspecified",
@@ -36,33 +39,48 @@ const initialImageData: Omit<Image, "id" | "title" | "description"> = {
 };
 
 const cleanImageJSON = (
-  data: Omit<Image, "id" | "title" | "description">,
-  title: string,
-  description: string,
+  data: ImageFormData,
 ) => {
-  const cleanObject = (obj: any): any => {
+  const shouldSkipValue = (value: unknown): boolean => {
+    return value === undefined || value === "unspecified" || value === "";
+  };
+
+  const isNonEmptyObject = (obj: unknown): boolean => {
+    return obj !== null && typeof obj === "object" && Object.keys(obj).length > 0;
+  };
+
+  const cleanArray = (arr: unknown[]): unknown[] => {
+    return arr
+      .map(cleanObject)
+      .filter((item) => item !== null && item !== undefined);
+  };
+
+  const cleanObjectEntries = (obj: Record<string, unknown>): Record<string, unknown> => {
+    const cleaned: Record<string, unknown> = {};
+
+    for (const [key, value] of Object.entries(obj)) {
+      if (shouldSkipValue(value)) continue;
+
+      if (typeof value === "object" && value !== null) {
+        const cleanedNested = cleanObject(value);
+        if (isNonEmptyObject(cleanedNested)) {
+          cleaned[key] = cleanedNested;
+        }
+      } else {
+        cleaned[key] = value;
+      }
+    }
+
+    return cleaned;
+  };
+
+  const cleanObject = (obj: unknown): unknown => {
     if (Array.isArray(obj)) {
-      return obj
-        .map(cleanObject)
-        .filter((item) => item !== null && item !== undefined);
+      return cleanArray(obj);
     }
 
     if (obj !== null && typeof obj === "object") {
-      const cleaned: any = {};
-      for (const [key, value] of Object.entries(obj)) {
-        if (value === undefined || value === "unspecified" || value === "")
-          continue;
-
-        if (typeof value === "object" && value !== null) {
-          const cleanedNested = cleanObject(value);
-          if (Object.keys(cleanedNested).length > 0) {
-            cleaned[key] = cleanedNested;
-          }
-        } else {
-          cleaned[key] = value;
-        }
-      }
-      return cleaned;
+      return cleanObjectEntries(obj as Record<string, unknown>);
     }
 
     return obj;
@@ -71,8 +89,8 @@ const cleanImageJSON = (
   return cleanObject(data);
 };
 
-const fillRandomImage = (): Omit<Image, "id" | "title" | "description"> => {
-  const randomSelect = <T extends string>(options: T[]): T => {
+const fillRandomImage = (): ImageFormData => {
+  const randomSelect = <T extends string>(options: readonly T[]): T => {
     return options[Math.floor(Math.random() * options.length)];
   };
 
@@ -171,6 +189,7 @@ const fillRandomImage = (): Omit<Image, "id" | "title" | "description"> => {
 
   for (let i = 0; i < numCharacters; i++) {
     characters.push({
+      id: crypto.randomUUID(),
       characterId: `${randomSelect(characterIdPrefixes)}_${i + 1}`,
       gender: randomSelect(genderOptions),
       age: randomSelect(ageOptions),
@@ -187,6 +206,13 @@ const fillRandomImage = (): Omit<Image, "id" | "title" | "description"> => {
       lookingAt: randomSelect(lookingOptions),
     });
   }
+
+  const getFiguresCount = (count: number): "one" | "two" | "three" | "four" => {
+    if (count === 1) return "one";
+    if (count === 2) return "two";
+    if (count === 3) return "three";
+    return "four";
+  };
 
   return {
     artisticStyle: randomSelect<ArtisticStyleType>([
@@ -226,14 +252,7 @@ const fillRandomImage = (): Omit<Image, "id" | "title" | "description"> => {
       "romantic",
       "energetic",
     ]),
-    figuresCount:
-      numCharacters === 1
-        ? "one"
-        : numCharacters === 2
-          ? "two"
-          : numCharacters === 3
-            ? "three"
-            : "four",
+    figuresCount: getFiguresCount(numCharacters),
     environment: {
       weather: randomSelect<WeatherType>([
         "sunny",
@@ -300,9 +319,7 @@ const fillRandomImage = (): Omit<Image, "id" | "title" | "description"> => {
   };
 };
 
-export const imageConfig: MediaBuilderConfig<
-  Omit<Image, "id" | "title" | "description">
-> = {
+export const imageConfig: MediaBuilderConfig<ImageFormData> = {
   title: "Création d'Image (JSON)",
   icon: <ImageIcon className="w-7 h-7" />,
   sections: {

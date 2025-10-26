@@ -1,65 +1,13 @@
 import type { Project } from "../../type/project";
 import type { LibraryItem } from "../../type/library";
-import type { Personne } from "../../type/personne";
-import type { Environment } from "../../type/environment";
+import type { Character } from "../../type/personne";
 import { ENABLE_MOCK_DATA } from "../config/mock.config";
 
-// Mock Characters
-const mockCharactersData: Personne[] = [
-  {
-    id: "char-1",
-    name: "Alice",
-    description: "Une jeune femme brune, cheveux longs, yeux verts, 25 ans",
-    tags: ["protagoniste", "femme", "jeune"],
-    prompt:
-      "young woman with long brown hair, green eyes, casual modern clothing, photorealistic",
-  },
-  {
-    id: "char-2",
-    name: "Bob",
-    description: "Un homme d'affaires, costume gris, lunettes, 40 ans",
-    tags: ["antagoniste", "homme", "adulte"],
-    prompt:
-      "middle-aged businessman in grey suit, glasses, professional, photorealistic",
-  },
-  {
-    id: "char-3",
-    name: "Charlie",
-    description: "Un enfant joueur, t-shirt rouge, souriant, 8 ans",
-    tags: ["enfant", "garçon", "secondaire"],
-    prompt:
-      "8 year old boy with red t-shirt, playful expression, joyful, photorealistic",
-  },
-];
+// Mock Characters - Disabled until proper Character data structure is implemented
+const mockCharactersData: Character[] = [];
 
-// Mock Environments
-const mockEnvironmentsData: Environment[] = [
-  {
-    id: "env-1",
-    name: "Bureau moderne",
-    description: "Un bureau moderne avec grandes fenêtres, vue sur la ville",
-    tags: ["intérieur", "professionnel", "moderne"],
-    prompt:
-      "modern office with large windows, city view, minimalist design, bright lighting, photorealistic",
-  },
-  {
-    id: "env-2",
-    name: "Parc ensoleillé",
-    description: "Un parc verdoyant avec arbres et bancs, journée ensoleillée",
-    tags: ["extérieur", "nature", "jour"],
-    prompt:
-      "sunny park with green trees, benches, blue sky, summer day, photorealistic",
-  },
-  {
-    id: "env-3",
-    name: "Café cosy",
-    description:
-      "Un petit café chaleureux avec tables en bois et décoration vintage",
-    tags: ["intérieur", "café", "chaleureux"],
-    prompt:
-      "cozy coffee shop interior, wooden tables, vintage decoration, warm lighting, photorealistic",
-  },
-];
+// Mock Environments - Environment type doesn't support id/name/tags/prompt
+// These properties should be in LibraryItems instead
 
 // Mock Library Items
 const mockLibraryItemsData: LibraryItem[] = [
@@ -117,33 +65,42 @@ const mockLibraryItemsData: LibraryItem[] = [
 const mockProjectsData: Project[] = [
   {
     id: "proj-1",
-    name: "Court-métrage - La Rencontre",
+    title: "Court-métrage - La Rencontre",
     description: "Un court-métrage sur une rencontre inattendue dans un café",
-    createdAt: new Date("2024-01-10"),
-    updatedAt: new Date("2024-01-20"),
+    universe: {
+      id: "univ-1",
+      title: "Univers Réaliste",
+      description: "Style réaliste et cinématique",
+      style: "photorealistic",
+    },
   },
   {
     id: "proj-2",
-    name: "Publicité - Nouveau produit",
+    title: "Publicité - Nouveau produit",
     description:
       "Vidéo publicitaire pour le lancement d'un nouveau produit tech",
-    createdAt: new Date("2024-01-12"),
-    updatedAt: new Date("2024-01-19"),
+    universe: {
+      id: "univ-2",
+      title: "Univers Moderne",
+      description: "Style moderne et professionnel",
+      style: "realistic",
+    },
   },
   {
     id: "proj-3",
-    name: "Tutoriel - Utilisation de l'app",
+    title: "Tutoriel - Utilisation de l'app",
     description: "Vidéo tutoriel expliquant comment utiliser l'application",
-    createdAt: new Date("2024-01-14"),
-    updatedAt: new Date("2024-01-18"),
+    universe: {
+      id: "univ-3",
+      title: "Univers Pédagogique",
+      description: "Style clair et accessible",
+      style: "realistic",
+    },
   },
 ];
 
-export const mockCharacters: Personne[] = ENABLE_MOCK_DATA
+export const mockCharacters: Character[] = ENABLE_MOCK_DATA
   ? mockCharactersData
-  : [];
-export const mockEnvironments: Environment[] = ENABLE_MOCK_DATA
-  ? mockEnvironmentsData
   : [];
 export const mockLibraryItems: LibraryItem[] = ENABLE_MOCK_DATA
   ? mockLibraryItemsData

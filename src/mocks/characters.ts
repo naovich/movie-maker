@@ -1,5 +1,13 @@
-import type { Character } from "../../type/personne";
+import type { Character, PsychologyTrait } from "../../type/personne";
 import { ENABLE_MOCK_DATA } from "../config/mock.config";
+
+// Constantes pour les vêtements communs
+const CHEMISE_BLANCHE = "Chemise blanche";
+const PANTALON_NOIR = "Pantalon noir";
+
+// Helper pour créer des traits psychologiques avec IDs
+const createTraits = (values: string[]): PsychologyTrait[] =>
+  values.map((value) => ({ id: crypto.randomUUID(), value }));
 
 const mockCharactersData: Character[] = [
   {
@@ -24,8 +32,8 @@ const mockCharactersData: Character[] = [
         name: "Tenue de détective",
         elements: [
           "Trench coat beige",
-          "Chemise blanche",
-          "Pantalon noir",
+          CHEMISE_BLANCHE,
+          PANTALON_NOIR,
           "Chaussures en cuir",
         ],
       },
@@ -37,15 +45,15 @@ const mockCharactersData: Character[] = [
       styleCut: "slicked_back",
     },
     psychology: {
-      personality: ["Méthodique", "Obstiné", "Protecteur"],
-      flaws: ["Têtu", "Solitaire"],
-      motivations: ["Rechercher la vérité", "Protéger les innocents"],
+      personality: createTraits(["Méthodique", "Obstiné", "Protecteur"]),
+      flaws: createTraits(["Têtu", "Solitaire"]),
+      motivations: createTraits(["Rechercher la vérité", "Protéger les innocents"]),
     },
     clothes: [
       {
         id: "outfit_001",
         name: "Tenue de détective",
-        elements: ["Trench coat beige", "Chemise blanche", "Pantalon noir"],
+        elements: ["Trench coat beige", CHEMISE_BLANCHE, PANTALON_NOIR],
       },
       {
         id: "outfit_002",
@@ -83,9 +91,9 @@ const mockCharactersData: Character[] = [
       styleCut: "ponytail",
     },
     psychology: {
-      personality: ["Curieuse", "Courageuse", "Empathique"],
-      flaws: ["Impulsive", "Trop confiante"],
-      motivations: ["Révéler la vérité", "Aider les opprimés"],
+      personality: createTraits(["Curieuse", "Courageuse", "Empathique"]),
+      flaws: createTraits(["Impulsive", "Trop confiante"]),
+      motivations: createTraits(["Révéler la vérité", "Aider les opprimés"]),
     },
     clothes: [
       {
@@ -122,7 +130,7 @@ const mockCharactersData: Character[] = [
         name: "Costume de luxe",
         elements: [
           "Costume trois-pièces noir",
-          "Chemise blanche",
+          CHEMISE_BLANCHE,
           "Cravate rouge",
           "Chaussures italiennes",
         ],
@@ -135,9 +143,9 @@ const mockCharactersData: Character[] = [
       styleCut: "slicked_back",
     },
     psychology: {
-      personality: ["Calculateur", "Charismatique", "Impitoyable"],
-      flaws: ["Arrogant", "Paranoïaque"],
-      motivations: ["Pouvoir absolu", "Dominer le marché"],
+      personality: createTraits(["Calculateur", "Charismatique", "Impitoyable"]),
+      flaws: createTraits(["Arrogant", "Paranoïaque"]),
+      motivations: createTraits(["Pouvoir absolu", "Dominer le marché"]),
     },
     clothes: [
       {
@@ -145,7 +153,7 @@ const mockCharactersData: Character[] = [
         name: "Costume de luxe",
         elements: [
           "Costume trois-pièces noir",
-          "Chemise blanche",
+          CHEMISE_BLANCHE,
           "Cravate rouge",
         ],
       },
@@ -169,7 +177,7 @@ const mockCharactersData: Character[] = [
         elements: [
           "Blouse blanche",
           "Chemise bleue",
-          "Pantalon noir",
+          PANTALON_NOIR,
           "Chaussures plates",
         ],
       },
@@ -181,15 +189,15 @@ const mockCharactersData: Character[] = [
       styleCut: "bun",
     },
     psychology: {
-      personality: ["Analytique", "Calme", "Compassionnelle"],
-      flaws: ["Perfectionniste", "Réservée"],
-      motivations: ["Comprendre la science", "Aider à la justice"],
+      personality: createTraits(["Analytique", "Calme", "Compassionnelle"]),
+      flaws: createTraits(["Perfectionniste", "Réservée"]),
+      motivations: createTraits(["Comprendre la science", "Aider à la justice"]),
     },
     clothes: [
       {
         id: "outfit_sarah_001",
         name: "Tenue médicale",
-        elements: ["Blouse blanche", "Chemise bleue", "Pantalon noir"],
+        elements: ["Blouse blanche", "Chemise bleue", PANTALON_NOIR],
       },
     ],
   },
@@ -223,9 +231,9 @@ const mockCharactersData: Character[] = [
       styleCut: "fade",
     },
     psychology: {
-      personality: ["Loyal", "Courageux", "Street-smart"],
-      flaws: ["Imprudent", "Rancunier"],
-      motivations: ["Protéger ses amis", "Racheter le passé"],
+      personality: createTraits(["Loyal", "Courageux", "Street-smart"]),
+      flaws: createTraits(["Imprudent", "Rancunier"]),
+      motivations: createTraits(["Protéger ses amis", "Racheter le passé"]),
     },
     clothes: [
       {

@@ -4,7 +4,6 @@ import {
   User,
   Palette,
   Brain,
-  Shirt,
   Image as ImageIcon,
   Upload,
   Plus,
@@ -24,6 +23,7 @@ import {
 } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
+import { useMediaUrl } from "../../hooks/useMediaUrl";
 import ImagePicker from "../library/ImagePicker";
 import type {
   Character,
@@ -63,8 +63,8 @@ const getEmptyCharacter = (): Omit<Character, "id"> => ({
 });
 
 interface CharacterEditorPanelProps {
-  characterId: string | null;
-  onClose: () => void;
+  readonly characterId: string | null;
+  readonly onClose: () => void;
 }
 
 export default function CharacterEditorPanel({
@@ -73,6 +73,7 @@ export default function CharacterEditorPanel({
 }: CharacterEditorPanelProps) {
   const { characters, addCharacter, updateCharacter, deleteCharacter } =
     useStoryboardStore();
+  const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] =
     useState<Omit<Character, "id">>(getEmptyCharacter());
   const [activeSection, setActiveSection] = useState<
@@ -87,7 +88,7 @@ export default function CharacterEditorPanel({
   // State pour le picker d'images
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
   const [currentPhotoField, setCurrentPhotoField] = useState<
-    keyof NonNullable<Character["photos"]> | null
+    keyof NonNullable<Character["photoIds"]> | null
   >(null);
   const [currentOtherPhotoIndex, setCurrentOtherPhotoIndex] = useState<
     number | null
@@ -161,28 +162,18 @@ export default function CharacterEditorPanel({
 
   const updateField = <K extends keyof Omit<Character, "id">>(
     field: K,
-    value: any
+    value: Omit<Character, "id">[K]
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const updateHair = <K extends keyof NonNullable<Character["hair"]>>(
     field: K,
-    value: any
+    value: NonNullable<Character["hair"]>[K]
   ) => {
     setFormData((prev) => ({
       ...prev,
       hair: { ...prev.hair, [field]: value },
-    }));
-  };
-
-  const updatePhoto = <K extends keyof NonNullable<Character["photos"]>>(
-    field: K,
-    value: string | string[] | undefined
-  ) => {
-    setFormData((prev) => ({
-      ...prev,
-      photos: { ...prev.photos, [field]: value },
     }));
   };
 
@@ -196,14 +187,9 @@ export default function CharacterEditorPanel({
     }));
   };
 
-  const handleImageSelected = (url: string, itemId?: string) => {
+  const handleImageSelected = (_url: string, itemId?: string) => {
     if (currentPhotoField) {
       if (currentPhotoField === "others" && currentOtherPhotoIndex !== null) {
-        const currentOthers = (formData.photos?.others as string[]) || [];
-        const newOthers = [...currentOthers];
-        newOthers[currentOtherPhotoIndex] = url;
-        updatePhoto("others", newOthers);
-
         const currentOtherIds =
           (formData.photoIds?.others as string[]) || [];
         const newOtherIds = [...currentOtherIds];
@@ -211,11 +197,8 @@ export default function CharacterEditorPanel({
           newOtherIds[currentOtherPhotoIndex] = itemId;
           updatePhotoId("others", newOtherIds);
         }
-      } else {
-        updatePhoto(currentPhotoField, url);
-        if (itemId) {
-          updatePhotoId(currentPhotoField, itemId);
-        }
+      } else if (itemId) {
+        updatePhotoId(currentPhotoField, itemId);
       }
     }
     setImagePickerOpen(false);
@@ -224,7 +207,7 @@ export default function CharacterEditorPanel({
   };
 
   const openImagePicker = (
-    field: keyof NonNullable<Character["photos"]>,
+    field: keyof NonNullable<Character["photoIds"]>,
     otherIndex?: number
   ) => {
     setCurrentPhotoField(field);
@@ -236,17 +219,11 @@ export default function CharacterEditorPanel({
 
   const addOtherPhoto = () => {
     setCurrentPhotoField("others");
-    setCurrentOtherPhotoIndex((formData.photos?.others || []).length);
+    setCurrentOtherPhotoIndex((formData.photoIds?.others || []).length);
     setImagePickerOpen(true);
   };
 
   const removeOtherPhoto = (index: number) => {
-    const currentOthers = (formData.photos?.others as string[]) || [];
-    updatePhoto(
-      "others",
-      currentOthers.filter((_, i) => i !== index)
-    );
-
     const currentOtherIds = (formData.photoIds?.others as string[]) || [];
     updatePhotoId(
       "others",
@@ -260,18 +237,18 @@ export default function CharacterEditorPanel({
         ...formData.psychology,
         personality: [
           ...(formData.psychology?.personality || []),
-          personalityInput.trim(),
+          { id: crypto.randomUUID(), value: personalityInput.trim() },
         ],
       });
       setPersonalityInput("");
     }
   };
 
-  const removePersonalityTrait = (index: number) => {
+  const removePersonalityTrait = (id: string) => {
     updateField("psychology", {
       ...formData.psychology,
       personality: formData.psychology?.personality?.filter(
-        (_, i) => i !== index
+        (trait) => trait.id !== id
       ),
     });
   };
@@ -280,16 +257,19 @@ export default function CharacterEditorPanel({
     if (flawsInput.trim()) {
       updateField("psychology", {
         ...formData.psychology,
-        flaws: [...(formData.psychology?.flaws || []), flawsInput.trim()],
+        flaws: [
+          ...(formData.psychology?.flaws || []),
+          { id: crypto.randomUUID(), value: flawsInput.trim() },
+        ],
       });
       setFlawsInput("");
     }
   };
 
-  const removeFlaw = (index: number) => {
+  const removeFlaw = (id: string) => {
     updateField("psychology", {
       ...formData.psychology,
-      flaws: formData.psychology?.flaws?.filter((_, i) => i !== index),
+      flaws: formData.psychology?.flaws?.filter((flaw) => flaw.id !== id),
     });
   };
 
@@ -299,18 +279,18 @@ export default function CharacterEditorPanel({
         ...formData.psychology,
         motivations: [
           ...(formData.psychology?.motivations || []),
-          motivationsInput.trim(),
+          { id: crypto.randomUUID(), value: motivationsInput.trim() },
         ],
       });
       setMotivationsInput("");
     }
   };
 
-  const removeMotivation = (index: number) => {
+  const removeMotivation = (id: string) => {
     updateField("psychology", {
       ...formData.psychology,
       motivations: formData.psychology?.motivations?.filter(
-        (_, i) => i !== index
+        (motivation) => motivation.id !== id
       ),
     });
   };
@@ -369,7 +349,7 @@ export default function CharacterEditorPanel({
         <div className="flex gap-2 overflow-x-auto">
           <Button
             size="sm"
-            variant={activeSection === "physical" ? "default" : "ghost"}
+            variant={activeSection === "physical" ? "primary" : "ghost"}
             onClick={() => setActiveSection("physical")}
           >
             <Palette className="w-4 h-4 mr-2" />
@@ -377,7 +357,7 @@ export default function CharacterEditorPanel({
           </Button>
           <Button
             size="sm"
-            variant={activeSection === "photos" ? "default" : "ghost"}
+            variant={activeSection === "photos" ? "primary" : "ghost"}
             onClick={() => setActiveSection("photos")}
           >
             <ImageIcon className="w-4 h-4 mr-2" />
@@ -385,7 +365,7 @@ export default function CharacterEditorPanel({
           </Button>
           <Button
             size="sm"
-            variant={activeSection === "psychology" ? "default" : "ghost"}
+            variant={activeSection === "psychology" ? "primary" : "ghost"}
             onClick={() => setActiveSection("psychology")}
           >
             <Brain className="w-4 h-4 mr-2" />
@@ -405,9 +385,9 @@ export default function CharacterEditorPanel({
                 <h3 className="font-semibold text-lg">Informations de base</h3>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">
+                  <div className="block text-sm font-medium mb-2">
                     Nom du personnage *
-                  </label>
+                  </div>
                   <Input
                     value={formData.name}
                     onChange={(e) => updateField("name", e.target.value)}
@@ -417,7 +397,7 @@ export default function CharacterEditorPanel({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">Genre</label>
+                    <div className="block text-sm font-medium mb-2">Genre</div>
                     <Select
                       value={formData.gender || "unspecified"}
                       onValueChange={(value) =>
@@ -436,7 +416,7 @@ export default function CharacterEditorPanel({
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium mb-2">Âge</label>
+                    <div className="block text-sm font-medium mb-2">Âge</div>
                     <Select
                       value={formData.age || "unspecified"}
                       onValueChange={(value) =>
@@ -464,9 +444,9 @@ export default function CharacterEditorPanel({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">
+                  <div className="block text-sm font-medium mb-2">
                     Ethnicité
-                  </label>
+                  </div>
                   <Select
                     value={formData.ethnicity || "unspecified"}
                     onValueChange={(value) =>
@@ -491,9 +471,9 @@ export default function CharacterEditorPanel({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">
+                  <div className="block text-sm font-medium mb-2">
                     Description
-                  </label>
+                  </div>
                   <Textarea
                     value={formData.description}
                     onChange={(e) => updateField("description", e.target.value)}
@@ -509,9 +489,9 @@ export default function CharacterEditorPanel({
 
                 <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2">
+                  <div className="block text-sm font-medium mb-2">
                     Type de cheveux
-                  </label>
+                  </div>
                   <Select
                     value={formData.hair?.type || "unspecified"}
                     onValueChange={(value) =>
@@ -534,9 +514,9 @@ export default function CharacterEditorPanel({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">
+                  <div className="block text-sm font-medium mb-2">
                     Couleur
-                  </label>
+                  </div>
                   <Select
                     value={formData.hair?.color || "unspecified"}
                     onValueChange={(value) =>
@@ -562,9 +542,9 @@ export default function CharacterEditorPanel({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">
+                  <div className="block text-sm font-medium mb-2">
                     Longueur
-                  </label>
+                  </div>
                   <Select
                     value={formData.hair?.length || "unspecified"}
                     onValueChange={(value) =>
@@ -587,9 +567,9 @@ export default function CharacterEditorPanel({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">
+                  <div className="block text-sm font-medium mb-2">
                     Coupe/Style
-                  </label>
+                  </div>
                   <Select
                     value={formData.hair?.styleCut || "unspecified"}
                     onValueChange={(value) =>
@@ -624,210 +604,230 @@ export default function CharacterEditorPanel({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Headshot */}
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium">
+                  <div className="block text-sm font-medium">
                     Portrait (Headshot)
-                  </label>
-                  {formData.photos?.headshot ? (
-                    <div className="relative rounded-lg overflow-hidden border border-border">
-                      <div className="absolute top-2 right-2 z-10 flex gap-2">
-                        <Button
-                          size="sm"
-                          className="bg-black/70 hover:bg-black/90"
-                          onClick={() => openImagePicker("headshot")}
-                        >
-                          <Upload className="w-4 h-4" />
-                          Changer
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
+                  </div>
+                  {(() => {
+                    const headshotUrl = resolveImageUrl(formData.photoIds?.headshot);
+                    return headshotUrl ? (
+                      <div className="relative rounded-lg overflow-hidden border border-border">
+                        <div className="absolute top-2 right-2 z-10 flex gap-2">
+                          <Button
+                            size="sm"
+                            className="bg-black/70 hover:bg-black/90"
+                            onClick={() => openImagePicker("headshot")}
+                          >
+                            <Upload className="w-4 h-4" />
+                            Changer
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => updatePhotoId("headshot", undefined)}
+                          >
+                            Supprimer
+                          </Button>
+                        </div>
+                        <button
+                          type="button"
                           onClick={() => {
-                            updatePhoto("headshot", "");
-                            updatePhotoId("headshot", undefined);
+                            setViewerImageUrl(headshotUrl);
+                            setViewerImageName("Portrait (Headshot)");
+                            setViewerOpen(true);
                           }}
+                          className="w-full block border-0 p-0 m-0 bg-transparent cursor-pointer"
                         >
-                          Supprimer
-                        </Button>
+                          <img
+                            src={headshotUrl}
+                            alt="Portrait"
+                            className="w-full h-48 object-cover"
+                          />
+                        </button>
                       </div>
-                      <img
-                        src={formData.photos.headshot}
-                        alt="Portrait"
-                        className="w-full h-48 object-cover cursor-pointer"
-                        onClick={() => {
-                          setViewerImageUrl(formData.photos!.headshot!);
-                          setViewerImageName("Portrait (Headshot)");
-                          setViewerOpen(true);
-                        }}
-                      />
-                    </div>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      className="w-full h-32 border-dashed"
-                      onClick={() => openImagePicker("headshot")}
-                    >
-                      <div className="flex flex-col items-center gap-2">
-                        <Upload className="w-6 h-6" />
-                        <span className="text-sm">Ajouter une photo</span>
-                      </div>
-                    </Button>
-                  )}
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        className="w-full h-32 border-dashed"
+                        onClick={() => openImagePicker("headshot")}
+                      >
+                        <div className="flex flex-col items-center gap-2">
+                          <Upload className="w-6 h-6" />
+                          <span className="text-sm">Ajouter une photo</span>
+                        </div>
+                      </Button>
+                    );
+                  })()}
                 </div>
 
                 {/* Headshot Profile */}
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium">
+                  <div className="block text-sm font-medium">
                     Portrait de profil
-                  </label>
-                  {formData.photos?.headShootProfile ? (
-                    <div className="relative rounded-lg overflow-hidden border border-border">
-                      <div className="absolute top-2 right-2 z-10 flex gap-2">
-                        <Button
-                          size="sm"
-                          className="bg-black/70 hover:bg-black/90"
-                          onClick={() => openImagePicker("headShootProfile")}
-                        >
-                          <Upload className="w-4 h-4" />
-                          Changer
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
+                  </div>
+                  {(() => {
+                    const profileUrl = resolveImageUrl(formData.photoIds?.headShootProfile);
+                    return profileUrl ? (
+                      <div className="relative rounded-lg overflow-hidden border border-border">
+                        <div className="absolute top-2 right-2 z-10 flex gap-2">
+                          <Button
+                            size="sm"
+                            className="bg-black/70 hover:bg-black/90"
+                            onClick={() => openImagePicker("headShootProfile")}
+                          >
+                            <Upload className="w-4 h-4" />
+                            Changer
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => updatePhotoId("headShootProfile", undefined)}
+                          >
+                            Supprimer
+                          </Button>
+                        </div>
+                        <button
+                          type="button"
                           onClick={() => {
-                            updatePhoto("headShootProfile", "");
-                            updatePhotoId("headShootProfile", undefined);
+                            setViewerImageUrl(profileUrl);
+                            setViewerImageName("Portrait de profil");
+                            setViewerOpen(true);
                           }}
+                          className="w-full block border-0 p-0 m-0 bg-transparent cursor-pointer"
                         >
-                          Supprimer
-                        </Button>
+                          <img
+                            src={profileUrl}
+                            alt="Portrait de profil"
+                            className="w-full h-48 object-cover"
+                          />
+                        </button>
                       </div>
-                      <img
-                        src={formData.photos.headShootProfile}
-                        alt="Portrait de profil"
-                        className="w-full h-48 object-cover cursor-pointer"
-                        onClick={() => {
-                          setViewerImageUrl(formData.photos!.headShootProfile!);
-                          setViewerImageName("Portrait de profil");
-                          setViewerOpen(true);
-                        }}
-                      />
-                    </div>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      className="w-full h-32 border-dashed"
-                      onClick={() => openImagePicker("headShootProfile")}
-                    >
-                      <div className="flex flex-col items-center gap-2">
-                        <Upload className="w-6 h-6" />
-                        <span className="text-sm">Ajouter une photo</span>
-                      </div>
-                    </Button>
-                  )}
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        className="w-full h-32 border-dashed"
+                        onClick={() => openImagePicker("headShootProfile")}
+                      >
+                        <div className="flex flex-col items-center gap-2">
+                          <Upload className="w-6 h-6" />
+                          <span className="text-sm">Ajouter une photo</span>
+                        </div>
+                      </Button>
+                    );
+                  })()}
                 </div>
 
                 {/* Full Body */}
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium">
+                  <div className="block text-sm font-medium">
                     Corps entier (face)
-                  </label>
-                  {formData.photos?.fullBody ? (
-                    <div className="relative rounded-lg overflow-hidden border border-border">
-                      <div className="absolute top-2 right-2 z-10 flex gap-2">
-                        <Button
-                          size="sm"
-                          className="bg-black/70 hover:bg-black/90"
-                          onClick={() => openImagePicker("fullBody")}
-                        >
-                          <Upload className="w-4 h-4" />
-                          Changer
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
+                  </div>
+                  {(() => {
+                    const fullBodyUrl = resolveImageUrl(formData.photoIds?.fullBody);
+                    return fullBodyUrl ? (
+                      <div className="relative rounded-lg overflow-hidden border border-border">
+                        <div className="absolute top-2 right-2 z-10 flex gap-2">
+                          <Button
+                            size="sm"
+                            className="bg-black/70 hover:bg-black/90"
+                            onClick={() => openImagePicker("fullBody")}
+                          >
+                            <Upload className="w-4 h-4" />
+                            Changer
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => updatePhotoId("fullBody", undefined)}
+                          >
+                            Supprimer
+                          </Button>
+                        </div>
+                        <button
+                          type="button"
                           onClick={() => {
-                            updatePhoto("fullBody", "");
-                            updatePhotoId("fullBody", undefined);
+                            setViewerImageUrl(fullBodyUrl);
+                            setViewerImageName("Corps entier (face)");
+                            setViewerOpen(true);
                           }}
+                          className="w-full block border-0 p-0 m-0 bg-transparent cursor-pointer"
                         >
-                          Supprimer
-                        </Button>
+                          <img
+                            src={fullBodyUrl}
+                            alt="Corps entier"
+                            className="w-full h-48 object-cover"
+                          />
+                        </button>
                       </div>
-                      <img
-                        src={formData.photos.fullBody}
-                        alt="Corps entier"
-                        className="w-full h-48 object-cover cursor-pointer"
-                        onClick={() => {
-                          setViewerImageUrl(formData.photos!.fullBody!);
-                          setViewerImageName("Corps entier (face)");
-                          setViewerOpen(true);
-                        }}
-                      />
-                    </div>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      className="w-full h-32 border-dashed"
-                      onClick={() => openImagePicker("fullBody")}
-                    >
-                      <div className="flex flex-col items-center gap-2">
-                        <Upload className="w-6 h-6" />
-                        <span className="text-sm">Ajouter une photo</span>
-                      </div>
-                    </Button>
-                  )}
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        className="w-full h-32 border-dashed"
+                        onClick={() => openImagePicker("fullBody")}
+                      >
+                        <div className="flex flex-col items-center gap-2">
+                          <Upload className="w-6 h-6" />
+                          <span className="text-sm">Ajouter une photo</span>
+                        </div>
+                      </Button>
+                    );
+                  })()}
                 </div>
 
                 {/* Full Back */}
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium">
+                  <div className="block text-sm font-medium">
                     Corps entier (dos)
-                  </label>
-                  {formData.photos?.fullBack ? (
-                    <div className="relative rounded-lg overflow-hidden border border-border">
-                      <div className="absolute top-2 right-2 z-10 flex gap-2">
-                        <Button
-                          size="sm"
-                          className="bg-black/70 hover:bg-black/90"
-                          onClick={() => openImagePicker("fullBack")}
-                        >
-                          <Upload className="w-4 h-4" />
-                          Changer
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
+                  </div>
+                  {(() => {
+                    const fullBackUrl = resolveImageUrl(formData.photoIds?.fullBack);
+                    return fullBackUrl ? (
+                      <div className="relative rounded-lg overflow-hidden border border-border">
+                        <div className="absolute top-2 right-2 z-10 flex gap-2">
+                          <Button
+                            size="sm"
+                            className="bg-black/70 hover:bg-black/90"
+                            onClick={() => openImagePicker("fullBack")}
+                          >
+                            <Upload className="w-4 h-4" />
+                            Changer
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => updatePhotoId("fullBack", undefined)}
+                          >
+                            Supprimer
+                          </Button>
+                        </div>
+                        <button
+                          type="button"
                           onClick={() => {
-                            updatePhoto("fullBack", "");
-                            updatePhotoId("fullBack", undefined);
+                            setViewerImageUrl(fullBackUrl);
+                            setViewerImageName("Corps entier (dos)");
+                            setViewerOpen(true);
                           }}
+                          className="w-full block border-0 p-0 m-0 bg-transparent cursor-pointer"
                         >
-                          Supprimer
-                        </Button>
+                          <img
+                            src={fullBackUrl}
+                            alt="Vue de dos"
+                            className="w-full h-48 object-cover"
+                          />
+                        </button>
                       </div>
-                      <img
-                        src={formData.photos.fullBack}
-                        alt="Vue de dos"
-                        className="w-full h-48 object-cover cursor-pointer"
-                        onClick={() => {
-                          setViewerImageUrl(formData.photos!.fullBack!);
-                          setViewerImageName("Corps entier (dos)");
-                          setViewerOpen(true);
-                        }}
-                      />
-                    </div>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      className="w-full h-32 border-dashed"
-                      onClick={() => openImagePicker("fullBack")}
-                    >
-                      <div className="flex flex-col items-center gap-2">
-                        <Upload className="w-6 h-6" />
-                        <span className="text-sm">Ajouter une photo</span>
-                      </div>
-                    </Button>
-                  )}
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        className="w-full h-32 border-dashed"
+                        onClick={() => openImagePicker("fullBack")}
+                      >
+                        <div className="flex flex-col items-center gap-2">
+                          <Upload className="w-6 h-6" />
+                          <span className="text-sm">Ajouter une photo</span>
+                        </div>
+                      </Button>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -847,41 +847,49 @@ export default function CharacterEditorPanel({
                   </Button>
                 </div>
 
-                {formData.photos?.others && formData.photos.others.length > 0 ? (
+                {formData.photoIds?.others && formData.photoIds.others.length > 0 ? (
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {formData.photos.others.map((url, index) => (
-                      <div
-                        key={index}
-                        className="relative rounded-lg overflow-hidden border border-border"
-                      >
-                        <div className="absolute top-2 right-2 z-10 flex gap-2">
-                          <Button
-                            size="sm"
-                            className="bg-black/70 hover:bg-black/90"
-                            onClick={() => openImagePicker("others", index)}
+                    {formData.photoIds.others.map((photoId, index) => {
+                      const url = resolveImageUrl(photoId);
+                      return url ? (
+                        <div
+                          key={photoId}
+                          className="relative rounded-lg overflow-hidden border border-border"
+                        >
+                          <div className="absolute top-2 right-2 z-10 flex gap-2">
+                            <Button
+                              size="sm"
+                              className="bg-black/70 hover:bg-black/90"
+                              onClick={() => openImagePicker("others", index)}
+                            >
+                              <Upload className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => removeOtherPhoto(index)}
+                            >
+                              <X className="w-4 h-4" />
+                            </Button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setViewerImageUrl(url);
+                              setViewerImageName(`Autre photo ${index + 1}`);
+                              setViewerOpen(true);
+                            }}
+                            className="w-full block border-0 p-0 m-0 bg-transparent cursor-pointer"
                           >
-                            <Upload className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => removeOtherPhoto(index)}
-                          >
-                            <X className="w-4 h-4" />
-                          </Button>
+                            <img
+                              src={url}
+                              alt={`Autre ${index + 1}`}
+                              className="w-full h-32 object-cover"
+                            />
+                          </button>
                         </div>
-                        <img
-                          src={url}
-                          alt={`Autre photo ${index + 1}`}
-                          className="w-full h-32 object-cover cursor-pointer"
-                          onClick={() => {
-                            setViewerImageUrl(url);
-                            setViewerImageName(`Autre photo ${index + 1}`);
-                            setViewerOpen(true);
-                          }}
-                        />
-                      </div>
-                    ))}
+                      ) : null;
+                    })}
                   </div>
                 ) : (
                   <div className="text-center py-8 border-2 border-dashed border-border rounded-lg">
@@ -889,7 +897,7 @@ export default function CharacterEditorPanel({
                     <p className="text-sm text-foreground-secondary mb-3">
                       Aucune autre photo
                     </p>
-                    <Button onClick={addOtherPhoto} size="sm" variant="outline">
+                    <Button onClick={addOtherPhoto} size="sm" variant="secondary">
                       <Plus className="w-4 h-4" />
                       Ajouter la première photo
                     </Button>
@@ -904,9 +912,9 @@ export default function CharacterEditorPanel({
             <div className="space-y-6">
               {/* Traits de personnalité */}
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <div className="block text-sm font-medium mb-2">
                   Traits de personnalité
-                </label>
+                </div>
                 <div className="flex gap-2 mb-2">
                   <Input
                     value={personalityInput}
@@ -919,14 +927,15 @@ export default function CharacterEditorPanel({
                   </Button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {formData.psychology?.personality?.map((trait, index) => (
+                  {formData.psychology?.personality?.map((trait) => (
                     <div
-                      key={index}
+                      key={trait.id}
                       className="bg-background-tertiary px-3 py-1 rounded-full flex items-center gap-2"
                     >
-                      <span className="text-sm">{trait}</span>
+                      <span className="text-sm">{trait.value}</span>
                       <button
-                        onClick={() => removePersonalityTrait(index)}
+                        type="button"
+                        onClick={() => removePersonalityTrait(trait.id)}
                         className="text-foreground-secondary hover:text-foreground"
                       >
                         <X className="w-3 h-3" />
@@ -938,9 +947,9 @@ export default function CharacterEditorPanel({
 
               {/* Défauts */}
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <div className="block text-sm font-medium mb-2">
                   Défauts
-                </label>
+                </div>
                 <div className="flex gap-2 mb-2">
                   <Input
                     value={flawsInput}
@@ -953,14 +962,15 @@ export default function CharacterEditorPanel({
                   </Button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {formData.psychology?.flaws?.map((flaw, index) => (
+                  {formData.psychology?.flaws?.map((flaw) => (
                     <div
-                      key={index}
+                      key={flaw.id}
                       className="bg-background-tertiary px-3 py-1 rounded-full flex items-center gap-2"
                     >
-                      <span className="text-sm">{flaw}</span>
+                      <span className="text-sm">{flaw.value}</span>
                       <button
-                        onClick={() => removeFlaw(index)}
+                        type="button"
+                        onClick={() => removeFlaw(flaw.id)}
                         className="text-foreground-secondary hover:text-foreground"
                       >
                         <X className="w-3 h-3" />
@@ -972,9 +982,9 @@ export default function CharacterEditorPanel({
 
               {/* Motivations */}
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <div className="block text-sm font-medium mb-2">
                   Motivations
-                </label>
+                </div>
                 <div className="flex gap-2 mb-2">
                   <Input
                     value={motivationsInput}
@@ -987,14 +997,15 @@ export default function CharacterEditorPanel({
                   </Button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {formData.psychology?.motivations?.map((motivation, index) => (
+                  {formData.psychology?.motivations?.map((motivation) => (
                     <div
-                      key={index}
+                      key={motivation.id}
                       className="bg-background-tertiary px-3 py-1 rounded-full flex items-center gap-2"
                     >
-                      <span className="text-sm">{motivation}</span>
+                      <span className="text-sm">{motivation.value}</span>
                       <button
-                        onClick={() => removeMotivation(index)}
+                        type="button"
+                        onClick={() => removeMotivation(motivation.id)}
                         className="text-foreground-secondary hover:text-foreground"
                       >
                         <X className="w-3 h-3" />
@@ -1009,25 +1020,28 @@ export default function CharacterEditorPanel({
       </div>
 
       {/* Image Picker Modal */}
-      {imagePickerOpen && (
-        <ImagePicker
-          value={
-            currentPhotoField && currentOtherPhotoIndex !== null
-              ? ((formData.photos?.others as string[]) || [])[
-                  currentOtherPhotoIndex
-                ]
-              : currentPhotoField
-              ? (formData.photos?.[currentPhotoField] as string)
-              : undefined
-          }
-          onChange={handleImageSelected}
-          onClose={() => {
-            setImagePickerOpen(false);
-            setCurrentPhotoField(null);
-            setCurrentOtherPhotoIndex(null);
-          }}
-        />
-      )}
+      {imagePickerOpen && (() => {
+        let pickerValue: string | undefined;
+        if (currentPhotoField && currentOtherPhotoIndex !== null) {
+          const photoId = ((formData.photoIds?.others as string[]) || [])[currentOtherPhotoIndex];
+          pickerValue = resolveImageUrl(photoId);
+        } else if (currentPhotoField) {
+          const photoId = formData.photoIds?.[currentPhotoField] as string;
+          pickerValue = resolveImageUrl(photoId);
+        }
+
+        return (
+          <ImagePicker
+            value={pickerValue}
+            onChange={handleImageSelected}
+            onClose={() => {
+              setImagePickerOpen(false);
+              setCurrentPhotoField(null);
+              setCurrentOtherPhotoIndex(null);
+            }}
+          />
+        );
+      })()}
 
       {/* Image Viewer */}
       {viewerOpen && (

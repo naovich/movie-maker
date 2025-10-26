@@ -38,7 +38,7 @@ export default function EnvironmentSection({
       </h3>
       <div className="space-y-3">
         <div className="form-group">
-          <label className="form-label">Météo</label>
+          <div className="form-label">Météo</div>
           <Select
             value={environment.weather || "unspecified"}
             onValueChange={(v) =>
@@ -69,7 +69,7 @@ export default function EnvironmentSection({
         </div>
 
         <div className="form-group">
-          <label className="form-label">Saison</label>
+          <div className="form-label">Saison</div>
           <Select
             value={environment.season || "unspecified"}
             onValueChange={(v) =>
@@ -94,7 +94,7 @@ export default function EnvironmentSection({
         </div>
 
         <div className="form-group">
-          <label className="form-label">Atmosphère</label>
+          <div className="form-label">Atmosphère</div>
           <Select
             value={environment.atmosphere || "unspecified"}
             onValueChange={(v) =>
@@ -121,7 +121,7 @@ export default function EnvironmentSection({
         </div>
 
         <div className="form-group">
-          <label className="form-label">Color Palette</label>
+          <div className="form-label">Color Palette</div>
           <Input
             value={environment.colorPalette || ""}
             onChange={(e) => onColorPaletteChange(e.target.value || undefined)}

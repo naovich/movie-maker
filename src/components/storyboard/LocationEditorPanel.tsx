@@ -28,10 +28,8 @@ const getEmptyLocation = (): Omit<Location, "id"> => ({
   name: "",
   description: "",
   type: "interior",
-  photos: {
-    main: undefined,
-    others: [],
-  },
+  mainPhotoId: undefined,
+  otherPhotoIds: [],
   tags: [],
 });
 
@@ -43,7 +41,7 @@ interface LocationEditorPanelProps {
 export default function LocationEditorPanel({
   locationId,
   onClose,
-}: LocationEditorPanelProps) {
+}: Readonly<LocationEditorPanelProps>) {
   const { locations, addLocation, updateLocation, deleteLocation } =
     useStoryboardStore();
   const { resolveImageUrl } = useMediaUrl();
@@ -63,13 +61,11 @@ export default function LocationEditorPanel({
   useEffect(() => {
     if (existingLocation) {
       const { id: _, ...rest } = existingLocation;
-      // Assurer la compatibilité avec l'ancien format
+      // Migration: si l'ancien format photos existe, convertir vers le nouveau format
       const formattedData = {
         ...rest,
-        photos: rest.photos || {
-          main: rest.imageUrl,
-          others: [],
-        },
+        mainPhotoId: rest.mainPhotoId || undefined,
+        otherPhotoIds: rest.otherPhotoIds || [],
       };
       setFormData(formattedData);
     } else {
@@ -126,7 +122,7 @@ export default function LocationEditorPanel({
 
   const updateField = <K extends keyof Omit<Location, "id">>(
     field: K,
-    value: any
+    value: Omit<Location, "id">[K]
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
@@ -198,7 +194,7 @@ export default function LocationEditorPanel({
         <div className="flex gap-2">
           <Button
             size="sm"
-            variant={activeSection === "basic" ? "default" : "ghost"}
+            variant={activeSection === "basic" ? "primary" : "ghost"}
             onClick={() => setActiveSection("basic")}
           >
             <MapPin className="w-4 h-4 mr-2" />
@@ -206,7 +202,7 @@ export default function LocationEditorPanel({
           </Button>
           <Button
             size="sm"
-            variant={activeSection === "photos" ? "default" : "ghost"}
+            variant={activeSection === "photos" ? "primary" : "ghost"}
             onClick={() => setActiveSection("photos")}
           >
             <ImageIcon className="w-4 h-4 mr-2" />
@@ -222,9 +218,9 @@ export default function LocationEditorPanel({
           {activeSection === "basic" && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <div className="block text-sm font-medium mb-2">
                   Nom du lieu *
-                </label>
+                </div>
                 <Input
                   value={formData.name}
                   onChange={(e) => updateField("name", e.target.value)}
@@ -233,10 +229,10 @@ export default function LocationEditorPanel({
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2">Type</label>
+                <div className="block text-sm font-medium mb-2">Type</div>
                 <Select
                   value={formData.type}
-                  onValueChange={(value) => updateField("type", value)}
+                  onValueChange={(value) => updateField("type", value as Location["type"])}
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -252,9 +248,9 @@ export default function LocationEditorPanel({
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <div className="block text-sm font-medium mb-2">
                   Description
-                </label>
+                </div>
                 <Textarea
                   value={formData.description}
                   onChange={(e) => updateField("description", e.target.value)}
@@ -264,7 +260,7 @@ export default function LocationEditorPanel({
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2">Tags</label>
+                <div className="block text-sm font-medium mb-2">Tags</div>
                 <div className="flex gap-2 mb-2">
                   <Input
                     value={newTag}
@@ -301,14 +297,11 @@ export default function LocationEditorPanel({
             <div className="space-y-6">
               {/* Photo principale */}
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <div className="block text-sm font-medium mb-2">
                   Photo principale
-                </label>
+                </div>
                 {(() => {
-                  const mainPhotoUrl = resolveImageUrl(
-                    formData.mainPhotoId,
-                    formData.photos?.main || formData.imageUrl
-                  );
+                  const mainPhotoUrl = resolveImageUrl(formData.mainPhotoId);
                   return mainPhotoUrl ? (
                     <div className="relative rounded-lg overflow-hidden border border-border">
                       <img
@@ -330,11 +323,6 @@ export default function LocationEditorPanel({
                           variant="destructive"
                           onClick={() => {
                             updateField("mainPhotoId", undefined);
-                            updateField("imageUrl", undefined);
-                            updateField("photos", {
-                              ...formData.photos,
-                              main: undefined,
-                            });
                           }}
                         >
                           <X className="w-3 h-3" />
@@ -362,17 +350,13 @@ export default function LocationEditorPanel({
       {/* Image Picker Modal */}
       {imagePickerOpen && (
         <ImagePicker
-          value={resolveImageUrl(
-            formData.mainPhotoId,
-            formData.photos?.main || formData.imageUrl
-          )}
-          onChange={(url, itemId) => {
+          value={resolveImageUrl(formData.mainPhotoId)}
+          onChange={(_url, itemId) => {
             updateField("mainPhotoId", itemId);
-            updateField("imageUrl", url);
-            updateField("photos", { ...formData.photos, main: url });
             setImagePickerOpen(false);
           }}
           onClose={() => setImagePickerOpen(false)}
+          locationId={existingLocation?.id}
         />
       )}
     </div>

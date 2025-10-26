@@ -13,10 +13,10 @@ import type { Shot, DialogueLine } from "../../../type/shot";
 import type { CharacterInScene } from "../../../type/image";
 
 interface ShotEditorPanelProps {
-  shotId: string | null;
-  onClose?: () => void;
-  isExpanded?: boolean;
-  onToggleExpand?: () => void;
+  readonly shotId: string | null;
+  readonly onClose?: () => void;
+  readonly isExpanded?: boolean;
+  readonly onToggleExpand?: () => void;
 }
 
 /**
@@ -59,8 +59,8 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
         camera: {
           cameraAngle: "eye_level",
           cameraType: "cinema_camera",
-          cameraStyle: "cinematic",
-          colorGrading: "natural",
+          cameraStyle: "static",
+          colorGrading: "unspecified",
           movement: "static",
         },
         sound: {
@@ -78,7 +78,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
 
   // Auto-save: Sauvegarder automatiquement les changements dans le store
   useEffect(() => {
-    if (formData && formData.id && formData.title?.trim()) {
+    if (formData?.id && formData?.title?.trim()) {
       // Sauvegarder uniquement si le shot a un titre (évite de sauvegarder des shots vides)
       const shotToSave = formData as Shot;
 
@@ -124,7 +124,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
     });
   };
 
-  const handleUpdateDialogue = (index: number, field: keyof DialogueLine, value: any) => {
+  const handleUpdateDialogue = (index: number, field: keyof DialogueLine, value: DialogueLine[keyof DialogueLine]) => {
     if (!formData) return;
 
     setFormData({
@@ -155,7 +155,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
         description: character.name,
       } as CharacterInScene;
     })
-    .filter((c) => c !== null) as CharacterInScene[];
+    .filter((c): c is CharacterInScene => c !== null);
 
   if (!formData) {
     return (
@@ -216,9 +216,9 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
           <h4 className="text-sm font-semibold text-foreground">Informations de base</h4>
 
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1.5">
+            <div className="block text-xs font-medium text-foreground mb-1.5">
               Titre *
-            </label>
+            </div>
             <Input
               value={formData.title || ""}
               onChange={(e) =>
@@ -229,9 +229,9 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1.5">
+            <div className="block text-xs font-medium text-foreground mb-1.5">
               Description
-            </label>
+            </div>
             <Textarea
               value={formData.description || ""}
               onChange={(e) =>
@@ -247,12 +247,12 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
         <div className="space-y-2">
           {/* Image de début */}
           {(() => {
-            const startImageUrl = resolveImageUrl(formData.startImageId, formData.startImageUrl);
+            const startImageUrl = resolveImageUrl(formData.startImageId);
             return startImageUrl ? (
               <div className="space-y-2">
-                <label className="block text-xs font-medium text-foreground">
+                <div className="block text-xs font-medium text-foreground">
                   Image de début
-                </label>
+                </div>
                 <div className="relative rounded-lg overflow-hidden border border-border">
                   <img
                     src={startImageUrl}
@@ -277,7 +277,6 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                       onClick={() => setFormData({
                         ...formData,
                         startImageId: undefined,
-                        startImageUrl: undefined
                       })}
                     >
                       <X className="w-3 h-3" />
@@ -303,12 +302,12 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
 
           {/* Image de fin */}
           {(() => {
-            const endImageUrl = resolveImageUrl(formData.endImageId, formData.endImageUrl);
+            const endImageUrl = resolveImageUrl(formData.endImageId);
             return endImageUrl ? (
               <div className="space-y-2">
-                <label className="block text-xs font-medium text-foreground">
+                <div className="block text-xs font-medium text-foreground">
                   Image de fin
-                </label>
+                </div>
                 <div className="relative rounded-lg overflow-hidden border border-border">
                   <img
                     src={endImageUrl}
@@ -333,7 +332,6 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                       onClick={() => setFormData({
                         ...formData,
                         endImageId: undefined,
-                        endImageUrl: undefined
                       })}
                     >
                       <X className="w-3 h-3" />
@@ -360,7 +358,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
 
         {/* Vidéo */}
         {(() => {
-          const videoUrl = resolveImageUrl(formData.generatedVideoId, formData.generatedVideoUrl);
+          const videoUrl = resolveImageUrl(formData.generatedVideoId);
           return videoUrl ? (
             <div className="space-y-3">
               <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
@@ -369,9 +367,9 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
               </h4>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">
+                <div className="block text-xs font-medium text-foreground mb-1.5">
                   Vidéo générée ou importée
-                </label>
+                </div>
                 <div className="relative rounded-lg overflow-hidden border border-border mb-2">
                   {videoUrl.includes('youtube.com/embed/') || videoUrl.includes('drive.google.com/file/d/') ? (
                     <iframe
@@ -386,7 +384,9 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                       src={videoUrl}
                       className="w-full aspect-video object-cover object-top"
                       controls
-                    />
+                    >
+                      <track kind="captions" />
+                    </video>
                   )}
                   <div className="absolute top-2 right-2 flex gap-2">
                     <Button
@@ -403,7 +403,6 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                       onClick={() => setFormData({
                         ...formData,
                         generatedVideoId: undefined,
-                        generatedVideoUrl: undefined
                       })}
                     >
                       <X className="w-3 h-3" />
@@ -455,21 +454,18 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
       {imagePickerOpen && currentImageField && (
         <ImagePicker
           value={resolveImageUrl(
-            currentImageField === 'start' ? formData.startImageId : formData.endImageId,
-            currentImageField === 'start' ? formData.startImageUrl : formData.endImageUrl
+            currentImageField === 'start' ? formData.startImageId : formData.endImageId
           )}
-          onChange={(url, itemId) => {
+          onChange={(_url, itemId) => {
             if (currentImageField === 'start') {
               setFormData({
                 ...formData,
                 startImageId: itemId,
-                startImageUrl: url // Garder pour compatibilité
               });
             } else {
               setFormData({
                 ...formData,
                 endImageId: itemId,
-                endImageUrl: url // Garder pour compatibilité
               });
             }
             setImagePickerOpen(false);
@@ -485,12 +481,11 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
       {/* Video Picker Modal */}
       {videoPickerOpen && (
         <VideoPicker
-          value={resolveImageUrl(formData.generatedVideoId, formData.generatedVideoUrl)}
-          onChange={(url, itemId) => {
+          value={resolveImageUrl(formData.generatedVideoId)}
+          onChange={(_url, itemId) => {
             setFormData({
               ...formData,
               generatedVideoId: itemId,
-              generatedVideoUrl: url // Garder pour compatibilité
             });
             setVideoPickerOpen(false);
           }}

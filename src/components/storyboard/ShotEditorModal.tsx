@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
-import { X, Save, Image as ImageIcon, Film, Users, MapPin } from "lucide-react";
+import { X, Save, Image as ImageIcon, Film, Users, MapPin, Upload } from "lucide-react";
 import { Button, Input, Textarea, ModalContainer } from "../ui";
+import ImagePicker from "../library/ImagePicker";
+import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Shot } from "../../../type/shot";
 
 interface ShotEditorModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSave: (shot: Shot) => void;
-  shot?: Shot | null;
+  readonly isOpen: boolean;
+  readonly onClose: () => void;
+  readonly onSave: (shot: Shot) => void;
+  readonly shot?: Shot | null;
 }
 
 /**
@@ -26,6 +28,10 @@ export default function ShotEditorModal({
   onSave,
   shot,
 }: ShotEditorModalProps) {
+  const { resolveImageUrl } = useMediaUrl();
+  const [imagePickerOpen, setImagePickerOpen] = useState(false);
+  const [imagePickerTarget, setImagePickerTarget] = useState<'start' | 'end' | null>(null);
+
   const [formData, setFormData] = useState<Partial<Shot>>({
     id: shot?.id || `shot_${Date.now()}`,
     title: "",
@@ -41,8 +47,8 @@ export default function ShotEditorModal({
     camera: {
       cameraAngle: "eye_level",
       cameraType: "cinema_camera",
-      cameraStyle: "cinematic",
-      colorGrading: "natural",
+      cameraStyle: "static",
+      colorGrading: "unspecified",
       movement: "static",
     },
     sound: {
@@ -76,8 +82,8 @@ export default function ShotEditorModal({
         camera: {
           cameraAngle: "eye_level",
           cameraType: "cinema_camera",
-          cameraStyle: "cinematic",
-          colorGrading: "natural",
+          cameraStyle: "static",
+          colorGrading: "unspecified",
           movement: "static",
         },
         sound: {
@@ -123,9 +129,9 @@ export default function ShotEditorModal({
           <h4 className="font-semibold text-foreground">Informations de base</h4>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">
+            <div className="block text-sm font-medium text-foreground mb-2">
               Titre *
-            </label>
+            </div>
             <Input
               value={formData.title || ""}
               onChange={(e) =>
@@ -136,9 +142,9 @@ export default function ShotEditorModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">
+            <div className="block text-sm font-medium text-foreground mb-2">
               Description
-            </label>
+            </div>
             <Textarea
               value={formData.description || ""}
               onChange={(e) =>
@@ -159,55 +165,99 @@ export default function ShotEditorModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <div className="block text-sm font-medium text-foreground mb-2">
                 Image de début
-              </label>
-              <div className="h-32 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-background-secondary/30">
-                {formData.startImageUrl ? (
-                  <img
-                    src={formData.startImageUrl}
-                    alt="Début"
-                    className="w-full h-full object-cover rounded-lg"
-                  />
-                ) : (
-                  <ImageIcon className="w-8 h-8 text-foreground-secondary/30" />
-                )}
               </div>
-              <Input
-                type="text"
-                value={formData.startImageUrl || ""}
-                onChange={(e) =>
-                  setFormData({ ...formData, startImageUrl: e.target.value })
-                }
-                placeholder="URL de l'image de début"
-                className="mt-2"
-              />
+              {(() => {
+                const startImageUrl = resolveImageUrl(formData.startImageId);
+                return startImageUrl ? (
+                  <div className="relative h-32 border-2 border-border rounded-lg overflow-hidden">
+                    <img
+                      src={startImageUrl}
+                      alt="Début"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute top-1 right-1 flex gap-1">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          setImagePickerTarget('start');
+                          setImagePickerOpen(true);
+                        }}
+                      >
+                        <Upload className="w-3 h-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => setFormData({ ...formData, startImageId: undefined })}
+                      >
+                        <X className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    className="w-full h-32 border-2 border-dashed"
+                    onClick={() => {
+                      setImagePickerTarget('start');
+                      setImagePickerOpen(true);
+                    }}
+                  >
+                    <ImageIcon className="w-8 h-8 text-foreground-secondary/30" />
+                  </Button>
+                );
+              })()}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <div className="block text-sm font-medium text-foreground mb-2">
                 Image de fin
-              </label>
-              <div className="h-32 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-background-secondary/30">
-                {formData.endImageUrl ? (
-                  <img
-                    src={formData.endImageUrl}
-                    alt="Fin"
-                    className="w-full h-full object-cover rounded-lg"
-                  />
-                ) : (
-                  <ImageIcon className="w-8 h-8 text-foreground-secondary/30" />
-                )}
               </div>
-              <Input
-                type="text"
-                value={formData.endImageUrl || ""}
-                onChange={(e) =>
-                  setFormData({ ...formData, endImageUrl: e.target.value })
-                }
-                placeholder="URL de l'image de fin"
-                className="mt-2"
-              />
+              {(() => {
+                const endImageUrl = resolveImageUrl(formData.endImageId);
+                return endImageUrl ? (
+                  <div className="relative h-32 border-2 border-border rounded-lg overflow-hidden">
+                    <img
+                      src={endImageUrl}
+                      alt="Fin"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute top-1 right-1 flex gap-1">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          setImagePickerTarget('end');
+                          setImagePickerOpen(true);
+                        }}
+                      >
+                        <Upload className="w-3 h-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => setFormData({ ...formData, endImageId: undefined })}
+                      >
+                        <X className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    className="w-full h-32 border-2 border-dashed"
+                    onClick={() => {
+                      setImagePickerTarget('end');
+                      setImagePickerOpen(true);
+                    }}
+                  >
+                    <ImageIcon className="w-8 h-8 text-foreground-secondary/30" />
+                  </Button>
+                );
+              })()}
             </div>
           </div>
         </div>
@@ -232,7 +282,7 @@ export default function ShotEditorModal({
           <Input
             value={formData.location || ""}
             onChange={(e) =>
-              setFormData({ ...formData, location: e.target.value as any })
+              setFormData({ ...formData, location: e.target.value as Shot["location"] })
             }
             placeholder="Type de lieu (urban, nature, etc.)"
           />
@@ -242,7 +292,7 @@ export default function ShotEditorModal({
         <div className="space-y-4">
           <h4 className="font-semibold text-foreground">Type de média</h4>
           <div className="flex gap-4">
-            <label className="flex items-center gap-2 cursor-pointer">
+            <div className="flex items-center gap-2 cursor-pointer">
               <input
                 type="radio"
                 checked={formData.generation?.imageOnly === true}
@@ -255,8 +305,8 @@ export default function ShotEditorModal({
                 className="w-4 h-4"
               />
               <span className="text-sm">Image</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
+            </div>
+            <div className="flex items-center gap-2 cursor-pointer">
               <input
                 type="radio"
                 checked={formData.generation?.imageOnly === false}
@@ -269,7 +319,7 @@ export default function ShotEditorModal({
                 className="w-4 h-4"
               />
               <span className="text-sm">Vidéo</span>
-            </label>
+            </div>
           </div>
         </div>
       </div>
@@ -283,6 +333,28 @@ export default function ShotEditorModal({
           {shot ? "Mettre à jour" : "Créer"}
         </Button>
       </div>
+
+      {/* Image Picker Modal */}
+      {imagePickerOpen && imagePickerTarget && (
+        <ImagePicker
+          value={resolveImageUrl(
+            imagePickerTarget === 'start' ? formData.startImageId : formData.endImageId
+          )}
+          onChange={(_url, itemId) => {
+            if (imagePickerTarget === 'start') {
+              setFormData({ ...formData, startImageId: itemId });
+            } else {
+              setFormData({ ...formData, endImageId: itemId });
+            }
+            setImagePickerOpen(false);
+            setImagePickerTarget(null);
+          }}
+          onClose={() => {
+            setImagePickerOpen(false);
+            setImagePickerTarget(null);
+          }}
+        />
+      )}
     </ModalContainer>
   );
 }

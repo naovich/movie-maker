@@ -1,15 +1,17 @@
 import { X } from "lucide-react";
 import { Button } from "./Button";
+import { ReactNode } from "react";
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void;
-  title: string;
-  description: string;
+  onConfirm?: () => void;
+  title?: string;
+  description?: string;
   confirmText?: string;
   cancelText?: string;
   variant?: "destructive" | "primary";
+  children?: ReactNode;
 }
 
 export default function Modal({
@@ -21,9 +23,29 @@ export default function Modal({
   confirmText = "Confirmer",
   cancelText = "Annuler",
   variant = "primary",
+  children,
 }: ModalProps) {
   if (!isOpen) return null;
 
+  // Si children est fourni, rendre le mode "custom content"
+  if (children) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center">
+        {/* Backdrop */}
+        <div
+          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          onClick={onClose}
+        />
+
+        {/* Modal with custom content */}
+        <div className="relative z-10">
+          {children}
+        </div>
+      </div>
+    );
+  }
+
+  // Mode confirmation dialog classique
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}

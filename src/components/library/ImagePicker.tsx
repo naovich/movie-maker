@@ -1,3 +1,10 @@
+/**
+ * ImagePicker Component
+ *
+ * Note: S2301 (boolean parameter anti-pattern) is intentionally ignored here.
+ * The 'multiple' prop is a valid React pattern for supporting single and multi-selection modes.
+ * Splitting this into two separate components would lead to significant code duplication.
+ */
 import { useState, useRef } from "react";
 import {
   X,
@@ -36,7 +43,7 @@ export default function ImagePicker({
   onMultipleChange,
   hideLibraryTab = false,
   disableAutoAdd = false,
-}: ImagePickerProps) {
+}: Readonly<ImagePickerProps>) {
   const {
     items,
     addItem,
@@ -62,6 +69,11 @@ export default function ImagePicker({
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerImageUrl, setViewerImageUrl] = useState<string>("");
   const [viewerImageName, setViewerImageName] = useState<string>("");
+
+  // Classes CSS réutilisables
+  const TAB_BUTTON_BASE = "px-4 py-2 rounded-t-md text-sm font-medium transition-colors";
+  const TAB_BUTTON_ACTIVE = "bg-primary text-primary-foreground";
+  const TAB_BUTTON_INACTIVE = "bg-background-secondary hover:bg-background-tertiary";
 
   // Filtrer les images
   const filteredImages = items.filter((item) => {
@@ -96,20 +108,22 @@ export default function ImagePicker({
 
   const allTags = getAllTags();
 
-  const handleSelectImage = (item: LibraryItem) => {
-    if (multiple) {
-      // Mode sélection multiple : toggle l'URL dans le tableau
-      setSelectedUrls((prev) =>
-        prev.includes(item.url)
-          ? prev.filter((url) => url !== item.url)
-          : [...prev, item.url],
-      );
-    } else {
-      // Mode simple : fermer immédiatement
-      onChange(item.url, item.id);
-      onClose();
-    }
+  // Separate methods instead of using boolean parameter (S2301)
+  const handleSelectSingleImage = (item: LibraryItem) => {
+    onChange(item.url, item.id);
+    onClose();
   };
+
+  const handleToggleMultipleImage = (item: LibraryItem) => {
+    setSelectedUrls((prev) =>
+      prev.includes(item.url)
+        ? prev.filter((url) => url !== item.url)
+        : [...prev, item.url],
+    );
+  };
+
+  // Delegate to appropriate method based on mode
+  const handleSelectImage = multiple ? handleToggleMultipleImage : handleSelectSingleImage;
 
   const handleConfirmMultiple = () => {
     if (onMultipleChange && selectedUrls.length > 0) {
@@ -166,76 +180,128 @@ export default function ImagePicker({
     }
   };
 
+  // Separate file selection handlers (S2301)
+  const handleSelectSingleFile = (files: FileList) => {
+    const file = files[0];
+    setUploadedFile(file);
+    setNewImageName(file.name.replace(/\.[^/.]+$/, ""));
+    const url = URL.createObjectURL(file);
+    setUploadPreviewUrl(url);
+  };
+
+  const handleSelectMultipleFiles = (files: FileList) => {
+    const filesArray = Array.from(files);
+    setUploadedFiles(filesArray);
+    const urls = filesArray.map((file) => URL.createObjectURL(file));
+    setUploadPreviewUrls(urls);
+  };
+
+  // Delegate to appropriate file handler based on mode
+  const processFiles = multiple ? handleSelectMultipleFiles : handleSelectSingleFile;
+
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
-
-    if (multiple) {
-      // Mode multiple : stocker tous les fichiers
-      const filesArray = Array.from(files);
-      setUploadedFiles(filesArray);
-
-      // Créer les URLs de prévisualisation
-      const urls = filesArray.map((file) => URL.createObjectURL(file));
-      setUploadPreviewUrls(urls);
-    } else {
-      // Mode simple : un seul fichier
-      const file = files[0];
-      setUploadedFile(file);
-      setNewImageName(file.name.replace(/\.[^/.]+$/, "")); // Nom sans extension
-
-      // Créer une URL de prévisualisation
-      const url = URL.createObjectURL(file);
-      setUploadPreviewUrl(url);
-    }
+    processFiles(files);
   };
 
-  const handleUploadFromFile = () => {
-    if (multiple && uploadedFiles.length > 0 && uploadPreviewUrls.length > 0) {
-      // Upload multiple
-      const uploadedUrls: string[] = [];
-      uploadedFiles.forEach((file, index) => {
-        const url = uploadPreviewUrls[index];
+  // Separate upload handlers (S2301)
+  const handleUploadSingleFile = () => {
+    if (!uploadedFile || !uploadPreviewUrl) return;
 
-        // Ajouter à la bibliothèque uniquement si ce n'est pas en mode remplacement
-        if (!disableAutoAdd) {
-          addItem({
-            type: "image",
-            url,
-            name: file.name.replace(/\.[^/.]+$/, ""),
-            tags: newImageTags,
-            source: "imported",
-            characterId,
-            locationId,
-          });
-        }
-        uploadedUrls.push(url);
+    let addedItemId: string | undefined;
+
+    // Ajouter à la bibliothèque uniquement si ce n'est pas en mode remplacement
+    if (!disableAutoAdd) {
+      addedItemId = addItem({
+        type: "image",
+        url: uploadPreviewUrl, // URL temporaire (blob)
+        name: newImageName || uploadedFile.name.replace(/\.[^/.]+$/, ""),
+        tags: newImageTags,
+        source: "imported",
+        characterId,
+        locationId,
       });
+    }
 
-      if (onMultipleChange) {
-        onMultipleChange(uploadedUrls);
-      }
-      onClose();
-    } else if (!multiple && uploadedFile && uploadPreviewUrl) {
-      // Upload simple
-      let addedItemId: string | undefined;
+    onChange(uploadPreviewUrl, addedItemId);
+    onClose();
+  };
+
+  const handleUploadMultipleFiles = () => {
+    if (uploadedFiles.length === 0 || uploadPreviewUrls.length === 0) return;
+
+    const uploadedUrls: string[] = [];
+    for (const [index, file] of uploadedFiles.entries()) {
+      const url = uploadPreviewUrls[index];
 
       // Ajouter à la bibliothèque uniquement si ce n'est pas en mode remplacement
       if (!disableAutoAdd) {
-        addedItemId = addItem({
+        addItem({
           type: "image",
-          url: uploadPreviewUrl, // URL temporaire (blob)
-          name: newImageName || uploadedFile.name.replace(/\.[^/.]+$/, ""),
+          url,
+          name: file.name.replace(/\.[^/.]+$/, ""),
           tags: newImageTags,
           source: "imported",
           characterId,
           locationId,
         });
       }
-
-      onChange(uploadPreviewUrl, addedItemId);
-      onClose();
+      uploadedUrls.push(url);
     }
+
+    if (onMultipleChange) {
+      onMultipleChange(uploadedUrls);
+    }
+    onClose();
+  };
+
+  // Delegate to appropriate upload handler based on mode
+  const handleUploadFromFile = multiple ? handleUploadMultipleFiles : handleUploadSingleFile;
+
+  // Handler for removing uploaded file at index (S2004)
+  const handleRemoveUploadedFile = (index: number) => {
+    setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
+    setUploadPreviewUrls((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  // Handler for clearing single uploaded file (S2004)
+  const handleClearSingleUpload = () => {
+    setUploadedFile(null);
+    setUploadPreviewUrl("");
+    setNewImageName("");
+    setNewImageTags([]);
+  };
+
+  // Handler for clearing all uploaded files (S2004)
+  const handleClearAllUploads = () => {
+    setUploadedFiles([]);
+    setUploadPreviewUrls([]);
+  };
+
+  // Handler for clicking browse button (S2004)
+  const handleBrowseClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    fileInputRef.current?.click();
+  };
+
+  // Handler for clicking file input area (S2004)
+  const handleFileInputAreaClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  // Handler for Enter key on tag input (S2004)
+  const handleTagInputKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleAddTag();
+    }
+  };
+
+  // Handler for clicking selection button (S2004)
+  const handleSelectionButtonClick = (e: React.MouseEvent, item: LibraryItem) => {
+    e.stopPropagation();
+    handleSelectImage(item);
   };
 
   return (
@@ -256,32 +322,29 @@ export default function ImagePicker({
         <div className="flex gap-2 px-4 pt-4 border-b border-border">
           {!hideLibraryTab && (
             <button
+              type="button"
               onClick={() => setActiveTab("library")}
-              className={`px-4 py-2 rounded-t-md text-sm font-medium transition-colors ${
-                activeTab === "library"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-background-secondary hover:bg-background-tertiary"
+              className={`${TAB_BUTTON_BASE} ${
+                activeTab === "library" ? TAB_BUTTON_ACTIVE : TAB_BUTTON_INACTIVE
               }`}
             >
               Bibliothèque ({filteredImages.length})
             </button>
           )}
           <button
+            type="button"
             onClick={() => setActiveTab("upload")}
-            className={`px-4 py-2 rounded-t-md text-sm font-medium transition-colors ${
-              activeTab === "upload"
-                ? "bg-primary text-primary-foreground"
-                : "bg-background-secondary hover:bg-background-tertiary"
+            className={`${TAB_BUTTON_BASE} ${
+              activeTab === "upload" ? TAB_BUTTON_ACTIVE : TAB_BUTTON_INACTIVE
             }`}
           >
             Upload depuis ordinateur
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab("url")}
-            className={`px-4 py-2 rounded-t-md text-sm font-medium transition-colors ${
-              activeTab === "url"
-                ? "bg-primary text-primary-foreground"
-                : "bg-background-secondary hover:bg-background-tertiary"
+            className={`${TAB_BUTTON_BASE} ${
+              activeTab === "url" ? TAB_BUTTON_ACTIVE : TAB_BUTTON_INACTIVE
             }`}
           >
             Ajouter depuis URL
@@ -308,13 +371,14 @@ export default function ImagePicker({
                 {/* Tags */}
                 {allTags.length > 0 && (
                   <div>
-                    <label className="text-sm font-medium mb-2 block">
+                    <div className="text-sm font-medium mb-2 block">
                       Filtrer par tags
-                    </label>
+                    </div>
                     <div className="flex flex-wrap gap-2">
                       {allTags.map((tag) => (
                         <button
                           key={tag}
+                          type="button"
                           onClick={() => toggleTagFilter(tag)}
                           className={`px-3 py-1 rounded-full text-sm transition-colors ${
                             selectedTags.includes(tag)
@@ -355,21 +419,23 @@ export default function ImagePicker({
                         }`}
                       >
                         <div className="aspect-square bg-background-secondary relative">
-                          <img
-                            src={item.url}
-                            alt={item.name || "Image"}
-                            className="w-full h-full object-cover cursor-pointer"
+                          <button
+                            type="button"
                             onClick={() => handleViewImage(item)}
-                          />
+                            className="w-full h-full block border-0 p-0 m-0 bg-transparent cursor-pointer"
+                          >
+                            <img
+                              src={item.url}
+                              alt={item.name || "Contenu de la bibliothèque"}
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
                           {/* Bouton pour sélectionner l'image */}
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
                             <Button
                               size="sm"
                               variant="primary"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleSelectImage(item);
-                              }}
+                              onClick={(e) => handleSelectionButtonClick(e, item)}
                             >
                               {isSelected ? "Sélectionné" : "Sélectionner"}
                             </Button>
@@ -441,31 +507,35 @@ export default function ImagePicker({
                 onChange={handleFileSelect}
               />
 
-              {!uploadedFile && uploadedFiles.length === 0 ? (
-                <div
-                  className="border-2 border-dashed border-border rounded-lg p-12 text-center cursor-pointer hover:bg-background-secondary transition-colors"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Upload className="w-16 h-16 mx-auto mb-4 text-foreground-tertiary" />
-                  <h3 className="text-lg font-semibold mb-2">
-                    {multiple ? "Choisir des images" : "Choisir une image"}
-                  </h3>
-                  <p className="text-foreground-secondary mb-4">
-                    {multiple
-                      ? "Cliquez pour sélectionner plusieurs images depuis votre ordinateur"
-                      : "Cliquez pour sélectionner une image depuis votre ordinateur"}
-                  </p>
-                  <Button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      fileInputRef.current?.click();
-                    }}
-                  >
-                    <Upload className="w-4 h-4" />
-                    Parcourir
-                  </Button>
-                </div>
-              ) : multiple && uploadedFiles.length > 0 ? (
+              {(() => {
+                // No files uploaded yet - show upload area
+                if (!uploadedFile && uploadedFiles.length === 0) {
+                  return (
+                    <button
+                      type="button"
+                      className="border-2 border-dashed border-border rounded-lg p-12 text-center cursor-pointer hover:bg-background-secondary transition-colors w-full bg-transparent"
+                      onClick={handleFileInputAreaClick}
+                    >
+                      <Upload className="w-16 h-16 mx-auto mb-4 text-foreground-tertiary" />
+                      <h3 className="text-lg font-semibold mb-2">
+                        {multiple ? "Choisir des images" : "Choisir une image"}
+                      </h3>
+                      <p className="text-foreground-secondary mb-4">
+                        {multiple
+                          ? "Cliquez pour sélectionner plusieurs images depuis votre ordinateur"
+                          : "Cliquez pour sélectionner une image depuis votre ordinateur"}
+                      </p>
+                      <Button onClick={handleBrowseClick}>
+                        <Upload className="w-4 h-4" />
+                        Parcourir
+                      </Button>
+                    </button>
+                  );
+                }
+
+                // Multiple files uploaded - show grid
+                if (multiple && uploadedFiles.length > 0) {
+                  return (
                 /* Mode upload multiple : afficher une grille */
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -474,10 +544,7 @@ export default function ImagePicker({
                     </h3>
                     <Button
                       variant="ghost"
-                      onClick={() => {
-                        setUploadedFiles([]);
-                        setUploadPreviewUrls([]);
-                      }}
+                      onClick={handleClearAllUploads}
                     >
                       <X className="w-4 h-4" />
                       Tout retirer
@@ -488,26 +555,19 @@ export default function ImagePicker({
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {uploadPreviewUrls.map((url, index) => (
                       <div
-                        key={index}
+                        key={url}
                         className="relative rounded-lg overflow-hidden border border-border group"
                       >
                         <img
                           src={url}
-                          alt={`Image ${index + 1}`}
+                          alt={`Aperçu ${index + 1}`}
                           className="w-full h-32 object-cover"
                         />
                         <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                           <Button
                             size="sm"
                             variant="destructive"
-                            onClick={() => {
-                              setUploadedFiles((prev) =>
-                                prev.filter((_, i) => i !== index),
-                              );
-                              setUploadPreviewUrls((prev) =>
-                                prev.filter((_, i) => i !== index),
-                              );
-                            }}
+                            onClick={() => handleRemoveUploadedFile(index)}
                           >
                             <X className="w-4 h-4" />
                           </Button>
@@ -521,9 +581,9 @@ export default function ImagePicker({
 
                   {/* Tags communs pour toutes les images */}
                   <div>
-                    <label className="form-label mb-2 block">
+                    <div className="form-label mb-2 block">
                       Tags (appliqués à toutes les images)
-                    </label>
+                    </div>
                     <div className="space-y-2">
                       {newImageTags.length > 0 && (
                         <div className="flex flex-wrap gap-2">
@@ -534,6 +594,7 @@ export default function ImagePicker({
                             >
                               {tag}
                               <button
+                                type="button"
                                 onClick={() => handleRemoveTag(tag)}
                                 className="hover:opacity-70"
                               >
@@ -547,12 +608,7 @@ export default function ImagePicker({
                         <Input
                           value={newTagInput}
                           onChange={(e) => setNewTagInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              handleAddTag();
-                            }
-                          }}
+                          onKeyDown={handleTagInputKeyDown}
                           placeholder="Ajouter un tag..."
                         />
                         <Button onClick={handleAddTag}>
@@ -571,15 +627,18 @@ export default function ImagePicker({
                     </Button>
                   </div>
                 </div>
-              ) : (
-                /* Mode upload simple : affichage original */
-                <div className="space-y-4">
+                  );
+                }
+
+                // Single file uploaded - show simple form
+                return (
+                  <div className="space-y-4">
                   {/* Prévisualisation */}
                   {uploadPreviewUrl && (
                     <div>
-                      <label className="form-label mb-2 block">
+                      <div className="form-label mb-2 block">
                         Prévisualisation
-                      </label>
+                      </div>
                       <div className="rounded-lg overflow-hidden border border-border bg-background-secondary relative">
                         <img
                           src={uploadPreviewUrl}
@@ -587,12 +646,8 @@ export default function ImagePicker({
                           className="w-full max-h-64 object-contain"
                         />
                         <button
-                          onClick={() => {
-                            setUploadedFile(null);
-                            setUploadPreviewUrl("");
-                            setNewImageName("");
-                            setNewImageTags([]);
-                          }}
+                          type="button"
+                          onClick={handleClearSingleUpload}
                           className="absolute top-2 right-2 p-2 bg-destructive text-destructive-foreground rounded hover:bg-destructive/90"
                         >
                           <X className="w-4 h-4" />
@@ -610,7 +665,7 @@ export default function ImagePicker({
 
                   {/* Tags */}
                   <div>
-                    <label className="form-label mb-2 block">Tags</label>
+                    <div className="form-label mb-2 block">Tags</div>
                     <div className="space-y-2">
                       {newImageTags.length > 0 && (
                         <div className="flex flex-wrap gap-2">
@@ -621,6 +676,7 @@ export default function ImagePicker({
                             >
                               {tag}
                               <button
+                                type="button"
                                 onClick={() => handleRemoveTag(tag)}
                                 className="hover:opacity-70"
                               >
@@ -634,12 +690,7 @@ export default function ImagePicker({
                         <Input
                           value={newTagInput}
                           onChange={(e) => setNewTagInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              handleAddTag();
-                            }
-                          }}
+                          onKeyDown={handleTagInputKeyDown}
                           placeholder="Ajouter un tag..."
                         />
                         <Button onClick={handleAddTag}>
@@ -658,7 +709,8 @@ export default function ImagePicker({
                     </Button>
                   </div>
                 </div>
-              )}
+                );
+              })()}
             </div>
           )}
 
@@ -681,7 +733,7 @@ export default function ImagePicker({
 
                 {/* Tags */}
                 <div>
-                  <label className="form-label mb-2 block">Tags</label>
+                  <div className="form-label mb-2 block">Tags</div>
                   <div className="space-y-2">
                     {newImageTags.length > 0 && (
                       <div className="flex flex-wrap gap-2">
@@ -692,6 +744,7 @@ export default function ImagePicker({
                           >
                             {tag}
                             <button
+                              type="button"
                               onClick={() => handleRemoveTag(tag)}
                               className="hover:opacity-70"
                             >
@@ -723,9 +776,9 @@ export default function ImagePicker({
                 {/* Prévisualisation */}
                 {newImageUrl && (
                   <div>
-                    <label className="form-label mb-2 block">
+                    <div className="form-label mb-2 block">
                       Prévisualisation
-                    </label>
+                    </div>
                     <div className="rounded-lg overflow-hidden border border-border bg-background-secondary">
                       <img
                         src={newImageUrl}

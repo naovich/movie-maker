@@ -23,6 +23,9 @@ export default function StoryboardEditorTab() {
   const [showEditor, setShowEditor] = useState(true);
   const [expandedEditor, setExpandedEditor] = useState(false);
 
+  // Constante pour la classe CSS répétée
+  const ACTIVE_BUTTON_CLASS = "bg-primary/10 text-primary";
+
   // Calculer le nombre de panneaux visibles
   const visiblePanelsCount = [showLibrary, showStoryboard, showEditor].filter(Boolean).length;
 
@@ -47,12 +50,14 @@ export default function StoryboardEditorTab() {
   // Initialiser avec les données mockées si activées
   useEffect(() => {
     if (storyboards.length === 0 && mockStoryboards.length > 0) {
-      mockStoryboards.forEach((sb) => addStoryboard(sb));
+      for (const sb of mockStoryboards) {
+        addStoryboard(sb);
+      }
     }
     if (!currentStoryboard && storyboards.length > 0) {
       setCurrentStoryboard(storyboards[0]);
     }
-  }, []);
+  }, [addStoryboard, currentStoryboard, setCurrentStoryboard, storyboards]);
 
   const handleCreateStoryboard = () => {
     const newStoryboard = {
@@ -105,7 +110,7 @@ export default function StoryboardEditorTab() {
             size="sm"
             variant="ghost"
             onClick={() => setShowLibrary(!showLibrary)}
-            className={showLibrary ? "bg-primary/10 text-primary" : ""}
+            className={showLibrary ? ACTIVE_BUTTON_CLASS : ""}
           >
             <Grid3x3 className="w-4 h-4 mr-2" />
             Bibliothèque
@@ -115,7 +120,7 @@ export default function StoryboardEditorTab() {
             size="sm"
             variant="ghost"
             onClick={() => setShowStoryboard(!showStoryboard)}
-            className={showStoryboard ? "bg-primary/10 text-primary" : ""}
+            className={showStoryboard ? ACTIVE_BUTTON_CLASS : ""}
           >
             <Layout className="w-4 h-4 mr-2" />
             Storyboard
@@ -125,7 +130,7 @@ export default function StoryboardEditorTab() {
             size="sm"
             variant="ghost"
             onClick={() => setShowEditor(!showEditor)}
-            className={showEditor ? "bg-primary/10 text-primary" : ""}
+            className={showEditor ? ACTIVE_BUTTON_CLASS : ""}
           >
             <Edit3 className="w-4 h-4 mr-2" />
             Éditeur

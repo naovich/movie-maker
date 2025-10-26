@@ -15,15 +15,24 @@ export default function CharactersLocationsTab() {
   const [filterTab, setFilterTab] = useState<FilterTab>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
+  // Constantes pour les classes CSS répétées
+  const TAB_BASE_CLASS = "px-4 py-2 text-sm font-medium rounded transition-colors";
+  const TAB_ACTIVE_CLASS = "bg-background text-foreground shadow-sm";
+  const TAB_INACTIVE_CLASS = "text-foreground-secondary hover:text-foreground";
+
   // Initialiser avec les données mockées si activées
   useEffect(() => {
     if (characters.length === 0 && mockCharacters.length > 0) {
-      mockCharacters.forEach((char) => addCharacter(char));
+      for (const char of mockCharacters) {
+        addCharacter(char);
+      }
     }
     if (locations.length === 0 && mockLocations.length > 0) {
-      mockLocations.forEach((loc) => addLocation(loc));
+      for (const loc of mockLocations) {
+        addLocation(loc);
+      }
     }
-  }, []);
+  }, [addCharacter, addLocation, characters.length, locations.length]);
 
   // Filtrage
   const filteredCharacters = characters.filter((char) =>
@@ -70,12 +79,8 @@ export default function CharactersLocationsTab() {
           <button
             onClick={() => setFilterTab("all")}
             className={`
-              px-4 py-2 text-sm font-medium rounded transition-colors
-              ${
-                filterTab === "all"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-foreground-secondary hover:text-foreground"
-              }
+              ${TAB_BASE_CLASS}
+              ${filterTab === "all" ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS}
             `}
           >
             Tout
@@ -83,12 +88,8 @@ export default function CharactersLocationsTab() {
           <button
             onClick={() => setFilterTab("characters")}
             className={`
-              px-4 py-2 text-sm font-medium rounded transition-colors flex items-center gap-2
-              ${
-                filterTab === "characters"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-foreground-secondary hover:text-foreground"
-              }
+              ${TAB_BASE_CLASS} flex items-center gap-2
+              ${filterTab === "characters" ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS}
             `}
           >
             <UsersIcon className="w-4 h-4" />
@@ -97,12 +98,8 @@ export default function CharactersLocationsTab() {
           <button
             onClick={() => setFilterTab("locations")}
             className={`
-              px-4 py-2 text-sm font-medium rounded transition-colors flex items-center gap-2
-              ${
-                filterTab === "locations"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-foreground-secondary hover:text-foreground"
-              }
+              ${TAB_BASE_CLASS} flex items-center gap-2
+              ${filterTab === "locations" ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS}
             `}
           >
             <MapPin className="w-4 h-4" />

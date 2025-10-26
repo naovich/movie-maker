@@ -8,11 +8,15 @@ interface ToastState {
   clearAll: () => void;
 }
 
+// Helper to filter out a toast by id - extracted to reduce nesting depth
+const filterToastById = (toasts: ToastNotification[], id: string) =>
+  toasts.filter((t) => t.id !== id);
+
 export const useToastStore = create<ToastState>((set) => ({
   toasts: [],
 
   addToast: (toast) => {
-    const id = `toast-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
     const newToast: ToastNotification = {
       id,
       ...toast,
@@ -25,18 +29,19 @@ export const useToastStore = create<ToastState>((set) => ({
     }));
 
     // Auto-dismiss after duration
-    if (newToast.duration > 0) {
-      setTimeout(() => {
-        set((state) => ({
-          toasts: state.toasts.filter((t) => t.id !== id),
-        }));
-      }, newToast.duration);
-    }
+    const duration = newToast.duration ?? 5000;
+    if (duration <= 0) return;
+
+    setTimeout(() => {
+      set((state) => ({
+        toasts: filterToastById(state.toasts, id),
+      }));
+    }, duration);
   },
 
   removeToast: (id) =>
     set((state) => ({
-      toasts: state.toasts.filter((t) => t.id !== id),
+      toasts: filterToastById(state.toasts, id),
     })),
 
   clearAll: () => set({ toasts: [] }),

@@ -10,7 +10,7 @@ interface ProjectsListProps {
   onSelectProject: (project: Project) => void;
 }
 
-export default function ProjectsList({ onSelectProject }: ProjectsListProps) {
+export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListProps>) {
   const navigate = useNavigate();
   const {
     projects,

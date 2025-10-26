@@ -16,10 +16,10 @@ const initialVideoData: VideoData = {
     description: undefined,
   },
   dialogue: [],
-  startImageUrl: undefined,
-  endImageUrl: undefined,
+  startImageId: undefined,
+  endImageId: undefined,
   generation: undefined,
-  generatedVideoUrl: undefined,
+  generatedVideoId: undefined,
 
   // Hérite de Image
   artisticStyle: "unspecified",
@@ -46,7 +46,7 @@ const cleanVideoJSON = (
   description: string,
 ) => {
   // Utilise la même fonction de nettoyage que les images
-  return imageConfig.cleanJSON(data as any, title, description);
+  return imageConfig.cleanJSON(data as unknown as Parameters<typeof imageConfig.cleanJSON>[0], title, description);
 };
 
 const fillRandomVideo = (): VideoData => {
@@ -54,7 +54,7 @@ const fillRandomVideo = (): VideoData => {
   const randomImageData = imageConfig.fillRandom();
 
   // Ajoute les paramètres vidéo aléatoires
-  const randomSelect = <T extends any>(options: T[]): T => {
+  const randomSelect = <T,>(options: T[]): T => {
     return options[Math.floor(Math.random() * options.length)];
   };
 
@@ -83,10 +83,10 @@ const fillRandomVideo = (): VideoData => {
       description: randomSelect(soundDescriptions),
     },
     dialogue: [],
-    startImageUrl: undefined,
-    endImageUrl: undefined,
+    startImageId: undefined,
+    endImageId: undefined,
     generation: undefined,
-    generatedVideoUrl: undefined,
+    generatedVideoId: undefined,
   };
 };
 
@@ -102,17 +102,17 @@ export const videoConfig: MediaBuilderConfig<VideoData> = {
       (data, updateField) => (
         <VideoParamsSection
           sound={data.sound}
-          startImageUrl={data.startImageUrl}
-          endImageUrl={data.endImageUrl}
+          startImageId={data.startImageId}
+          endImageId={data.endImageId}
           onSoundTypeChange={(v) => {
             const newSound: Sound = {
               ...(data.sound || {
                 id: `sound_${Date.now()}`,
                 type: "unspecified",
               }),
-              type: v as any,
+              type: v as Sound["type"],
             };
-            updateField("sound" as any, newSound);
+            updateField("sound", newSound);
           }}
           onSoundDescriptionChange={(v) => {
             const newSound: Sound = {
@@ -122,10 +122,10 @@ export const videoConfig: MediaBuilderConfig<VideoData> = {
               }),
               description: v,
             };
-            updateField("sound" as any, newSound);
+            updateField("sound", newSound);
           }}
-          onStartImageUrlChange={(v) => updateField("startImageUrl" as any, v)}
-          onEndImageUrlChange={(v) => updateField("endImageUrl" as any, v)}
+          onStartImageIdChange={(v) => updateField("startImageId", v)}
+          onEndImageIdChange={(v) => updateField("endImageId", v)}
         />
       ),
       (data, updateField) => (
@@ -140,20 +140,20 @@ export const videoConfig: MediaBuilderConfig<VideoData> = {
               duration: 3,
               text: "",
             };
-            updateField("dialogue" as any, [
+            updateField("dialogue", [
               ...(data.dialogue || []),
               newDialogue,
             ]);
           }}
           onRemoveDialogue={(index) => {
             updateField(
-              "dialogue" as any,
+              "dialogue",
               (data.dialogue || []).filter((_, i) => i !== index),
             );
           }}
           onUpdateDialogue={(index, field, value) => {
             updateField(
-              "dialogue" as any,
+              "dialogue",
               (data.dialogue || []).map((d, i) =>
                 i === index ? { ...d, [field]: value } : d,
               ),

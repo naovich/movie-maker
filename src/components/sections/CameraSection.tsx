@@ -23,7 +23,7 @@ export default function CameraSection({
   onCameraTypeChange,
   onCameraStyleChange,
   onMovementChange,
-}: CameraSectionProps) {
+}: Readonly<CameraSectionProps>) {
   return (
     <Card>
       <h3 className="font-semibold mb-4 flex items-center gap-2">
@@ -32,7 +32,7 @@ export default function CameraSection({
       </h3>
       <div className="grid grid-cols-2 gap-3">
         <div className="form-group">
-          <label className="form-label">Angle</label>
+          <div className="form-label">Angle</div>
           <Select
             value={camera.cameraAngle}
             onValueChange={onCameraAngleChange}
@@ -54,7 +54,7 @@ export default function CameraSection({
         </div>
 
         <div className="form-group">
-          <label className="form-label">Type de caméra</label>
+          <div className="form-label">Type de caméra</div>
           <Select value={camera.cameraType} onValueChange={onCameraTypeChange}>
             <SelectTrigger>
               <SelectValue />
@@ -76,7 +76,7 @@ export default function CameraSection({
         </div>
 
         <div className="form-group">
-          <label className="form-label">Style</label>
+          <div className="form-label">Style</div>
           <Select
             value={camera.cameraStyle}
             onValueChange={onCameraStyleChange}
@@ -99,7 +99,7 @@ export default function CameraSection({
         </div>
 
         <div className="form-group">
-          <label className="form-label">Mouvement</label>
+          <div className="form-label">Mouvement</div>
           <Select value={camera.movement} onValueChange={onMovementChange}>
             <SelectTrigger>
               <SelectValue />

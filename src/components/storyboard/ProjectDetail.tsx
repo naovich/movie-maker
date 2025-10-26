@@ -13,7 +13,7 @@ interface ProjectDetailProps {
 
 type ProjectSubTab = "characters" | "locations" | "editor";
 
-export default function ProjectDetail({ project, onBack }: ProjectDetailProps) {
+export default function ProjectDetail({ project, onBack }: Readonly<ProjectDetailProps>) {
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Récupérer l'onglet actif depuis l'URL, par défaut "editor"

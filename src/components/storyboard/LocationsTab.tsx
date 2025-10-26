@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { MapPin, Plus, Search } from "lucide-react";
-import { Button, Input, Card } from "../ui";
+import { Button, Input } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { mockLocations } from "../../mocks/locations";
 import LocationCard from "./LocationCard";
@@ -15,9 +15,11 @@ export default function LocationsTab() {
   // Initialiser avec les données mockées si activées
   useEffect(() => {
     if (locations.length === 0 && mockLocations.length > 0) {
-      mockLocations.forEach((loc) => addLocation(loc));
+      for (const loc of mockLocations) {
+        addLocation(loc);
+      }
     }
-  }, []);
+  }, [addLocation, locations.length]);
 
   // Filtrage
   const filteredLocations = locations.filter(
@@ -119,17 +121,18 @@ export default function LocationsTab() {
               ) : (
                 <div className="grid grid-cols-1 gap-3">
                   {filteredLocations.map((location) => (
-                    <div
+                    <button
                       key={location.id}
+                      type="button"
                       onClick={() => handleSelectLocation(location.id)}
-                      className={`cursor-pointer transition-all ${
+                      className={`w-full text-left border-0 p-0 m-0 bg-transparent cursor-pointer transition-all ${
                         selectedLocationId === location.id
                           ? "ring-2 ring-primary"
                           : ""
                       }`}
                     >
                       <LocationCard location={location} />
-                    </div>
+                    </button>
                   ))}
                 </div>
               )}

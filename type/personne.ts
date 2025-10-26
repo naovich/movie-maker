@@ -140,8 +140,10 @@ export interface Character {
     others?: string[]; // Tableau d'IDs pour les autres photos
   };
 
-  // URLs en dur (DEPRECATED - à migrer vers photoIds)
-  /** @deprecated Use photoIds instead */
+  /**
+   * @deprecated Utilisez photoIds à la place. Ce champ sera supprimé dans une version future.
+   * Utilisez le hook useMediaUrl() pour résoudre les IDs en URLs.
+   */
   photos?: {
     headshot?: string;
     headShootProfile?: string;
@@ -181,10 +183,15 @@ export interface CharacterPhysical {
   visualRefs?: string[];
 }
 
+export interface PsychologyTrait {
+  id: string;
+  value: string;
+}
+
 export interface CharacterPsychology {
-  personality: string[];
-  flaws?: string[];
-  motivations?: string[];
+  personality: PsychologyTrait[];
+  flaws?: PsychologyTrait[];
+  motivations?: PsychologyTrait[];
 }
 
 

@@ -31,9 +31,8 @@ import {
 import CharacterForm from "../components/CharacterForm";
 import { useImageFormStore } from "../stores/imageFormStore";
 import type {
-  Image,
   CharacterInScene,
-  LocationType,
+  
   TimeOfDayType,
   PeopleCountType,
   MoodType,
@@ -41,12 +40,11 @@ import type {
   AspectRatioType,
 } from "../../type/image";
 import type {
-  Environment,
   WeatherType,
   SeasonType,
   AtmosphereType,
+  LocationType,
 } from "../../type/environment";
-import type { Camera } from "../../type/camera";
 
 export default function ImagesPage() {
   const [showClearModal, setShowClearModal] = useState(false);
@@ -70,7 +68,17 @@ export default function ImagesPage() {
 
   // Fonction pour nettoyer le JSON (enlever title, description, unspecified, champs vides)
   const getCleanJSON = () => {
-    const cleanObject = (obj: any): any => {
+    const isEmptyValue = (value: unknown): boolean => {
+      return value === "unspecified" || value === "" || value === null || value === undefined;
+    };
+
+    const isNonEmptyObject = (obj: unknown): boolean => {
+      if (Array.isArray(obj)) return obj.length > 0;
+      if (obj && typeof obj === "object") return Object.keys(obj).length > 0;
+      return false;
+    };
+
+    const cleanObject = (obj: unknown): unknown => {
       if (Array.isArray(obj)) {
         return obj
           .map(cleanObject)
@@ -78,24 +86,13 @@ export default function ImagesPage() {
       }
 
       if (obj && typeof obj === "object") {
-        const cleaned: any = {};
+        const cleaned: Record<string, unknown> = {};
         for (const [key, value] of Object.entries(obj)) {
-          // Ignorer les valeurs unspecified
-          if (value === "unspecified") continue;
+          if (isEmptyValue(value)) continue;
 
-          // Ignorer les valeurs vides
-          if (value === "" || value === null || value === undefined) continue;
-
-          // Nettoyer récursivement les objets et tableaux
           if (typeof value === "object") {
             const cleanedValue = cleanObject(value);
-            // N'ajouter que si l'objet/tableau n'est pas vide
-            if (Array.isArray(cleanedValue) && cleanedValue.length > 0) {
-              cleaned[key] = cleanedValue;
-            } else if (
-              !Array.isArray(cleanedValue) &&
-              Object.keys(cleanedValue).length > 0
-            ) {
+            if (isNonEmptyObject(cleanedValue)) {
               cleaned[key] = cleanedValue;
             }
           } else {
@@ -118,7 +115,7 @@ export default function ImagesPage() {
 
   // Fonction pour remplir aléatoirement les champs - génère toujours de nouvelles valeurs
   const fillRandomFields = () => {
-    const randomSelect = <T extends string>(options: T[]): T => {
+    const randomSelect = <T extends string>(options: readonly T[]): T => {
       return options[Math.floor(Math.random() * options.length)];
     };
 
@@ -206,6 +203,7 @@ export default function ImagesPage() {
 
     for (let i = 0; i < numCharacters; i++) {
       characters.push({
+        id: crypto.randomUUID(),
         gender: randomSelect(genderOptions),
         age: randomSelect(ageOptions),
         ethnicity: randomSelect(ethnicityOptions),
@@ -260,14 +258,12 @@ export default function ImagesPage() {
         "romantic",
         "energetic",
       ]),
-      figuresCount:
-        numCharacters === 1
-          ? "one"
-          : numCharacters === 2
-            ? "two"
-            : numCharacters === 3
-              ? "three"
-              : "four",
+      figuresCount: ((): PeopleCountType => {
+        if (numCharacters === 1) return "one";
+        if (numCharacters === 2) return "two";
+        if (numCharacters === 3) return "three";
+        return "four";
+      })(),
       environment: {
         weather: randomSelect<WeatherType>([
           "sunny",
@@ -758,7 +754,7 @@ export default function ImagesPage() {
               <div className="space-y-3">
                 {imageData.characters.map((char, index) => (
                   <CharacterForm
-                    key={index}
+                    key={char.id}
                     character={char}
                     index={index}
                     onUpdate={updateCharacter}

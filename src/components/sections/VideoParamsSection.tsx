@@ -1,6 +1,7 @@
+import { useState } from "react";
 import {
   Card,
-  Input,
+  Button,
   Select,
   SelectContent,
   SelectItem,
@@ -8,28 +9,33 @@ import {
   SelectValue,
   Textarea,
 } from "../ui";
-import { Video, Music } from "lucide-react";
+import { Video, Music, Image as ImageIcon, Upload, X } from "lucide-react";
+import ImagePicker from "../library/ImagePicker";
+import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Sound } from "../../../type/sound";
 
 interface VideoParamsSectionProps {
   sound?: Sound;
-  startImageUrl?: string;
-  endImageUrl?: string;
+  startImageId?: string;
+  endImageId?: string;
   onSoundTypeChange: (value: string) => void;
   onSoundDescriptionChange: (value?: string) => void;
-  onStartImageUrlChange: (value?: string) => void;
-  onEndImageUrlChange: (value?: string) => void;
+  onStartImageIdChange: (value?: string) => void;
+  onEndImageIdChange: (value?: string) => void;
 }
 
 export default function VideoParamsSection({
   sound,
-  startImageUrl,
-  endImageUrl,
+  startImageId,
+  endImageId,
   onSoundTypeChange,
   onSoundDescriptionChange,
-  onStartImageUrlChange,
-  onEndImageUrlChange,
+  onStartImageIdChange,
+  onEndImageIdChange,
 }: VideoParamsSectionProps) {
+  const { resolveImageUrl } = useMediaUrl();
+  const [imagePickerOpen, setImagePickerOpen] = useState(false);
+  const [imagePickerTarget, setImagePickerTarget] = useState<'start' | 'end' | null>(null);
   return (
     <Card>
       <h3 className="font-semibold mb-4 flex items-center gap-2">
@@ -45,7 +51,7 @@ export default function VideoParamsSection({
           </div>
 
           <div className="form-group">
-            <label className="form-label">Type de son</label>
+            <div className="form-label">Type de son</div>
             <Select
               value={sound?.type || "unspecified"}
               onValueChange={onSoundTypeChange}
@@ -71,7 +77,7 @@ export default function VideoParamsSection({
           </div>
 
           <div className="form-group">
-            <label className="form-label">Description du son</label>
+            <div className="form-label">Description du son</div>
             <Textarea
               value={sound?.description || ""}
               onChange={(e) =>
@@ -83,37 +89,133 @@ export default function VideoParamsSection({
           </div>
         </div>
 
-        {/* Image URLs Section */}
+        {/* Images Section */}
         <div className="space-y-3">
           <div className="form-group">
-            <label className="form-label">
-              Image de départ (URL optionnelle)
-            </label>
-            <Input
-              value={startImageUrl || ""}
-              onChange={(e) =>
-                onStartImageUrlChange(e.target.value || undefined)
-              }
-              placeholder="https://... ou chemin local"
-            />
+            <div className="form-label">
+              Image de départ (optionnelle)
+            </div>
+            {(() => {
+              const startImageUrl = resolveImageUrl(startImageId);
+              return startImageUrl ? (
+                <div className="relative h-32 border-2 border-border rounded-lg overflow-hidden">
+                  <img
+                    src={startImageUrl}
+                    alt="Début"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute top-1 right-1 flex gap-1">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setImagePickerTarget('start');
+                        setImagePickerOpen(true);
+                      }}
+                    >
+                      <Upload className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => onStartImageIdChange(undefined)}
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  variant="secondary"
+                  className="w-full h-32 border-2 border-dashed"
+                  onClick={() => {
+                    setImagePickerTarget('start');
+                    setImagePickerOpen(true);
+                  }}
+                >
+                  <ImageIcon className="w-8 h-8 text-foreground-secondary/30 mr-2" />
+                  Choisir une image
+                </Button>
+              );
+            })()}
             <span className="form-hint text-xs">
-              URL ou chemin de l'image source pour le début de la vidéo
+              Image source pour le début de la vidéo
             </span>
           </div>
 
           <div className="form-group">
-            <label className="form-label">Image de fin (URL optionnelle)</label>
-            <Input
-              value={endImageUrl || ""}
-              onChange={(e) => onEndImageUrlChange(e.target.value || undefined)}
-              placeholder="https://... ou chemin local"
-            />
+            <div className="form-label">Image de fin (optionnelle)</div>
+            {(() => {
+              const endImageUrl = resolveImageUrl(endImageId);
+              return endImageUrl ? (
+                <div className="relative h-32 border-2 border-border rounded-lg overflow-hidden">
+                  <img
+                    src={endImageUrl}
+                    alt="Fin"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute top-1 right-1 flex gap-1">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setImagePickerTarget('end');
+                        setImagePickerOpen(true);
+                      }}
+                    >
+                      <Upload className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => onEndImageIdChange(undefined)}
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  variant="secondary"
+                  className="w-full h-32 border-2 border-dashed"
+                  onClick={() => {
+                    setImagePickerTarget('end');
+                    setImagePickerOpen(true);
+                  }}
+                >
+                  <ImageIcon className="w-8 h-8 text-foreground-secondary/30 mr-2" />
+                  Choisir une image
+                </Button>
+              );
+            })()}
             <span className="form-hint text-xs">
-              URL ou chemin de l'image source pour la fin de la vidéo
+              Image source pour la fin de la vidéo
             </span>
           </div>
         </div>
       </div>
+
+      {/* Image Picker Modal */}
+      {imagePickerOpen && imagePickerTarget && (
+        <ImagePicker
+          value={resolveImageUrl(
+            imagePickerTarget === 'start' ? startImageId : endImageId
+          )}
+          onChange={(_url, itemId) => {
+            if (imagePickerTarget === 'start') {
+              onStartImageIdChange(itemId);
+            } else {
+              onEndImageIdChange(itemId);
+            }
+            setImagePickerOpen(false);
+            setImagePickerTarget(null);
+          }}
+          onClose={() => {
+            setImagePickerOpen(false);
+            setImagePickerTarget(null);
+          }}
+        />
+      )}
     </Card>
   );
 }

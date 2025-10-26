@@ -72,13 +72,13 @@ export default function LibraryPage() {
     }
   };
 
-  const handleAddImage = (url: string, itemId?: string) => {
+  const handleAddImage = (_url: string, _itemId?: string) => {
     // L'image a déjà été ajoutée par ImagePicker
     // On ferme simplement le modal
     setShowAddImageModal(false);
   };
 
-  const handleReplaceImage = (newUrl: string, newItemId?: string) => {
+  const handleReplaceImage = (newUrl: string, _newItemId?: string) => {
     if (!itemToReplace) return;
 
     // Mettre à jour l'URL de l'item existant (ne pas créer un nouveau)

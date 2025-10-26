@@ -1,5 +1,4 @@
-import { useState, ReactNode } from "react";
-import { Image as ImageIcon } from "lucide-react";
+import { useState, useMemo, ReactNode } from "react";
 import {
   InfoSection,
   StyleSection,
@@ -31,7 +30,7 @@ export interface MediaBuilderConfig<T> {
     ) => ReactNode)[];
   };
   initialData: T;
-  cleanJSON: (data: T, title: string, description: string) => any;
+  cleanJSON: (data: T, title: string, description: string) => unknown;
   fillRandom: () => T;
   enhanceWithAI?: () => void;
 }
@@ -42,14 +41,14 @@ interface MediaBuilderStore<T> {
   data: T;
   setTitle: (title: string) => void;
   setDescription: (description: string) => void;
-  setData: (data: T) => void;
+  setData: (data: T | ((prev: T) => T)) => void;
   updateField: <K extends keyof T>(field: K, value: T[K]) => void;
-  updateEnvironment?: (field: string, value: any) => void;
-  updateCamera?: (field: string, value: any) => void;
+  updateEnvironment?: (field: string, value: unknown) => void;
+  updateCamera?: (field: string, value: unknown) => void;
   addCharacter?: () => void;
   removeCharacter?: (index: number) => void;
-  updateCharacter?: (index: number, field: string, value: any) => void;
-  updateCharacterHair?: (index: number, hairField: string, value: any) => void;
+  updateCharacter?: (index: number, field: string, value: unknown) => void;
+  updateCharacterHair?: (index: number, hairField: string, value: unknown) => void;
   clearAll: () => void;
 }
 
@@ -58,67 +57,64 @@ interface MediaBuilderProps<T> {
   store?: () => MediaBuilderStore<T>;
 }
 
-export default function MediaBuilder<
-  T extends {
-    artisticStyle?: any;
-    aspectRatio?: any;
-    location?: any;
-    time?: any;
-    figuresCount?: any;
-    mode?: any;
-    environment?: Environment;
-    characters?: CharacterInScene[];
-    camera?: Camera;
-    additionalElements?: string;
-  },
->({ config, store: useStore }: MediaBuilderProps<T>) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export default function MediaBuilder<T extends Record<string, any>>({
+  config,
+  store: useStore
+}: Readonly<MediaBuilderProps<T>>) {
   // Si un store est fourni, l'utiliser, sinon utiliser des états locaux
-  const localTitle = useState("");
-  const localDescription = useState("");
-  const localData = useState<T>(config.initialData);
+  const [localTitle, setLocalTitle] = useState("");
+  const [localDescription, setLocalDescription] = useState("");
+  const [localData, setLocalData] = useState<T>(config.initialData);
 
   const storeData = useStore?.();
 
-  const title = storeData?.title ?? localTitle[0];
-  const setTitle = storeData?.setTitle ?? localTitle[1];
-  const description = storeData?.description ?? localDescription[0];
-  const setDescription = storeData?.setDescription ?? localDescription[1];
-  const data = storeData?.data ?? localData[0];
-  const setData = storeData?.setData ?? localData[1];
+  // Generate stable IDs for custom sections
+  const customSectionIds = useMemo(
+    () => config.sections.custom?.map(() => crypto.randomUUID()) ?? [],
+    [config.sections.custom]
+  );
+
+  const title = storeData?.title ?? localTitle;
+  const setTitle = storeData?.setTitle ?? setLocalTitle;
+  const description = storeData?.description ?? localDescription;
+  const setDescription = storeData?.setDescription ?? setLocalDescription;
+  const data = storeData?.data ?? localData;
+  const setData = storeData?.setData ?? setLocalData;
 
   // Fonctions de mise à jour - utiliser celles du store si disponibles
-  const updateField =
-    storeData?.updateField ??
-    (<K extends keyof T>(field: K, value: T[K]) => {
-      setData((prev) => ({ ...prev, [field]: value }));
-    });
+  const localUpdateField = <K extends keyof T>(field: K, value: T[K]) => {
+    setData((prev: T) => ({ ...prev, [field]: value }));
+  };
 
-  const updateEnvironment =
-    storeData?.updateEnvironment ??
-    ((field: keyof Environment, value: any) => {
-      if (!data.environment) return;
-      setData((prev) => ({
-        ...prev,
-        environment: { ...prev.environment!, [field]: value },
-      }));
-    });
+  const updateField = storeData?.updateField ?? localUpdateField;
 
-  const updateCamera =
-    storeData?.updateCamera ??
-    ((field: keyof Camera, value: any) => {
-      if (!data.camera) return;
-      setData((prev) => ({
-        ...prev,
-        camera: { ...prev.camera!, [field]: value },
-      }));
-    });
+  const localUpdateEnvironment = (field: keyof Environment, value: unknown) => {
+    if (!data.environment) return;
+    setData((prev: T) => ({
+      ...prev,
+      environment: { ...prev.environment!, [field]: value },
+    }));
+  };
+
+  const updateEnvironment = storeData?.updateEnvironment ?? localUpdateEnvironment;
+
+  const localUpdateCamera = (field: keyof Camera, value: unknown) => {
+    if (!data.camera) return;
+    setData((prev: T) => ({
+      ...prev,
+      camera: { ...prev.camera!, [field]: value },
+    }));
+  };
+
+  const updateCamera = storeData?.updateCamera ?? localUpdateCamera;
 
   const addCharacter =
     storeData?.addCharacter ??
     (() => {
       if (!data.characters) return;
-      const newChar: CharacterInScene = {};
-      setData((prev) => ({
+      const newChar: CharacterInScene = { id: crypto.randomUUID() };
+      setData((prev: T) => ({
         ...prev,
         characters: [...(prev.characters || []), newChar],
       }));
@@ -128,47 +124,47 @@ export default function MediaBuilder<
     storeData?.removeCharacter ??
     ((index: number) => {
       if (!data.characters) return;
-      setData((prev) => ({
+      setData((prev: T) => ({
         ...prev,
-        characters: (prev.characters || []).filter((_, i) => i !== index),
+        characters: (prev.characters || []).filter((_: CharacterInScene, i: number) => i !== index),
       }));
     });
 
   const updateCharacter =
     storeData?.updateCharacter ??
-    ((index: number, field: keyof CharacterInScene, value: any) => {
+    ((index: number, field: keyof CharacterInScene, value: unknown) => {
       if (!data.characters) return;
-      setData((prev) => ({
+      setData((prev: T) => ({
         ...prev,
-        characters: (prev.characters || []).map((char, i) =>
+        characters: (prev.characters || []).map((char: CharacterInScene, i: number) =>
           i === index ? { ...char, [field]: value } : char,
         ),
       }));
     });
 
-  const updateCharacterHair =
-    storeData?.updateCharacterHair ??
-    ((index: number, hairField: string, value: any) => {
-      if (!data.characters) return;
-      setData((prev) => ({
-        ...prev,
-        characters: (prev.characters || []).map((char, i) => {
-          if (i !== index) return char;
+  const localUpdateCharacterHair = (index: number, hairField: string, value: unknown) => {
+    if (!data.characters) return;
 
-          const currentHair = char.hair || {};
-          const updatedHair = { ...currentHair, [hairField]: value };
+    const updateCharacterAtIndex = (char: CharacterInScene, i: number) => {
+      if (i !== index) return char;
 
-          const hasAnyHairValue = Object.values(updatedHair).some(
-            (v) => v !== undefined,
-          );
+      const currentHair = char.hair || {};
+      const updatedHair = { ...currentHair, [hairField]: value };
+      const hasAnyHairValue = Object.values(updatedHair).some((v) => v !== undefined);
 
-          return {
-            ...char,
-            hair: hasAnyHairValue ? updatedHair : undefined,
-          };
-        }),
-      }));
-    });
+      return {
+        ...char,
+        hair: hasAnyHairValue ? updatedHair : undefined,
+      };
+    };
+
+    setData((prev: T) => ({
+      ...prev,
+      characters: (prev.characters || []).map(updateCharacterAtIndex),
+    }));
+  };
+
+  const updateCharacterHair = storeData?.updateCharacterHair ?? localUpdateCharacterHair;
 
   // Actions JSON
   const getCleanJSON = () => {
@@ -237,10 +233,10 @@ export default function MediaBuilder<
               aspectRatio={data.aspectRatio}
               colorGrading={data.camera.colorGrading || "unspecified"}
               onArtisticStyleChange={(v) =>
-                updateField("artisticStyle" as keyof T, v as any)
+                updateField("artisticStyle" as keyof T, v as T[keyof T])
               }
               onAspectRatioChange={(v) =>
-                updateField("aspectRatio" as keyof T, v as any)
+                updateField("aspectRatio" as keyof T, v as T[keyof T])
               }
               onColorGradingChange={(v) => updateCamera("colorGrading", v)}
             />
@@ -254,13 +250,13 @@ export default function MediaBuilder<
               figuresCount={data.figuresCount}
               mode={data.mode}
               onLocationChange={(v) =>
-                updateField("location" as keyof T, v as any)
+                updateField("location" as keyof T, v as T[keyof T])
               }
-              onTimeChange={(v) => updateField("time" as keyof T, v as any)}
+              onTimeChange={(v) => updateField("time" as keyof T, v as T[keyof T])}
               onFiguresCountChange={(v) =>
-                updateField("figuresCount" as keyof T, v as any)
+                updateField("figuresCount" as keyof T, v as T[keyof T])
               }
-              onModeChange={(v) => updateField("mode" as keyof T, v as any)}
+              onModeChange={(v) => updateField("mode" as keyof T, v as T[keyof T])}
             />
           )}
 
@@ -277,7 +273,7 @@ export default function MediaBuilder<
 
           {/* Custom Sections */}
           {config.sections.custom?.map((sectionFn, index) => (
-            <div key={index}>{sectionFn(data, updateField)}</div>
+            <div key={customSectionIds[index]}>{sectionFn(data, updateField)}</div>
           ))}
 
           {/* Characters Section */}
@@ -307,7 +303,7 @@ export default function MediaBuilder<
             <AdditionalSection
               additionalElements={data.additionalElements}
               onAdditionalElementsChange={(v) =>
-                updateField("additionalElements" as keyof T, v as any)
+                updateField("additionalElements" as keyof T, v as T[keyof T])
               }
             />
           )}

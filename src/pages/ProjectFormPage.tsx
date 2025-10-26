@@ -14,6 +14,8 @@ import {
 import { useProjectStore } from "../stores/projectStore";
 import type { Project, VisualStyleType } from "../../type/project";
 
+const STORYBOARD_ROUTE = "/storyboard";
+
 const getEmptyProject = (): Omit<Project, "id"> => ({
   title: "",
   description: "",
@@ -63,19 +65,19 @@ export default function ProjectFormPage() {
       addProject(projectToSave);
     }
 
-    navigate("/storyboard");
+    navigate(STORYBOARD_ROUTE);
   };
 
   const updateField = <K extends keyof Omit<Project, "id">>(
     field: K,
-    value: any,
+    value: Omit<Project, "id">[K],
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const updateUniverse = (
     field: keyof typeof formData.universe,
-    value: any,
+    value: (typeof formData.universe)[keyof typeof formData.universe],
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -90,7 +92,7 @@ export default function ProjectFormPage() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => navigate("/storyboard")}
+          onClick={() => navigate(STORYBOARD_ROUTE)}
           className="mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -110,7 +112,7 @@ export default function ProjectFormPage() {
             </p>
           </div>
           <div className="flex gap-3">
-            <Button variant="ghost" onClick={() => navigate("/storyboard")}>
+            <Button variant="ghost" onClick={() => navigate(STORYBOARD_ROUTE)}>
               Annuler
             </Button>
             <Button onClick={handleSave}>

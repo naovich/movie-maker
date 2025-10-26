@@ -22,7 +22,15 @@
       "Bash(taskkill:*)",
       "Bash(del \"src\\components\\storyboard\\StoryboardCanvas.tsx\")",
       "Bash(move:*)",
-      "Bash(del \"src\\components\\storyboard\\SceneEditorPanel.tsx\")"
+      "Bash(del \"src\\components\\storyboard\\SceneEditorPanel.tsx\")",
+      "Bash(npm run lint)",
+      "Bash(tee:*)",
+      "Bash(for file in src/components/sections/*.tsx)",
+      "Bash(do echo \"=== $file ===\")",
+      "Bash(done)",
+      "Bash(find:*)",
+      "Bash(npx eslint:*)",
+      "Bash(for file in src/components/storyboard/CharacterEditorPanel.tsx src/pages/CharacterFormPage.tsx src/components/library/ImagePicker.tsx)"
     ],
     "deny": [],
     "ask": []

@@ -35,7 +35,7 @@ export default function LocationFormModal({
   onClose,
   onSave,
   location,
-}: LocationFormModalProps) {
+}: Readonly<LocationFormModalProps>) {
   const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] =
     useState<Omit<Location, "id">>(getEmptyLocation());
@@ -44,7 +44,7 @@ export default function LocationFormModal({
 
   useEffect(() => {
     if (location) {
-      const { id, ...rest } = location;
+      const { id: _id, ...rest } = location;
       setFormData(rest);
     } else {
       setFormData(getEmptyLocation());
@@ -68,7 +68,7 @@ export default function LocationFormModal({
 
   const updateField = <K extends keyof Omit<Location, "id">>(
     field: K,
-    value: any,
+    value: Omit<Location, "id">[K],
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
@@ -88,15 +88,6 @@ export default function LocationFormModal({
     );
   };
 
-  const getTypeIcon = (type: string) => {
-    const icons: Record<string, string> = {
-      interior: "🏠",
-      exterior: "🌳",
-      urban: "🏙️",
-      nature: "🌲",
-    };
-    return icons[type] || "📍";
-  };
 
   return (
     <>
@@ -127,7 +118,7 @@ export default function LocationFormModal({
             />
 
             <div className="form-group">
-              <label className="form-label">Type de lieu *</label>
+              <div className="form-label">Type de lieu *</div>
               <Select
                 value={formData.type}
                 onValueChange={(v) =>
@@ -168,12 +159,9 @@ export default function LocationFormModal({
 
             {/* Image principale */}
             <div className="space-y-2">
-              <label className="form-label">Photo du lieu</label>
+              <div className="form-label">Photo du lieu</div>
               {(() => {
-                const mainPhotoUrl = resolveImageUrl(
-                  formData.mainPhotoId,
-                  formData.photos?.main || formData.imageUrl
-                );
+                const mainPhotoUrl = resolveImageUrl(formData.mainPhotoId);
                 return mainPhotoUrl ? (
                   <div className="relative rounded-lg overflow-hidden border border-border">
                     <img
@@ -195,8 +183,6 @@ export default function LocationFormModal({
                         variant="destructive"
                         onClick={() => {
                           updateField("mainPhotoId", undefined);
-                          updateField("imageUrl", undefined);
-                          updateField("photos", { ...formData.photos, main: undefined });
                         }}
                       >
                         <X className="w-3 h-3" />
@@ -221,7 +207,7 @@ export default function LocationFormModal({
 
             {/* Tags */}
             <div>
-              <label className="form-label mb-2 block">Tags</label>
+              <div className="form-label mb-2 block">Tags</div>
 
               {/* Liste des tags existants */}
               {formData.tags && formData.tags.length > 0 && (
@@ -286,14 +272,13 @@ export default function LocationFormModal({
       {/* Image Picker Modal */}
       {imagePickerOpen && (
         <ImagePicker
-          value={resolveImageUrl(formData.mainPhotoId, formData.photos?.main || formData.imageUrl)}
-          onChange={(url, itemId) => {
+          value={resolveImageUrl(formData.mainPhotoId)}
+          onChange={(_url, itemId) => {
             updateField("mainPhotoId", itemId);
-            updateField("imageUrl", url); // Garder pour compatibilité
-            updateField("photos", { ...formData.photos, main: url });
             setImagePickerOpen(false);
           }}
           onClose={() => setImagePickerOpen(false)}
+          locationId={location?.id}
         />
       )}
     </>

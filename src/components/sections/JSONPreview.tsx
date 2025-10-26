@@ -3,7 +3,7 @@ import { Copy, Save, Code, Shuffle, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 interface JSONPreviewProps {
-  jsonData: any;
+  jsonData: unknown;
   onCopy: () => void;
   onSave?: () => void;
   onRandomFill: () => void;

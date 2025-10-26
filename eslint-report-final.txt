@@ -1,0 +1,137 @@
+
+> movie-maker@0.0.0 lint
+> eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0
+
+
+d:\Dev\Project\movie-maker\src\components\CharacterForm.tsx
+  28:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  29:55  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\MediaBuilder.tsx
+   33:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   46:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   47:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   50:59  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   51:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   62:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   63:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   64:16  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   65:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   66:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   67:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   97:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  107:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  138:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  150:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  239:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  242:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  256:57  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  258:72  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  260:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  262:72  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  309:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\library\VideoPicker.tsx
+  29:49   error  Unnecessary escape character: \/  no-useless-escape
+  29:107  error  Unnecessary escape character: \/  no-useless-escape
+
+d:\Dev\Project\movie-maker\src\components\sections\CharactersSection.tsx
+  13:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  15:68  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\sections\DialogueSection.tsx
+  32:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  50:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\sections\JSONPreview.tsx
+  6:13  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\CharacterEditorPanel.tsx
+  163:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  170:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\CharacterFormModal.tsx
+  103:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  110:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  120:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\CharactersLocationsTab.tsx
+  26:6   warning  React Hook useEffect has missing dependencies: 'addCharacter', 'addLocation', 'characters.length', and 'locations.length'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  76:21  warning  Define a constant instead of duplicating this literal 3 times                                                                                                                  sonarjs/no-duplicate-string
+  77:21  warning  Define a constant instead of duplicating this literal 3 times                                                                                                                  sonarjs/no-duplicate-string
+
+d:\Dev\Project\movie-maker\src\components\storyboard\LocationEditorPanel.tsx
+  129:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\LocationFormModal.tsx
+  71:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\LocationSelector.tsx
+  40:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\LocationsTab.tsx
+  20:6  warning  React Hook useEffect has missing dependencies: 'addLocation' and 'locations.length'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+d:\Dev\Project\movie-maker\src\components\storyboard\ShotEditorModal.tsx
+  235:70  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\ShotEditorPanel.tsx
+  127:82  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\components\storyboard\StoryboardCanvas.tsx
+  36:6  warning  React Hook useEffect has a missing dependency: 'sceneIds'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+d:\Dev\Project\movie-maker\src\components\storyboard\StoryboardEditorTab.tsx
+   55:6   warning  React Hook useEffect has missing dependencies: 'addStoryboard', 'currentStoryboard', 'setCurrentStoryboard', and 'storyboards'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  108:38  warning  Define a constant instead of duplicating this literal 3 times                                                                                                                       sonarjs/no-duplicate-string
+
+d:\Dev\Project\movie-maker\src\configs\imageConfig.tsx
+  42:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  42:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  50:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\configs\videoConfig.tsx
+  57:45  error  Parsing error: Unexpected token. Did you mean `{'>'}` or `&gt;`?
+
+d:\Dev\Project\movie-maker\src\mocks\characters.ts
+  27:11  warning  Define a constant instead of duplicating this literal 4 times  sonarjs/no-duplicate-string
+  28:11  warning  Define a constant instead of duplicating this literal 4 times  sonarjs/no-duplicate-string
+
+d:\Dev\Project\movie-maker\src\pages\CharacterFormPage.tsx
+  165:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  172:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  220:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  238:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  265:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  270:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\pages\ImagesPage.tsx
+  71:31  warning  Unexpected any. Specify a different type                                             @typescript-eslint/no-explicit-any
+  71:37  warning  Unexpected any. Specify a different type                                             @typescript-eslint/no-explicit-any
+  71:41  warning  Refactor this function to reduce its Cognitive Complexity from 22 to the 20 allowed  sonarjs/cognitive-complexity
+  79:24  warning  Unexpected any. Specify a different type                                             @typescript-eslint/no-explicit-any
+  96:15  warning  This branch's code block is the same as the block for the branch on line 91          sonarjs/no-duplicated-branches
+
+d:\Dev\Project\movie-maker\src\pages\LocationFormPage.tsx
+  127:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\pages\ProjectFormPage.tsx
+  66:14  warning  Define a constant instead of duplicating this literal 3 times  sonarjs/no-duplicate-string
+  71:12  warning  Unexpected any. Specify a different type                       @typescript-eslint/no-explicit-any
+  78:12  warning  Unexpected any. Specify a different type                       @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\stores\imageFormStore.ts
+  16:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  17:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  18:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  24:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  26:66  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+d:\Dev\Project\movie-maker\src\stores\videoFormStore.ts
+  18:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  19:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  22:58  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  23:66  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 78 problems (3 errors, 75 warnings)
+

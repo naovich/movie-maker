@@ -8,11 +8,11 @@ import {
 } from "../ui";
 import { MapPin } from "lucide-react";
 import type {
-  LocationType,
   TimeOfDayType,
   PeopleCountType,
   MoodType,
 } from "../../../type/image";
+import type { LocationType } from "../../../type/environment";
 
 interface LocationSectionProps {
   location: LocationType;
@@ -34,7 +34,7 @@ export default function LocationSection({
   onTimeChange,
   onFiguresCountChange,
   onModeChange,
-}: LocationSectionProps) {
+}: Readonly<LocationSectionProps>) {
   return (
     <Card>
       <h3 className="font-semibold mb-4 flex items-center gap-2">
@@ -43,7 +43,7 @@ export default function LocationSection({
       </h3>
       <div className="space-y-3">
         <div className="form-group">
-          <label className="form-label">Type de localisation</label>
+          <div className="form-label">Type de localisation</div>
           <Select
             value={location}
             onValueChange={(v) => onLocationChange(v as LocationType)}
@@ -65,7 +65,7 @@ export default function LocationSection({
         </div>
 
         <div className="form-group">
-          <label className="form-label">Moment de la journée</label>
+          <div className="form-label">Moment de la journée</div>
           <Select
             value={time}
             onValueChange={(v) => onTimeChange(v as TimeOfDayType)}
@@ -97,7 +97,7 @@ export default function LocationSection({
         </div>
 
         <div className="form-group">
-          <label className="form-label">Nombre de personnages</label>
+          <div className="form-label">Nombre de personnages</div>
           <Select
             value={figuresCount}
             onValueChange={(v) => onFiguresCountChange(v as PeopleCountType)}
@@ -120,7 +120,7 @@ export default function LocationSection({
         </div>
 
         <div className="form-group">
-          <label className="form-label">Ambiance générale</label>
+          <div className="form-label">Ambiance générale</div>
           <Select
             value={mode || "unspecified"}
             onValueChange={(v) =>

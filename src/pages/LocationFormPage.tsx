@@ -124,7 +124,7 @@ export default function LocationFormPage() {
 
   const updateField = <K extends keyof Omit<Location, "id">>(
     field: K,
-    value: any,
+    value: Omit<Location, "id">[K],
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };

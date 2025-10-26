@@ -10,19 +10,19 @@ interface PhotoField {
 
 interface PhotosSectionProps {
   /** Photo principale */
-  mainPhoto?: string;
+  readonly mainPhoto?: string;
   /** Autres photos */
-  otherPhotos?: string[];
+  readonly otherPhotos?: string[];
   /** Champs de photos supplémentaires (optionnel) */
-  extraPhotoFields?: PhotoField[];
+  readonly extraPhotoFields?: PhotoField[];
   /** Valeurs des champs supplémentaires */
-  extraPhotosValues?: Record<string, string>;
+  readonly extraPhotosValues?: Record<string, string>;
   /** Callback pour mettre à jour une photo */
-  onPhotoUpdate: (field: string, value: string | string[]) => void;
+  readonly onPhotoUpdate: (field: string, value: string | string[]) => void;
   /** ID du personnage/lieu pour lier les images */
-  entityId?: string;
+  readonly entityId?: string;
   /** Type d'entité (character ou location) */
-  entityType?: "character" | "location";
+  readonly entityType?: "character" | "location";
 }
 
 export default function PhotosSection({
@@ -110,7 +110,7 @@ export default function PhotosSection({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Photo principale */}
         <div className="space-y-2">
-          <label className="form-label">Photo principale</label>
+          <div className="form-label">Photo principale</div>
           {mainPhoto ? (
             <div className="relative rounded-lg overflow-hidden border border-border">
               <div className="absolute top-2 right-2 z-10 flex gap-2">
@@ -136,16 +136,21 @@ export default function PhotosSection({
                   Supprimer
                 </Button>
               </div>
-              <img
-                src={mainPhoto}
-                alt="Photo principale"
-                className="w-full h-48 object-cover cursor-pointer"
+              <button
+                type="button"
                 onClick={() => handleViewImage(mainPhoto, "Photo principale")}
-              />
+                className="w-full block border-0 p-0 m-0 bg-transparent cursor-pointer"
+              >
+                <img
+                  src={mainPhoto}
+                  alt="Principale"
+                  className="w-full h-48 object-cover"
+                />
+              </button>
             </div>
           ) : (
             <Button
-              variant="outline"
+              variant="secondary"
               className="w-full h-32 border-dashed"
               onClick={() => handleOpenImagePicker("main")}
             >
@@ -162,7 +167,7 @@ export default function PhotosSection({
           const photoUrl = extraPhotosValues[field.key];
           return (
             <div key={field.key} className="space-y-2">
-              <label className="form-label">{field.label}</label>
+              <div className="form-label">{field.label}</div>
               {photoUrl ? (
                 <div className="relative rounded-lg overflow-hidden border border-border">
                   <div className="absolute top-2 right-2 z-10 flex gap-2">
@@ -188,16 +193,21 @@ export default function PhotosSection({
                       Supprimer
                     </Button>
                   </div>
-                  <img
-                    src={photoUrl}
-                    alt={field.label}
-                    className="w-full h-48 object-cover cursor-pointer"
+                  <button
+                    type="button"
                     onClick={() => handleViewImage(photoUrl, field.label)}
-                  />
+                    className="w-full block border-0 p-0 m-0 bg-transparent cursor-pointer"
+                  >
+                    <img
+                      src={photoUrl}
+                      alt={field.label}
+                      className="w-full h-48 object-cover"
+                    />
+                  </button>
                 </div>
               ) : (
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   className="w-full h-32 border-dashed"
                   onClick={() => handleOpenImagePicker(field.key)}
                 >
@@ -231,7 +241,7 @@ export default function PhotosSection({
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {otherPhotos.map((url, index) => (
               <div
-                key={index}
+                key={url}
                 className="relative rounded-lg overflow-hidden border border-border"
               >
                 <div className="absolute top-2 right-2 z-10 flex gap-2">
@@ -256,14 +266,19 @@ export default function PhotosSection({
                     <X className="w-4 h-4" />
                   </Button>
                 </div>
-                <img
-                  src={url}
-                  alt={`Autre photo ${index + 1}`}
-                  className="w-full h-32 object-cover cursor-pointer"
+                <button
+                  type="button"
                   onClick={() =>
                     handleViewImage(url, `Autre photo ${index + 1}`)
                   }
-                />
+                  className="w-full block border-0 p-0 m-0 bg-transparent cursor-pointer"
+                >
+                  <img
+                    src={url}
+                    alt={`Autre ${index + 1}`}
+                    className="w-full h-32 object-cover"
+                  />
+                </button>
               </div>
             ))}
           </div>
@@ -273,7 +288,7 @@ export default function PhotosSection({
             <p className="text-sm text-foreground-secondary mb-3">
               Aucune autre photo
             </p>
-            <Button onClick={addOtherPhoto} size="sm" variant="outline">
+            <Button onClick={addOtherPhoto} size="sm" variant="secondary">
               <Plus className="w-4 h-4" />
               Ajouter la première photo
             </Button>
@@ -282,36 +297,46 @@ export default function PhotosSection({
       </div>
 
       {/* Image Picker Modal */}
-      {imagePickerOpen && currentPhotoField && (
-        <ImagePicker
-          value={
-            currentPhotoField === "main"
-              ? mainPhoto
-              : currentPhotoField === "others"
-                ? undefined
-                : extraPhotosValues[currentPhotoField]
-          }
-          onChange={handleImageSelected}
-          onClose={() => {
-            setImagePickerOpen(false);
-            setCurrentOtherPhotoIndex(null);
-          }}
-          characterId={entityType === "character" ? entityId : undefined}
-          locationId={entityType === "location" ? entityId : undefined}
-          excludedUrls={
-            currentPhotoField === "others"
-              ? otherPhotos.filter(
-                  (_, index) => index !== currentOtherPhotoIndex,
-                )
-              : []
-          }
-          multiple={
-            currentPhotoField === "others" &&
-            currentOtherPhotoIndex === otherPhotos.length
-          }
-          onMultipleChange={handleMultipleImagesSelected}
-        />
-      )}
+      {imagePickerOpen && currentPhotoField && (() => {
+        // Determine current value based on photo field
+        let currentValue: string | undefined;
+        if (currentPhotoField === "main") {
+          currentValue = mainPhoto;
+        } else if (currentPhotoField === "others") {
+          currentValue = undefined;
+        } else {
+          currentValue = extraPhotosValues[currentPhotoField];
+        }
+
+        // Determine entity IDs based on entity type
+        const characterId = entityType === "character" ? entityId : undefined;
+        const locationId = entityType === "location" ? entityId : undefined;
+
+        // Determine excluded URLs
+        const excludedUrls = currentPhotoField === "others"
+          ? otherPhotos.filter((_, index) => index !== currentOtherPhotoIndex)
+          : [];
+
+        // Determine if multiple selection is enabled
+        const isMultiple = currentPhotoField === "others" &&
+          currentOtherPhotoIndex === otherPhotos.length;
+
+        return (
+          <ImagePicker
+            value={currentValue}
+            onChange={handleImageSelected}
+            onClose={() => {
+              setImagePickerOpen(false);
+              setCurrentOtherPhotoIndex(null);
+            }}
+            characterId={characterId}
+            locationId={locationId}
+            excludedUrls={excludedUrls}
+            multiple={isMultiple}
+            onMultipleChange={handleMultipleImagesSelected}
+          />
+        );
+      })()}
 
       {/* Image Viewer Modal */}
       {viewerOpen && (

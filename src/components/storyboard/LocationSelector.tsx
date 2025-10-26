@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MapPin, Plus, Eye, X } from "lucide-react";
+import { MapPin, Plus, X } from "lucide-react";
 import {
   Button,
   Select,
@@ -11,10 +11,11 @@ import {
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { useMediaUrl } from "../../hooks/useMediaUrl";
 import LocationFormModal from "./LocationFormModal";
+import type { Location } from "../../../type/location";
 
 interface LocationSelectorProps {
-  locationId?: string;
-  onChange: (locationId: string | undefined) => void;
+  readonly locationId?: string;
+  readonly onChange: (locationId: string | undefined) => void;
 }
 
 /**
@@ -37,7 +38,7 @@ export default function LocationSelector({ locationId, onChange }: LocationSelec
     setShowLocationModal(true);
   };
 
-  const handleLocationCreated = (location: any) => {
+  const handleLocationCreated = (location: Location) => {
     addLocation(location);
     onChange(location.id);
     setShowLocationModal(false);
@@ -96,8 +97,7 @@ export default function LocationSelector({ locationId, onChange }: LocationSelec
           {/* Photo du lieu */}
           {(() => {
             const mainPhotoUrl = resolveImageUrl(
-              selectedLocation.mainPhotoId,
-              selectedLocation.photos?.main || selectedLocation.imageUrl
+              selectedLocation.mainPhotoId
             );
             return mainPhotoUrl ? (
               <div className="relative h-32">
@@ -127,9 +127,9 @@ export default function LocationSelector({ locationId, onChange }: LocationSelec
 
             {selectedLocation.tags && selectedLocation.tags.length > 0 && (
               <div className="flex flex-wrap gap-1">
-                {selectedLocation.tags.map((tag, index) => (
+                {selectedLocation.tags.map((tag) => (
                   <span
-                    key={index}
+                    key={tag}
                     className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded"
                   >
                     {tag}
@@ -158,6 +158,7 @@ export default function LocationSelector({ locationId, onChange }: LocationSelec
       {/* Modal de création de lieu */}
       {showLocationModal && (
         <LocationFormModal
+          isOpen={showLocationModal}
           onClose={() => setShowLocationModal(false)}
           onSave={handleLocationCreated}
         />

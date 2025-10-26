@@ -34,7 +34,7 @@ export default function StyleSection({
       </h3>
       <div className="space-y-3">
         <div className="form-group">
-          <label className="form-label">Style artistique</label>
+          <div className="form-label">Style artistique</div>
           <Select
             value={artisticStyle || "unspecified"}
             onValueChange={(v) =>
@@ -67,7 +67,7 @@ export default function StyleSection({
         </div>
 
         <div className="form-group">
-          <label className="form-label">Aspect Ratio</label>
+          <div className="form-label">Aspect Ratio</div>
           <Select
             value={aspectRatio || "unspecified"}
             onValueChange={(v) =>
@@ -94,7 +94,7 @@ export default function StyleSection({
         </div>
 
         <div className="form-group">
-          <label className="form-label">Étalonnage / Color Grading</label>
+          <div className="form-label">Étalonnage / Color Grading</div>
           <Select value={colorGrading} onValueChange={onColorGradingChange}>
             <SelectTrigger>
               <SelectValue />

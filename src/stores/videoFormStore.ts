@@ -1,7 +1,5 @@
 import { create } from "zustand";
-import type { Shot, CharacterInScene } from "../../type/shot";
-import type { Environment } from "../../type/environment";
-import type { Camera } from "../../type/camera";
+import type { Shot } from "../../type/shot";
 
 type VideoData = Omit<Shot, "id" | "title" | "description">;
 
@@ -12,17 +10,17 @@ interface VideoFormState {
 
   setTitle: (title: string) => void;
   setDescription: (description: string) => void;
-  setData: (data: VideoData) => void;
+  setData: (data: VideoData | ((prev: VideoData) => VideoData)) => void;
   updateField: <K extends keyof VideoData>(
     field: K,
     value: VideoData[K],
   ) => void;
-  updateEnvironment: (field: string, value: any) => void;
-  updateCamera: (field: string, value: any) => void;
+  updateEnvironment: (field: string, value: unknown) => void;
+  updateCamera: (field: string, value: unknown) => void;
   addCharacter: () => void;
   removeCharacter: (index: number) => void;
-  updateCharacter: (index: number, field: string, value: any) => void;
-  updateCharacterHair: (index: number, hairField: string, value: any) => void;
+  updateCharacter: (index: number, field: string, value: unknown) => void;
+  updateCharacterHair: (index: number, hairField: string, value: unknown) => void;
   clearAll: () => void;
 }
 
@@ -34,10 +32,10 @@ const getDefaultVideoData = (): VideoData => ({
     description: undefined,
   },
   dialogue: [],
-  startImageUrl: undefined,
-  endImageUrl: undefined,
+  startImageId: undefined,
+  endImageId: undefined,
   generation: undefined,
-  generatedVideoUrl: undefined,
+  generatedVideoId: undefined,
 
   // Hérite de Image
   artisticStyle: "unspecified",
@@ -65,7 +63,10 @@ export const useVideoFormStore = create<VideoFormState>((set) => ({
 
   setTitle: (title) => set({ title }),
   setDescription: (description) => set({ description }),
-  setData: (data) => set({ data }),
+  setData: (data) =>
+    set((state) => ({
+      data: typeof data === "function" ? data(state.data) : data,
+    })),
 
   updateField: (field, value) =>
     set((state) => ({
@@ -92,7 +93,7 @@ export const useVideoFormStore = create<VideoFormState>((set) => ({
     set((state) => ({
       data: {
         ...state.data,
-        characters: [...state.data.characters, {}],
+        characters: [...state.data.characters, { id: crypto.randomUUID() }],
       },
     })),
 
@@ -114,27 +115,30 @@ export const useVideoFormStore = create<VideoFormState>((set) => ({
       },
     })),
 
-  updateCharacterHair: (index, hairField, value) =>
+  updateCharacterHair: (index, hairField, value) => {
+    const updateCharacterAtIndex = (char: VideoData["characters"][number], i: number) => {
+      if (i !== index) return char;
+
+      const currentHair = char.hair || {};
+      const updatedHair = { ...currentHair, [hairField]: value };
+
+      const hasAnyHairValue = Object.values(updatedHair).some(
+        (v) => v !== undefined,
+      );
+
+      return {
+        ...char,
+        hair: hasAnyHairValue ? updatedHair : undefined,
+      };
+    };
+
     set((state) => ({
       data: {
         ...state.data,
-        characters: state.data.characters.map((char, i) => {
-          if (i !== index) return char;
-
-          const currentHair = char.hair || {};
-          const updatedHair = { ...currentHair, [hairField]: value };
-
-          const hasAnyHairValue = Object.values(updatedHair).some(
-            (v) => v !== undefined,
-          );
-
-          return {
-            ...char,
-            hair: hasAnyHairValue ? updatedHair : undefined,
-          };
-        }),
+        characters: state.data.characters.map(updateCharacterAtIndex),
       },
-    })),
+    }));
+  },
 
   clearAll: () =>
     set({

@@ -20,17 +20,13 @@ import type {
   GenderType,
   AgeExact,
   EthnicityType,
-  HairType,
-  HairColor,
-  HairLength,
-  HairStyle,
 } from "../../type/personne";
 
 interface CharacterFormProps {
   character: CharacterInScene;
   index: number;
-  onUpdate: (index: number, field: keyof CharacterInScene, value: any) => void;
-  onUpdateHair: (index: number, field: string, value: any) => void;
+  onUpdate: (index: number, field: keyof CharacterInScene, value: CharacterInScene[keyof CharacterInScene]) => void;
+  onUpdateHair: (index: number, field: string, value: unknown) => void;
   onRemove: (index: number) => void;
 }
 
@@ -40,7 +36,7 @@ export default function CharacterForm({
   onUpdate,
   onUpdateHair,
   onRemove,
-}: CharacterFormProps) {
+}: Readonly<CharacterFormProps>) {
   const [isExpanded, setIsExpanded] = useState(true);
 
   return (
@@ -68,7 +64,7 @@ export default function CharacterForm({
         <div className="p-3 space-y-3">
           {/* Character ID */}
           <div className="form-group">
-            <label className="form-label text-xs">ID du personnage</label>
+            <div className="form-label text-xs">ID du personnage</div>
             <Input
               value={character.characterId || ""}
               onChange={(e) =>
@@ -108,7 +104,7 @@ export default function CharacterForm({
           {/* Caractéristiques physiques */}
           <div className="grid grid-cols-2 gap-2">
             <div className="form-group">
-              <label className="form-label text-xs">Genre</label>
+              <div className="form-label text-xs">Genre</div>
               <Select
                 value={character.gender || "unspecified"}
                 onValueChange={(v) =>
@@ -131,7 +127,7 @@ export default function CharacterForm({
             </div>
 
             <div className="form-group">
-              <label className="form-label text-xs">Âge</label>
+              <div className="form-label text-xs">Âge</div>
               <Select
                 value={character.age || "unspecified"}
                 onValueChange={(v) =>
@@ -176,7 +172,7 @@ export default function CharacterForm({
             </div>
 
             <div className="form-group col-span-2">
-              <label className="form-label text-xs">Ethnicité</label>
+              <div className="form-label text-xs">Ethnicité</div>
               <Select
                 value={character.ethnicity || "unspecified"}
                 onValueChange={(v) =>
@@ -220,7 +216,7 @@ export default function CharacterForm({
             <p className="text-xs font-medium">Cheveux</p>
             <div className="grid grid-cols-2 gap-2">
               <div className="form-group">
-                <label className="form-label text-xs">Type</label>
+                <div className="form-label text-xs">Type</div>
                 <Select
                   value={character.hair?.type || "unspecified"}
                   onValueChange={(v) =>
@@ -248,7 +244,7 @@ export default function CharacterForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label text-xs">Couleur</label>
+                <div className="form-label text-xs">Couleur</div>
                 <Select
                   value={character.hair?.color || "unspecified"}
                   onValueChange={(v) =>
@@ -289,7 +285,7 @@ export default function CharacterForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label text-xs">Longueur</label>
+                <div className="form-label text-xs">Longueur</div>
                 <Select
                   value={character.hair?.length || "unspecified"}
                   onValueChange={(v) =>
@@ -317,7 +313,7 @@ export default function CharacterForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label text-xs">Coupe</label>
+                <div className="form-label text-xs">Coupe</div>
                 <Select
                   value={character.hair?.styleCut || "unspecified"}
                   onValueChange={(v) =>
@@ -356,7 +352,7 @@ export default function CharacterForm({
             <p className="text-xs font-medium">État dans la scène</p>
             <div className="grid grid-cols-2 gap-2">
               <div className="form-group">
-                <label className="form-label text-xs">Émotion</label>
+                <div className="form-label text-xs">Émotion</div>
                 <Select
                   value={character.emotion || "unspecified"}
                   onValueChange={(v) =>
@@ -391,7 +387,7 @@ export default function CharacterForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label text-xs">Action</label>
+                <div className="form-label text-xs">Action</div>
                 <Select
                   value={character.action || "unspecified"}
                   onValueChange={(v) =>
@@ -431,7 +427,7 @@ export default function CharacterForm({
               </div>
 
               <div className="form-group col-span-2">
-                <label className="form-label text-xs">Regard</label>
+                <div className="form-label text-xs">Regard</div>
                 <Select
                   value={character.lookingAt || "unspecified"}
                   onValueChange={(v) =>

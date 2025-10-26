@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Users as UsersIcon, Plus, Search, User } from "lucide-react";
-import { Button, Input, Card } from "../ui";
+import { Button, Input } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { mockCharacters } from "../../mocks/characters";
 import CharacterCard from "./CharacterCard";
@@ -15,7 +15,9 @@ export default function CharactersTab() {
   // Initialiser avec les données mockées si activées
   useEffect(() => {
     if (characters.length === 0 && mockCharacters.length > 0) {
-      mockCharacters.forEach((char) => addCharacter(char));
+      for (const char of mockCharacters) {
+        addCharacter(char);
+      }
     }
   }, [characters.length, addCharacter]);
 
@@ -114,17 +116,18 @@ export default function CharactersTab() {
               ) : (
                 <div className="grid grid-cols-1 gap-3">
                   {filteredCharacters.map((character) => (
-                    <div
+                    <button
                       key={character.id}
+                      type="button"
                       onClick={() => handleSelectCharacter(character.id)}
-                      className={`cursor-pointer transition-all ${
+                      className={`w-full text-left border-0 p-0 m-0 bg-transparent cursor-pointer transition-all ${
                         selectedCharacterId === character.id
                           ? "ring-2 ring-primary"
                           : ""
                       }`}
                     >
                       <CharacterCard character={character} />
-                    </div>
+                    </button>
                   ))}
                 </div>
               )}

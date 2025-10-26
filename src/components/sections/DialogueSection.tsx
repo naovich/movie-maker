@@ -29,7 +29,7 @@ interface DialogueSectionProps {
   onUpdateDialogue: (
     index: number,
     field: keyof DialogueLine,
-    value: any,
+    value: DialogueLine[keyof DialogueLine],
   ) => void;
   onReorderDialogues?: (dialogues: DialogueLine[]) => void;
 }
@@ -43,16 +43,16 @@ function DialogueForm({
   onDragStart,
   onDragEnd,
   isDragging,
-}: {
+}: Readonly<{
   dialogue: DialogueLine;
   index: number;
   characters?: CharacterInScene[];
-  onUpdate: (index: number, field: keyof DialogueLine, value: any) => void;
+  onUpdate: (index: number, field: keyof DialogueLine, value: DialogueLine[keyof DialogueLine]) => void;
   onRemove: (index: number) => void;
   onDragStart: (e: React.DragEvent, index: number) => void;
   onDragEnd: () => void;
   isDragging: boolean;
-}) {
+}>) {
   const isExpanded = dialogue.isOpen !== false; // Par défaut true si undefined
 
   // Extract available character IDs and names
@@ -104,7 +104,7 @@ function DialogueForm({
       {isExpanded && (
         <div className="p-3 space-y-3">
           <div className="form-group">
-            <label className="form-label">Texte du dialogue</label>
+            <div className="form-label">Texte du dialogue</div>
             <Textarea
               value={dialogue.text}
               onChange={(e) => onUpdate(index, "text", e.target.value)}
@@ -115,7 +115,7 @@ function DialogueForm({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="form-group">
-              <label className="form-label">Personnage</label>
+              <div className="form-label">Personnage</div>
               {availableCharacterIds.length > 0 ? (
                 <Select
                   value={dialogue.speakerId || undefined}
@@ -142,7 +142,7 @@ function DialogueForm({
             </div>
 
             <div className="form-group">
-              <label className="form-label">Émotion</label>
+              <div className="form-label">Émotion</div>
               <Select
                 value={dialogue.emotion || "unspecified"}
                 onValueChange={(v) =>
@@ -172,7 +172,7 @@ function DialogueForm({
           </div>
 
           <div className="form-group">
-            <label className="form-label">Temps de début (s)</label>
+            <div className="form-label">Temps de début (s)</div>
             <Input
               type="number"
               value={dialogue.startTime}
@@ -186,7 +186,7 @@ function DialogueForm({
           </div>
 
           <div className="form-group">
-            <label className="form-label">Description (regard, geste, action...)</label>
+            <div className="form-label">Description (regard, geste, action...)</div>
             <Textarea
               value={dialogue.gesture || ""}
               onChange={(e) =>
@@ -198,7 +198,7 @@ function DialogueForm({
           </div>
 
           <div className="form-group">
-            <label className="form-label">Silence après (s)</label>
+            <div className="form-label">Silence après (s)</div>
             <Input
               type="number"
               value={dialogue.silenceAfter || ""}
@@ -227,7 +227,7 @@ export default function DialogueSection({
   onRemoveDialogue,
   onUpdateDialogue,
   onReorderDialogues,
-}: DialogueSectionProps) {
+}: Readonly<DialogueSectionProps>) {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
 
