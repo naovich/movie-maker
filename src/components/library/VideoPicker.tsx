@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { X, Upload, Link as LinkIcon, Film } from "lucide-react";
 import { Button, Input, Card } from "../ui";
 import { useLibraryStore } from "../../stores/libraryStore";
+import { useProjectStore } from "../../stores/projectStore";
 
 interface VideoPickerProps {
   value?: string; // URL de la vidéo sélectionnée
@@ -17,6 +18,7 @@ export default function VideoPicker({
   disableAutoAdd = false,
 }: Readonly<VideoPickerProps>) {
   const { addItem } = useLibraryStore();
+  const { currentProject } = useProjectStore();
   const [activeTab, setActiveTab] = useState<"upload" | "url">("upload");
   const [urlInput, setUrlInput] = useState(value || "");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -81,6 +83,7 @@ export default function VideoPicker({
           name: file.name.replace(/\.[^/.]+$/, ""),
           tags: [],
           source: "imported",
+          projectId: currentProject?.id,
         });
       }
 
@@ -109,6 +112,7 @@ export default function VideoPicker({
           name: videoName,
           tags: [],
           source: "imported",
+          projectId: currentProject?.id,
         });
       }
 

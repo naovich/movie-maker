@@ -15,6 +15,7 @@ import { Button, Input, Card, ImageViewer, VideoViewer } from "../components/ui"
 import ImagePicker from "../components/library/ImagePicker";
 import EditItemModal from "../components/library/EditItemModal";
 import { useLibraryStore } from "../stores/libraryStore";
+import { useProjectStore } from "../stores/projectStore";
 import type { LibraryItem } from "../../type/library";
 
 export default function LibraryPage() {
@@ -22,11 +23,11 @@ export default function LibraryPage() {
     items,
     deleteItem,
     updateItem,
-    getFilteredItems,
     getAllTags,
     viewMode,
     setViewMode,
   } = useLibraryStore();
+  const { currentProject } = useProjectStore();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -48,8 +49,13 @@ export default function LibraryPage() {
   const [videoViewerUrl, setVideoViewerUrl] = useState<string>("");
   const [videoViewerName, setVideoViewerName] = useState<string>("");
 
-  // Filtrer les items
-  const filteredItems = getFilteredItems().filter((item) => {
+  // Filtrer les items par projet actuel d'abord
+  const projectItems = currentProject
+    ? items.filter((item) => item.projectId === currentProject.id)
+    : items;
+
+  // Puis appliquer les autres filtres
+  const filteredItems = projectItems.filter((item) => {
     if (selectedType !== "all" && item.type !== selectedType) return false;
 
     if (searchQuery) {
@@ -146,19 +152,19 @@ export default function LibraryPage() {
         <div className="grid grid-cols-4 gap-4">
           <Card className="p-4">
             <div className="text-2xl font-bold text-foreground">
-              {items.length}
+              {projectItems.length}
             </div>
             <div className="text-sm text-foreground-secondary">Total</div>
           </Card>
           <Card className="p-4">
             <div className="text-2xl font-bold text-foreground">
-              {items.filter((i) => i.type === "image").length}
+              {projectItems.filter((i) => i.type === "image").length}
             </div>
             <div className="text-sm text-foreground-secondary">Images</div>
           </Card>
           <Card className="p-4">
             <div className="text-2xl font-bold text-foreground">
-              {items.filter((i) => i.type === "video").length}
+              {projectItems.filter((i) => i.type === "video").length}
             </div>
             <div className="text-sm text-foreground-secondary">Vidéos</div>
           </Card>
@@ -264,25 +270,29 @@ export default function LibraryPage() {
       </div>
 
       {/* Empty State */}
-      {items.length === 0 && (
+      {projectItems.length === 0 && (
         <div className="border-2 border-dashed border-border rounded-lg p-12 text-center mb-6">
           <Upload className="w-16 h-16 mx-auto mb-4 text-foreground-tertiary" />
           <h3 className="text-lg font-semibold mb-2">
             Aucune image dans la bibliothèque
           </h3>
           <p className="text-foreground-secondary mb-4">
-            Ajoutez vos premières images via upload ou URL
+            {currentProject
+              ? "Ajoutez vos premières images à ce projet via upload ou URL"
+              : "Sélectionnez un projet pour commencer"}
           </p>
-          <Button onClick={() => setShowAddImageModal(true)}>
-            <Plus className="w-4 h-4" />
-            Ajouter des images
-          </Button>
+          {currentProject && (
+            <Button onClick={() => setShowAddImageModal(true)}>
+              <Plus className="w-4 h-4" />
+              Ajouter des images
+            </Button>
+          )}
         </div>
       )}
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
-        {filteredItems.length === 0 && items.length > 0 ? (
+        {filteredItems.length === 0 && projectItems.length > 0 ? (
           <div className="text-center py-12">
             <LibraryIcon className="w-16 h-16 mx-auto mb-4 text-foreground-tertiary" />
             <p className="text-foreground-secondary">Aucun résultat trouvé</p>

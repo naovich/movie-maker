@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button, Input, Card, ImageViewer } from "../ui";
 import { useLibraryStore } from "../../stores/libraryStore";
+import { useProjectStore } from "../../stores/projectStore";
 import type { LibraryItem } from "../../../type/library";
 
 interface ImagePickerProps {
@@ -49,6 +50,7 @@ export default function ImagePicker({
     addItem,
     getAllTags,
   } = useLibraryStore();
+  const { currentProject } = useProjectStore();
   const [activeTab, setActiveTab] = useState<"library" | "upload" | "url">(
     hideLibraryTab ? "upload" : "library",
   );
@@ -163,6 +165,7 @@ export default function ImagePicker({
         source: "imported",
         characterId,
         locationId,
+        projectId: currentProject?.id,
       });
     }
 
@@ -230,6 +233,7 @@ export default function ImagePicker({
         source: "imported",
         characterId,
         locationId,
+        projectId: currentProject?.id,
       });
     }
 
@@ -257,6 +261,7 @@ export default function ImagePicker({
           source: "imported",
           characterId,
           locationId,
+          projectId: currentProject?.id,
         });
       }
 
