@@ -56,7 +56,7 @@ export default function ProjectDetail({ project, onBack }: Readonly<ProjectDetai
         </Button>
 
         <div className="flex items-start justify-between">
-          <div>
+          <div className="flex gap-2">
             <h2 className="text-3xl font-bold text-foreground mb-2">
               {project.title}
             </h2>

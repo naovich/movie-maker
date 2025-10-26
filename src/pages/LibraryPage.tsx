@@ -9,9 +9,11 @@ import {
   Library as LibraryIcon,
   Trash2,
   Edit,
+  Film,
 } from "lucide-react";
-import { Button, Input, Card, ImageViewer } from "../components/ui";
+import { Button, Input, Card, ImageViewer, VideoViewer } from "../components/ui";
 import ImagePicker from "../components/library/ImagePicker";
+import EditItemModal from "../components/library/EditItemModal";
 import { useLibraryStore } from "../stores/libraryStore";
 import type { LibraryItem } from "../../type/library";
 
@@ -33,13 +35,18 @@ export default function LibraryPage() {
   );
   const [selectedItem, setSelectedItem] = useState<LibraryItem | null>(null);
   const [showAddImageModal, setShowAddImageModal] = useState(false);
-  const [showReplaceImageModal, setShowReplaceImageModal] = useState(false);
-  const [itemToReplace, setItemToReplace] = useState<LibraryItem | null>(null);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [itemToEdit, setItemToEdit] = useState<LibraryItem | null>(null);
 
   // State pour le viewer d'images
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerImageUrl, setViewerImageUrl] = useState<string>("");
   const [viewerImageName, setViewerImageName] = useState<string>("");
+
+  // State pour le viewer de vidéos
+  const [videoViewerOpen, setVideoViewerOpen] = useState(false);
+  const [videoViewerUrl, setVideoViewerUrl] = useState<string>("");
+  const [videoViewerName, setVideoViewerName] = useState<string>("");
 
   // Filtrer les items
   const filteredItems = getFilteredItems().filter((item) => {
@@ -78,20 +85,17 @@ export default function LibraryPage() {
     setShowAddImageModal(false);
   };
 
-  const handleReplaceImage = (newUrl: string, _newItemId?: string) => {
-    if (!itemToReplace) return;
-
-    // Mettre à jour l'URL de l'item existant (ne pas créer un nouveau)
-    updateItem(itemToReplace.id, { url: newUrl });
-
-    setShowReplaceImageModal(false);
-    setItemToReplace(null);
+  const handleOpenEditModal = (item: LibraryItem, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setItemToEdit(item);
+    setShowEditModal(true);
   };
 
-  const handleOpenReplaceModal = (item: LibraryItem, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setItemToReplace(item);
-    setShowReplaceImageModal(true);
+  const handleSaveEdit = (updates: Partial<LibraryItem>) => {
+    if (!itemToEdit) return;
+    updateItem(itemToEdit.id, updates);
+    setShowEditModal(false);
+    setItemToEdit(null);
   };
 
   const handleDelete = (itemId: string) => {
@@ -104,9 +108,15 @@ export default function LibraryPage() {
   };
 
   const handleViewImage = (item: LibraryItem) => {
-    setViewerImageUrl(item.url);
-    setViewerImageName(item.name || "Image");
-    setViewerOpen(true);
+    if (item.type === "video") {
+      setVideoViewerUrl(item.url);
+      setVideoViewerName(item.name || "Video");
+      setVideoViewerOpen(true);
+    } else {
+      setViewerImageUrl(item.url);
+      setViewerImageName(item.name || "Image");
+      setViewerOpen(true);
+    }
   };
 
   return (
@@ -286,16 +296,25 @@ export default function LibraryPage() {
                 onClick={() => handleViewImage(item)}
               >
                 <div className="aspect-square bg-background-secondary relative">
-                  <img
-                    src={item.url}
-                    alt={item.name || "Image"}
-                    className="w-full h-full object-cover"
-                  />
+                  {item.type === "video" ? (
+                    <div className="w-full h-full flex items-center justify-center bg-black">
+                      <Film className="w-12 h-12 text-primary" />
+                      <div className="absolute bottom-2 left-2 right-2 text-xs text-white bg-black/60 p-1 rounded truncate">
+                        {item.url.includes('youtube.com') ? 'YouTube' : item.url.includes('drive.google.com') ? 'Google Drive' : 'Vidéo'}
+                      </div>
+                    </div>
+                  ) : (
+                    <img
+                      src={item.url}
+                      alt={item.name || "Image"}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                   <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
                     <Button
                       size="sm"
                       variant="secondary"
-                      onClick={(e) => handleOpenReplaceModal(item, e)}
+                      onClick={(e) => handleOpenEditModal(item, e)}
                     >
                       <Edit className="w-4 h-4" />
                     </Button>
@@ -344,11 +363,17 @@ export default function LibraryPage() {
               >
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 bg-background-secondary rounded overflow-hidden flex-shrink-0">
-                    <img
-                      src={item.url}
-                      alt={item.name || "Image"}
-                      className="w-full h-full object-cover"
-                    />
+                    {item.type === "video" ? (
+                      <div className="w-full h-full flex items-center justify-center bg-black">
+                        <Film className="w-8 h-8 text-primary" />
+                      </div>
+                    ) : (
+                      <img
+                        src={item.url}
+                        alt={item.name || "Image"}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">{item.name}</p>
@@ -374,7 +399,7 @@ export default function LibraryPage() {
                     <Button
                       size="sm"
                       variant="secondary"
-                      onClick={(e) => handleOpenReplaceModal(item, e)}
+                      onClick={(e) => handleOpenEditModal(item, e)}
                     >
                       <Edit className="w-4 h-4" />
                     </Button>
@@ -407,6 +432,15 @@ export default function LibraryPage() {
         />
       )}
 
+      {/* Video Viewer Modal */}
+      {videoViewerOpen && (
+        <VideoViewer
+          videoUrl={videoViewerUrl}
+          videoName={videoViewerName}
+          onClose={() => setVideoViewerOpen(false)}
+        />
+      )}
+
       {/* Add Image Modal - Seulement Upload et URL (pas Bibliothèque) */}
       {showAddImageModal && (
         <ImagePicker
@@ -417,18 +451,15 @@ export default function LibraryPage() {
         />
       )}
 
-      {/* Replace Image Modal - Tous les onglets (Bibliothèque + Upload + URL) */}
-      {showReplaceImageModal && itemToReplace && (
-        <ImagePicker
-          value={itemToReplace.url}
-          onChange={handleReplaceImage}
+      {/* Edit Item Modal - Éditer URL, nom, description, tags */}
+      {showEditModal && itemToEdit && (
+        <EditItemModal
+          item={itemToEdit}
+          onSave={handleSaveEdit}
           onClose={() => {
-            setShowReplaceImageModal(false);
-            setItemToReplace(null);
+            setShowEditModal(false);
+            setItemToEdit(null);
           }}
-          filterType="image"
-          hideLibraryTab={false}
-          disableAutoAdd={true}
         />
       )}
     </div>
