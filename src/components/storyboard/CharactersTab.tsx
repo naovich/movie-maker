@@ -1,15 +1,16 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { Users as UsersIcon, Plus, Search } from "lucide-react";
+import { Users as UsersIcon, Plus, Search, User } from "lucide-react";
 import { Button, Input, Card } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { mockCharacters } from "../../mocks/characters";
 import CharacterCard from "./CharacterCard";
+import CharacterEditorPanel from "./CharacterEditorPanel";
 
 export default function CharactersTab() {
-  const navigate = useNavigate();
   const { characters, addCharacter } = useStoryboardStore();
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null);
+  const [showEditor, setShowEditor] = useState(true);
 
   // Initialiser avec les données mockées si activées
   useEffect(() => {
@@ -23,10 +24,25 @@ export default function CharactersTab() {
     char.name.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
+  const handleCreateNew = () => {
+    setSelectedCharacterId("new");
+    setShowEditor(true);
+  };
+
+  const handleSelectCharacter = (id: string) => {
+    setSelectedCharacterId(id);
+    setShowEditor(true);
+  };
+
+  const handleCloseEditor = () => {
+    setSelectedCharacterId(null);
+    setShowEditor(false);
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="h-full flex flex-col">
+      {/* Toolbar */}
+      <div className="flex items-center justify-between mb-4 pb-4 border-b border-border">
         <div>
           <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
             <UsersIcon className="w-6 h-6 text-primary" />
@@ -36,68 +52,96 @@ export default function CharactersTab() {
             Gérez la bibliothèque de personnages pour vos storyboards
           </p>
         </div>
-        <Button onClick={() => navigate("/storyboard/character/new")}>
-          <Plus className="w-4 h-4" />
-          Nouveau Personnage
-        </Button>
-      </div>
-
-      {/* Barre de recherche */}
-      <div className="relative max-w-md">
-        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-foreground-secondary" />
-        <Input
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Rechercher un personnage..."
-          className="pl-10"
-        />
-      </div>
-
-      {/* Stats */}
-      <div className="flex gap-4">
-        <Card className="flex-1 p-4">
-          <div className="text-2xl font-bold text-foreground">
-            {filteredCharacters.length}
-          </div>
-          <div className="text-sm text-foreground-secondary">
-            Personnage{filteredCharacters.length > 1 ? "s" : ""}
-            {searchQuery && " trouvé(s)"}
-          </div>
-        </Card>
-      </div>
-
-      {/* Liste des personnages */}
-      {filteredCharacters.length === 0 ? (
-        <Card className="p-12 text-center">
-          <UsersIcon className="w-16 h-16 mx-auto mb-4 text-foreground-tertiary" />
-          <h4 className="text-lg font-semibold mb-2">
-            {searchQuery ? "Aucun personnage trouvé" : "Aucun personnage"}
-          </h4>
-          <p className="text-foreground-secondary mb-6">
-            {searchQuery
-              ? "Essayez une autre recherche"
-              : "Créez votre premier personnage pour commencer"}
-          </p>
-          {!searchQuery && (
-            <Button onClick={() => navigate("/storyboard/character/new")}>
-              <Plus className="w-4 h-4" />
-              Créer un personnage
-            </Button>
-          )}
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filteredCharacters.map((character) => (
-            <div
-              key={character.id}
-              onClick={() => navigate(`/storyboard/character/${character.id}`)}
-              className="cursor-pointer"
-            >
-              <CharacterCard character={character} />
-            </div>
-          ))}
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setShowEditor(!showEditor)}
+            className={showEditor ? "bg-primary/10 text-primary" : ""}
+          >
+            <User className="w-4 h-4 mr-2" />
+            Éditeur
+          </Button>
+          <Button size="sm" onClick={handleCreateNew}>
+            <Plus className="w-4 h-4" />
+            Nouveau Personnage
+          </Button>
         </div>
-      )}
+      </div>
+
+      {/* Zone principale */}
+      <div className="flex-1 flex gap-4 overflow-hidden min-h-0">
+        {/* Panneau gauche - Liste des personnages */}
+        <div className={`h-full transition-all ${showEditor ? 'w-80 flex-shrink-0' : 'flex-1'}`}>
+          <div className="h-full flex flex-col bg-background-secondary rounded-lg border border-border">
+            {/* Barre de recherche */}
+            <div className="p-4 border-b border-border">
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-foreground-secondary" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Rechercher un personnage..."
+                  className="pl-10"
+                />
+              </div>
+              <div className="text-sm text-foreground-secondary mt-2">
+                {filteredCharacters.length} personnage{filteredCharacters.length > 1 ? "s" : ""}
+                {searchQuery && " trouvé(s)"}
+              </div>
+            </div>
+
+            {/* Liste */}
+            <div className="flex-1 overflow-y-auto p-4">
+              {filteredCharacters.length === 0 ? (
+                <div className="text-center py-12">
+                  <UsersIcon className="w-16 h-16 mx-auto mb-4 text-foreground-tertiary" />
+                  <h4 className="text-lg font-semibold mb-2">
+                    {searchQuery ? "Aucun personnage trouvé" : "Aucun personnage"}
+                  </h4>
+                  <p className="text-foreground-secondary mb-6">
+                    {searchQuery
+                      ? "Essayez une autre recherche"
+                      : "Créez votre premier personnage pour commencer"}
+                  </p>
+                  {!searchQuery && (
+                    <Button onClick={handleCreateNew}>
+                      <Plus className="w-4 h-4" />
+                      Créer un personnage
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-3">
+                  {filteredCharacters.map((character) => (
+                    <div
+                      key={character.id}
+                      onClick={() => handleSelectCharacter(character.id)}
+                      className={`cursor-pointer transition-all ${
+                        selectedCharacterId === character.id
+                          ? "ring-2 ring-primary"
+                          : ""
+                      }`}
+                    >
+                      <CharacterCard character={character} />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Panneau droit - Éditeur de personnage */}
+        {showEditor && (
+          <div className="h-full flex-1 transition-all">
+            <CharacterEditorPanel
+              characterId={selectedCharacterId}
+              onClose={handleCloseEditor}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
