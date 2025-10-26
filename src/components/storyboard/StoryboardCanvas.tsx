@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { Plus, Trash2, Edit2 } from "lucide-react";
 import { Card, Button } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
@@ -22,26 +21,10 @@ export default function StoryboardCanvas({
 }: Readonly<StoryboardCanvasProps>) {
   const { updateStoryboard } = useStoryboardStore();
   const { addScene, updateScene, getSceneById } = useSceneStore();
-  const [sceneIds, setSceneIds] = useState<string[]>(storyboard.sceneIds || []);
 
-  // Charger les scènes à partir des IDs
+  // Utiliser directement les sceneIds du storyboard
+  const sceneIds = storyboard.sceneIds || [];
   const scenes = sceneIds.map(id => getSceneById(id)).filter(Boolean) as Scene[];
-
-  // Synchroniser sceneIds quand le storyboard change
-  useEffect(() => {
-    const newSceneIds = storyboard.sceneIds || [];
-    if (JSON.stringify(newSceneIds) !== JSON.stringify(sceneIds)) {
-      setSceneIds(newSceneIds);
-    }
-  }, [storyboard.id, storyboard.sceneIds, sceneIds]);
-
-  // Sauvegarder automatiquement les changements
-  useEffect(() => {
-    const currentIds = storyboard.sceneIds || [];
-    if (JSON.stringify(sceneIds) !== JSON.stringify(currentIds)) {
-      updateStoryboard(storyboard.id, { sceneIds });
-    }
-  }, [sceneIds, storyboard.id, storyboard.sceneIds, updateStoryboard]);
 
   const handleCreateScene = () => {
     const newScene: Scene = {
@@ -57,7 +40,9 @@ export default function StoryboardCanvas({
     addScene(newScene);
 
     // Ajouter au storyboard
-    setSceneIds([...sceneIds, newScene.id]);
+    updateStoryboard(storyboard.id, {
+      sceneIds: [...sceneIds, newScene.id],
+    });
   };
 
   const handleUpdateScene = (scene: Scene) => {
@@ -69,7 +54,9 @@ export default function StoryboardCanvas({
 
   const handleDeleteScene = (sceneId: string) => {
     // Retirer du storyboard (ne supprime pas du store)
-    setSceneIds(sceneIds.filter(id => id !== sceneId));
+    updateStoryboard(storyboard.id, {
+      sceneIds: sceneIds.filter(id => id !== sceneId),
+    });
   };
 
   const handleEditSceneInfo = (scene: Scene) => {

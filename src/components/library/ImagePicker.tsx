@@ -26,7 +26,7 @@ interface ImagePickerProps {
   filterType?: "image"; // Pour filtrer uniquement les images
   excludedUrls?: string[]; // URLs à masquer (déjà utilisées)
   multiple?: boolean; // Permettre la sélection multiple
-  onMultipleChange?: (urls: string[]) => void; // Callback pour la sélection multiple
+  onMultipleChange?: (urls: string[], itemIds?: string[]) => void; // Callback pour la sélection multiple avec IDs
   hideLibraryTab?: boolean; // Masquer l'onglet Bibliothèque (afficher seulement Upload et URL)
   disableAutoAdd?: boolean; // Désactiver l'ajout automatique à la bibliothèque (pour mode remplacement)
 }
@@ -63,6 +63,7 @@ export default function ImagePicker({
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]); // Pour l'upload multiple
   const [uploadPreviewUrls, setUploadPreviewUrls] = useState<string[]>([]); // URLs multiples
   const [selectedUrls, setSelectedUrls] = useState<string[]>([]); // Pour la sélection multiple
+  const [selectedIds, setSelectedIds] = useState<string[]>([]); // IDs des images sélectionnées
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // State pour le viewer d'images
@@ -115,10 +116,18 @@ export default function ImagePicker({
   };
 
   const handleToggleMultipleImage = (item: LibraryItem) => {
+    const isSelected = selectedUrls.includes(item.url);
+
     setSelectedUrls((prev) =>
-      prev.includes(item.url)
+      isSelected
         ? prev.filter((url) => url !== item.url)
         : [...prev, item.url],
+    );
+
+    setSelectedIds((prev) =>
+      isSelected
+        ? prev.filter((id) => id !== item.id)
+        : [...prev, item.id],
     );
   };
 
@@ -127,7 +136,7 @@ export default function ImagePicker({
 
   const handleConfirmMultiple = () => {
     if (onMultipleChange && selectedUrls.length > 0) {
-      onMultipleChange(selectedUrls);
+      onMultipleChange(selectedUrls, selectedIds);
       onClose();
     }
   };
@@ -232,12 +241,15 @@ export default function ImagePicker({
     if (uploadedFiles.length === 0 || uploadPreviewUrls.length === 0) return;
 
     const uploadedUrls: string[] = [];
+    const uploadedItemIds: string[] = [];
+
     for (const [index, file] of uploadedFiles.entries()) {
       const url = uploadPreviewUrls[index];
+      let addedItemId: string | undefined;
 
       // Ajouter à la bibliothèque uniquement si ce n'est pas en mode remplacement
       if (!disableAutoAdd) {
-        addItem({
+        addedItemId = addItem({
           type: "image",
           url,
           name: file.name.replace(/\.[^/.]+$/, ""),
@@ -247,11 +259,15 @@ export default function ImagePicker({
           locationId,
         });
       }
+
       uploadedUrls.push(url);
+      if (addedItemId) {
+        uploadedItemIds.push(addedItemId);
+      }
     }
 
     if (onMultipleChange) {
-      onMultipleChange(uploadedUrls);
+      onMultipleChange(uploadedUrls, uploadedItemIds);
     }
     onClose();
   };
@@ -484,7 +500,13 @@ export default function ImagePicker({
                     {selectedUrls.length > 1 ? "s" : ""}
                   </span>
                   <div className="flex gap-2">
-                    <Button variant="ghost" onClick={() => setSelectedUrls([])}>
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setSelectedUrls([]);
+                        setSelectedIds([]);
+                      }}
+                    >
                       Tout déselectionner
                     </Button>
                     <Button onClick={handleConfirmMultiple}>

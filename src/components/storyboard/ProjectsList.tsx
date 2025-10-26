@@ -23,7 +23,9 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
   // Initialiser avec les données mockées si activées
   useEffect(() => {
     if (projects.length === 0 && mockProjects.length > 0) {
-      mockProjects.forEach((project) => addProject(project));
+      for (const project of mockProjects) {
+        addProject(project);
+      }
     }
   }, [projects.length, addProject]);
 

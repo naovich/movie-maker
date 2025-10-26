@@ -1,12 +1,16 @@
 import { User } from "lucide-react";
 import { Card } from "../ui";
 import type { Character } from "../../../type/personne";
+import { useMediaUrl } from "../../hooks/useMediaUrl";
 
 interface CharacterCardProps {
   character: Character;
 }
 
-export default function CharacterCard({ character }: CharacterCardProps) {
+export default function CharacterCard({ character }: Readonly <CharacterCardProps>) {
+  const { resolveImageUrl } = useMediaUrl();
+  const headshotUrl = resolveImageUrl(character.photoIds?.headshot);
+
   const getAgeLabel = (age?: string) => {
     if (!age) return "Non spécifié";
     const labels: Record<string, string> = {
@@ -29,9 +33,9 @@ export default function CharacterCard({ character }: CharacterCardProps) {
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">
       {/* Header avec photo ou icône */}
       <div className="h-48 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-        {character.photos?.headshot ? (
+        {headshotUrl ? (
           <img
-            src={character.photos.headshot}
+            src={headshotUrl}
             alt={character.name}
             className="w-full h-full object-cover"
           />
@@ -76,7 +80,10 @@ export default function CharacterCard({ character }: CharacterCardProps) {
           character.psychology.personality.length > 0 && (
             <div className="pt-2 border-t border-border">
               <p className="text-xs text-foreground-secondary">
-                {character.psychology.personality.slice(0, 3).join(" • ")}
+                {character.psychology.personality
+                  .slice(0, 3)
+                  .map((trait) => trait.value)
+                  .join(" • ")}
               </p>
             </div>
           )}
