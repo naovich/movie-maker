@@ -130,6 +130,7 @@ export interface Character {
   clothes: ClothingSet[];
   relations?: CharacterRelation[];
   voiceProfile?: VoiceProfile;
+  projectId?: string; // ID du projet auquel appartient le personnage (optionnel pour personnages globaux)
 
   // Références aux images de la bibliothèque (par ID)
   photoIds?: {

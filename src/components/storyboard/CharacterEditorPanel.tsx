@@ -22,6 +22,7 @@ import {
   ImageViewer,
 } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
+import { useProjectStore } from "../../stores/projectStore";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
 import { useMediaUrl } from "../../hooks/useMediaUrl";
 import ImagePicker from "../library/ImagePicker";
@@ -73,6 +74,7 @@ export default function CharacterEditorPanel({
 }: CharacterEditorPanelProps) {
   const { characters, addCharacter, updateCharacter, deleteCharacter } =
     useStoryboardStore();
+  const { currentProject } = useProjectStore();
   const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] =
     useState<Omit<Character, "id">>(getEmptyCharacter());
@@ -122,6 +124,7 @@ export default function CharacterEditorPanel({
     const characterToSave: Character = {
       id: existingCharacter?.id || `character_${Date.now()}`,
       ...formData,
+      projectId: currentProject?.id,
     };
 
     if (existingCharacter) {

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Button, Textarea } from "../ui";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
+import { useProjectStore } from "../../stores/projectStore";
 import { useMediaUrl } from "../../hooks/useMediaUrl";
 import VideoPicker from "../library/VideoPicker";
 import type { Scene } from "../../../type/scene";
@@ -28,6 +29,7 @@ export default function SceneTrack({
   onUpdate,
 }: Readonly<SceneTrackProps>) {
   const { getShotById, addShot, setSelectedShotId } = useShotLibraryStore();
+  const { currentProject } = useProjectStore();
   const { resolveImageUrl } = useMediaUrl();
   const [selectedShotIndex, setSelectedShotIndex] = useState<number | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -132,6 +134,7 @@ export default function SceneTrack({
       title: `Shot ${scene.shotIds.length + 1}`,
       description: "",
       location: "urban",
+      projectId: currentProject?.id,
       environment: {
         weather: "sunny",
         atmosphere: "clear",

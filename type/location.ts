@@ -21,6 +21,9 @@ export interface Location {
   /** Type de lieu - définit la catégorie générale */
   type: "interior" | "exterior" | "urban" | "nature"
 
+  /** ID du projet auquel appartient le lieu (optionnel pour lieux globaux) */
+  projectId?: string
+
   // Références aux images de la bibliothèque (par ID)
   /** ID de l'image principale depuis la bibliothèque */
   mainPhotoId?: string

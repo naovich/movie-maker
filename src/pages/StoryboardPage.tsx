@@ -1,27 +1,23 @@
-import { useState } from "react";
 import { useProjectStore } from "../stores/projectStore";
 import ProjectsList from "../components/storyboard/ProjectsList";
 import ProjectDetail from "../components/storyboard/ProjectDetail";
 import type { Project } from "../../type/project";
 
 export default function StoryboardPage() {
-  const { currentProject } = useProjectStore();
-  const [selectedProject, setSelectedProject] = useState<Project | null>(
-    currentProject,
-  );
+  const { currentProject, setCurrentProject } = useProjectStore();
 
   const handleSelectProject = (project: Project) => {
-    setSelectedProject(project);
+    setCurrentProject(project);
   };
 
   const handleBack = () => {
-    setSelectedProject(null);
+    setCurrentProject(null);
   };
 
   return (
     <div className="h-full">
-      {selectedProject ? (
-        <ProjectDetail project={selectedProject} onBack={handleBack} />
+      {currentProject ? (
+        <ProjectDetail onBack={handleBack} />
       ) : (
         <ProjectsList onSelectProject={handleSelectProject} />
       )}

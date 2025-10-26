@@ -1,20 +1,27 @@
 import { useSearchParams } from "react-router-dom";
 import { ArrowLeft, Users, MapPin, Film } from "lucide-react";
 import { Button } from "../ui";
-import type { Project } from "../../../type/project";
+import { useProjectStore } from "../../stores/projectStore";
 import CharactersTab from "./CharactersTab";
 import LocationsTab from "./LocationsTab";
 import StoryboardEditorTab from "./StoryboardEditorTab";
 
 interface ProjectDetailProps {
-  project: Project;
   onBack: () => void;
 }
 
 type ProjectSubTab = "characters" | "locations" | "editor";
 
-export default function ProjectDetail({ project, onBack }: Readonly<ProjectDetailProps>) {
+export default function ProjectDetail({ onBack }: Readonly<ProjectDetailProps>) {
+  const { currentProject } = useProjectStore();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Si pas de projet sélectionné, retourner null
+  if (!currentProject) {
+    return null;
+  }
+
+  const project = currentProject;
 
   // Récupérer l'onglet actif depuis l'URL, par défaut "editor"
   const activeTab = (searchParams.get("tab") as ProjectSubTab) || "editor";

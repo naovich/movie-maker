@@ -30,7 +30,7 @@ const getEmptyProject = (): Omit<Project, "id"> => ({
 export default function ProjectFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { projects, addProject, updateProject } = useProjectStore();
+  const { projects, addProject, updateProject, setCurrentProject } = useProjectStore();
   const [formData, setFormData] =
     useState<Omit<Project, "id">>(getEmptyProject());
 
@@ -61,8 +61,10 @@ export default function ProjectFormPage() {
 
     if (isEdit) {
       updateProject(projectToSave.id, projectToSave);
+      setCurrentProject(projectToSave);
     } else {
       addProject(projectToSave);
+      setCurrentProject(projectToSave);
     }
 
     navigate(STORYBOARD_ROUTE);

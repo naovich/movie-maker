@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
+import { useProjectStore } from "../../stores/projectStore";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
 import ImagePicker from "../library/ImagePicker";
 import { useMediaUrl } from "../../hooks/useMediaUrl";
@@ -44,6 +45,7 @@ export default function LocationEditorPanel({
 }: Readonly<LocationEditorPanelProps>) {
   const { locations, addLocation, updateLocation, deleteLocation } =
     useStoryboardStore();
+  const { currentProject } = useProjectStore();
   const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] =
     useState<Omit<Location, "id">>(getEmptyLocation());
@@ -82,6 +84,7 @@ export default function LocationEditorPanel({
     const locationToSave: Location = {
       id: existingLocation?.id || `location_${Date.now()}`,
       ...formData,
+      projectId: currentProject?.id,
     };
 
     if (existingLocation) {

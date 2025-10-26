@@ -17,6 +17,7 @@ import { Sound } from "./sound";
 export interface Shot extends Image {
   sound: Sound;
   dialogue: DialogueLine[];
+  projectId?: string; // ID du projet auquel appartient le shot (optionnel pour shots globaux)
 
   // Références aux images de la bibliothèque (par ID)
   startImageId?: string;  // ID de l'image source pour le début (référence LibraryItem)

@@ -47,6 +47,11 @@ export default function StoryboardEditorTab() {
     return expandedEditor ? 'flex-1' : 'w-96 flex-shrink-0';
   };
 
+  // Filtrer les storyboards par projet actuel
+  const projectStoryboards = storyboards.filter(
+    (sb) => sb.projectId === currentProject?.id
+  );
+
   // Initialiser avec les données mockées si activées
   useEffect(() => {
     if (storyboards.length === 0 && mockStoryboards.length > 0) {
@@ -54,15 +59,39 @@ export default function StoryboardEditorTab() {
         addStoryboard(sb);
       }
     }
-    if (!currentStoryboard && storyboards.length > 0) {
-      setCurrentStoryboard(storyboards[0]);
+  }, [addStoryboard, storyboards.length]);
+
+  // Sélectionner automatiquement le premier storyboard du projet si aucun n'est sélectionné
+  // Et réinitialiser le shot sélectionné quand on change de projet
+  useEffect(() => {
+    if (currentProject) {
+      // Si le storyboard actuel n'appartient pas au projet actuel, le désélectionner
+      if (currentStoryboard && currentStoryboard.projectId !== currentProject.id) {
+        setCurrentStoryboard(null);
+        setSelectedShotId(null); // Réinitialiser le shot sélectionné
+        return;
+      }
+      // Si aucun storyboard n'est sélectionné et qu'il y en a pour ce projet, sélectionner le premier
+      const filtered = storyboards.filter((sb) => sb.projectId === currentProject.id);
+      if (!currentStoryboard && filtered.length > 0) {
+        setCurrentStoryboard(filtered[0]);
+      }
+
+      // Vérifier si le shot sélectionné appartient au projet actuel
+      if (selectedShotId) {
+        const { getShotById } = useShotLibraryStore.getState();
+        const selectedShot = getShotById(selectedShotId);
+        if (selectedShot && selectedShot.projectId !== currentProject.id) {
+          setSelectedShotId(null); // Désélectionner le shot s'il n'appartient pas au projet actuel
+        }
+      }
     }
-  }, [addStoryboard, currentStoryboard, setCurrentStoryboard, storyboards]);
+  }, [currentProject, currentStoryboard, setCurrentStoryboard, storyboards, selectedShotId, setSelectedShotId]);
 
   const handleCreateStoryboard = () => {
     const newStoryboard = {
       id: `storyboard_${Date.now()}`,
-      title: `Nouveau Storyboard ${storyboards.length + 1}`,
+      title: `Nouveau Storyboard ${projectStoryboards.length + 1}`,
       description: "",
       projectId: currentProject?.id,
       sceneIds: [],
@@ -84,7 +113,7 @@ export default function StoryboardEditorTab() {
           <select
             value={currentStoryboard?.id || ""}
             onChange={(e) => {
-              const sb = storyboards.find((s) => s.id === e.target.value);
+              const sb = projectStoryboards.find((s) => s.id === e.target.value);
               if (sb) setCurrentStoryboard(sb);
             }}
             className="px-3 py-2 bg-background border border-border rounded text-sm font-medium text-foreground"
@@ -92,7 +121,7 @@ export default function StoryboardEditorTab() {
             <option value="" disabled>
               Sélectionner un storyboard
             </option>
-            {storyboards.map((sb) => (
+            {projectStoryboards.map((sb) => (
               <option key={sb.id} value={sb.id}>
                 {sb.title}
               </option>

@@ -3,31 +3,70 @@ import {
   Image as ImageIcon,
   Video as VideoIcon,
   Search,
-  Plus,
   Edit,
+  Plus,
 } from "lucide-react";
 import { Card, Input, Button } from "../ui";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
+import { useProjectStore } from "../../stores/projectStore";
 import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Shot } from "../../../type/shot";
+
+const createEmptyShot = (projectId: string | undefined, count: number): Shot => ({
+  id: `shot_${Date.now()}`,
+  title: `Shot ${count + 1}`,
+  description: "",
+  location: "urban",
+  projectId,
+  environment: {
+    weather: "sunny",
+    atmosphere: "clear",
+  },
+  time: "afternoon",
+  figuresCount: "one",
+  characters: [],
+  camera: {
+    cameraAngle: "eye_level",
+    cameraType: "cinema_camera",
+    cameraStyle: "static",
+    colorGrading: "unspecified",
+    movement: "static",
+  },
+  sound: {
+    id: `sound_${Date.now()}`,
+    type: "ambient",
+    description: "",
+  },
+  dialogue: [],
+  generation: {
+    imageOnly: true,
+  },
+});
 
 /**
  * Panneau de bibliothèque de shots
  *
  * Fonctionnalités:
- * - Affiche tous les shots de la bibliothèque
+ * - Affiche tous les shots de la bibliothèque du projet actuel
  * - Permet de créer un nouveau shot
  * - Permet d'éditer un shot existant
  * - Permet le drag & drop vers les scènes
  * - Recherche par titre
  */
 export default function ShotLibraryPanel() {
-  const { shots, setSelectedShotId } = useShotLibraryStore();
+  const { shots, addShot, setSelectedShotId } = useShotLibraryStore();
+  const { currentProject } = useProjectStore();
   const { resolveImageUrl } = useMediaUrl();
   const [searchQuery, setSearchQuery] = useState("");
   const [draggedShotId, setDraggedShotId] = useState<string | null>(null);
 
-  const filteredShots = shots.filter((shot) =>
+  // Filtrer les shots par projet actuel
+  const projectShots = shots.filter(
+    (shot) => shot.projectId === currentProject?.id
+  );
+
+  // Filtrer par recherche
+  const filteredShots = projectShots.filter((shot) =>
     shot.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -43,8 +82,12 @@ export default function ShotLibraryPanel() {
   };
 
   const handleCreateShot = () => {
-    // Créer un nouveau shot vide et l'ouvrir dans le panneau
-    setSelectedShotId(null); // null = nouveau shot
+    // Créer immédiatement le shot dans la bibliothèque
+    const newShot = createEmptyShot(currentProject?.id, projectShots.length);
+    addShot(newShot);
+
+    // Ouvrir le panneau d'édition avec ce shot
+    setSelectedShotId(newShot.id);
   };
 
   const handleSelectShot = (shot: Shot) => {
@@ -56,7 +99,7 @@ export default function ShotLibraryPanel() {
     <>
       <Card className="min-h-[200px] max-h-[800px] h-full flex flex-col">
         <div className="pb-2 border-b border-border">
-          <div className="flex justify-between mb-3 gap-2 flex-col">
+          <div className="flex justify-between items-start mb-3 gap-2">
             <h4 className="font-semibold text-foreground">
               Bibliothèque de shots
             </h4>

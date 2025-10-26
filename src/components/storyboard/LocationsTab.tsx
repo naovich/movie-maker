@@ -2,15 +2,22 @@ import { useState, useEffect } from "react";
 import { MapPin, Plus, Search } from "lucide-react";
 import { Button, Input } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
+import { useProjectStore } from "../../stores/projectStore";
 import { mockLocations } from "../../mocks/locations";
 import LocationCard from "./LocationCard";
 import LocationEditorPanel from "./LocationEditorPanel";
 
 export default function LocationsTab() {
   const { locations, addLocation } = useStoryboardStore();
+  const { currentProject } = useProjectStore();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
   const [showEditor, setShowEditor] = useState(true);
+
+  // Filtrer les lieux par projet actuel
+  const projectLocations = locations.filter(
+    (loc) => loc.projectId === currentProject?.id
+  );
 
   // Initialiser avec les données mockées si activées
   useEffect(() => {
@@ -21,8 +28,8 @@ export default function LocationsTab() {
     }
   }, [addLocation, locations.length]);
 
-  // Filtrage
-  const filteredLocations = locations.filter(
+  // Filtrage par recherche
+  const filteredLocations = projectLocations.filter(
     (loc) =>
       loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       loc.type.toLowerCase().includes(searchQuery.toLowerCase()) ||

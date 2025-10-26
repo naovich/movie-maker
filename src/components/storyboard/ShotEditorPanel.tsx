@@ -40,39 +40,13 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
       const shot = getShotById(shotId);
       if (shot) {
         setFormData(shot);
+      } else {
+        // Shot non trouvé, vider le panneau
+        setFormData(null);
       }
     } else {
-      // Nouveau shot
-      setFormData({
-        id: `shot_${Date.now()}`,
-        title: "",
-        description: "",
-        location: "urban",
-        environment: {
-          weather: "sunny",
-          atmosphere: "clear",
-        },
-        time: "afternoon",
-        figuresCount: "one",
-        characters: [],
-        characterIds: [],
-        camera: {
-          cameraAngle: "eye_level",
-          cameraType: "cinema_camera",
-          cameraStyle: "static",
-          colorGrading: "unspecified",
-          movement: "static",
-        },
-        sound: {
-          id: `sound_${Date.now()}`,
-          type: "ambient",
-          description: "",
-        },
-        dialogue: [],
-        generation: {
-          imageOnly: true,
-        },
-      });
+      // Aucun shot sélectionné, vider le panneau
+      setFormData(null);
     }
   }, [shotId, getShotById]);
 
@@ -88,12 +62,12 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
       if (existingShot) {
         // Mise à jour d'un shot existant
         updateShot(shotToSave.id, shotToSave);
-      } else if (shotId) {
-        // C'est un nouveau shot qui a un shotId, l'ajouter au store
+      } else {
+        // C'est un nouveau shot, l'ajouter au store
         addShot(shotToSave);
       }
     }
-  }, [formData, shotId, getShotById, updateShot, addShot]);
+  }, [formData, getShotById, updateShot, addShot]);
 
 
   // Dialogue handlers

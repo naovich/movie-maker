@@ -2,15 +2,22 @@ import { useState, useEffect } from "react";
 import { Users as UsersIcon, Plus, Search, User } from "lucide-react";
 import { Button, Input } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
+import { useProjectStore } from "../../stores/projectStore";
 import { mockCharacters } from "../../mocks/characters";
 import CharacterCard from "./CharacterCard";
 import CharacterEditorPanel from "./CharacterEditorPanel";
 
 export default function CharactersTab() {
   const { characters, addCharacter } = useStoryboardStore();
+  const { currentProject } = useProjectStore();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null);
   const [showEditor, setShowEditor] = useState(true);
+
+  // Filtrer les personnages par projet actuel
+  const projectCharacters = characters.filter(
+    (char) => char.projectId === currentProject?.id
+  );
 
   // Initialiser avec les données mockées si activées
   useEffect(() => {
@@ -21,8 +28,8 @@ export default function CharactersTab() {
     }
   }, [characters.length, addCharacter]);
 
-  // Filtrage
-  const filteredCharacters = characters.filter((char) =>
+  // Filtrage par recherche
+  const filteredCharacters = projectCharacters.filter((char) =>
     char.name.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
