@@ -1,7 +1,8 @@
 import { useSearchParams } from "react-router-dom";
-import { ArrowLeft, Users, MapPin, Film } from "lucide-react";
+import { ArrowLeft, Users, MapPin, Film, Download } from "lucide-react";
 import { Button } from "../ui";
 import { useProjectStore } from "../../stores/projectStore";
+import { useProjectImportExport } from "../../hooks/useProjectImportExport";
 import CharactersTab from "./CharactersTab";
 import LocationsTab from "./LocationsTab";
 import StoryboardEditorTab from "./StoryboardEditorTab";
@@ -15,6 +16,7 @@ type ProjectSubTab = "characters" | "locations" | "editor";
 export default function ProjectDetail({ onBack }: Readonly<ProjectDetailProps>) {
   const { currentProject } = useProjectStore();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { exportCurrentProject, isExporting } = useProjectImportExport();
 
   // Si pas de projet sélectionné, retourner null
   if (!currentProject) {
@@ -22,6 +24,10 @@ export default function ProjectDetail({ onBack }: Readonly<ProjectDetailProps>) 
   }
 
   const project = currentProject;
+
+  const handleExport = async () => {
+    await exportCurrentProject({ includeMedia: true });
+  };
 
   // Récupérer l'onglet actif depuis l'URL, par défaut "editor"
   const activeTab = (searchParams.get("tab") as ProjectSubTab) || "editor";
@@ -88,6 +94,14 @@ export default function ProjectDetail({ onBack }: Readonly<ProjectDetailProps>) 
               )}
             </div>
           </div>
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={isExporting}
+          >
+            <Download className="w-4 h-4" />
+            {isExporting ? "Export en cours..." : "Exporter le projet"}
+          </Button>
         </div>
       </div>
 
