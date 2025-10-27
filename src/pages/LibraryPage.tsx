@@ -125,6 +125,16 @@ export default function LibraryPage() {
     }
   };
 
+  const getVideoSourceLabel = (url: string): string => {
+    if (url.includes('youtube.com')) {
+      return 'YouTube';
+    }
+    if (url.includes('drive.google.com')) {
+      return 'Google Drive';
+    }
+    return 'Vidéo';
+  };
+
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
@@ -238,7 +248,7 @@ export default function LibraryPage() {
         {/* Tags filter */}
         {allTags.length > 0 && (
           <div>
-            <label className="text-sm font-medium mb-2 block flex items-center gap-2">
+            <label className="text-sm font-medium mb-2  flex items-center gap-2">
               <Tag className="w-4 h-4" />
               Filtrer par tags
             </label>
@@ -292,12 +302,67 @@ export default function LibraryPage() {
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
-        {filteredItems.length === 0 && projectItems.length > 0 ? (
-          <div className="text-center py-12">
-            <LibraryIcon className="w-16 h-16 mx-auto mb-4 text-foreground-tertiary" />
-            <p className="text-foreground-secondary">Aucun résultat trouvé</p>
-          </div>
-        ) : viewMode === "grid" ? (
+        {renderContent()}
+      </div>
+
+      {/* Detail Panel - à implémenter si besoin */}
+
+      {/* Image Viewer Modal */}
+      {viewerOpen && (
+        <ImageViewer
+          imageUrl={viewerImageUrl}
+          imageName={viewerImageName}
+          onClose={() => setViewerOpen(false)}
+        />
+      )}
+
+      {/* Video Viewer Modal */}
+      {videoViewerOpen && (
+        <VideoViewer
+          videoUrl={videoViewerUrl}
+          videoName={videoViewerName}
+          onClose={() => setVideoViewerOpen(false)}
+        />
+      )}
+
+      {/* Add Image Modal - Seulement Upload et URL (pas Bibliothèque) */}
+      {showAddImageModal && (
+        <ImagePicker
+          onChange={handleAddImage}
+          onClose={() => setShowAddImageModal(false)}
+          filterType="image"
+          hideLibraryTab={true}
+        />
+      )}
+
+      {/* Edit Item Modal - Éditer URL, nom, description, tags */}
+      {showEditModal && itemToEdit && (
+        <EditItemModal
+          item={itemToEdit}
+          onSave={handleSaveEdit}
+          onClose={() => {
+            setShowEditModal(false);
+            setItemToEdit(null);
+          }}
+        />
+      )}
+    </div>
+  );
+
+  function renderContent() {
+    // No results found
+    if (filteredItems.length === 0 && projectItems.length > 0) {
+      return (
+        <div className="text-center py-12">
+          <LibraryIcon className="w-16 h-16 mx-auto mb-4 text-foreground-tertiary" />
+          <p className="text-foreground-secondary">Aucun résultat trouvé</p>
+        </div>
+      );
+    }
+
+    // Grid view
+    if (viewMode === "grid") {
+      return (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {filteredItems.map((item) => (
               <Card
@@ -310,7 +375,7 @@ export default function LibraryPage() {
                     <div className="w-full h-full flex items-center justify-center bg-black">
                       <Film className="w-12 h-12 text-primary" />
                       <div className="absolute bottom-2 left-2 right-2 text-xs text-white bg-black/60 p-1 rounded truncate">
-                        {item.url.includes('youtube.com') ? 'YouTube' : item.url.includes('drive.google.com') ? 'Google Drive' : 'Vidéo'}
+                        {getVideoSourceLabel(item.url)}
                       </div>
                     </div>
                   ) : (
@@ -363,115 +428,75 @@ export default function LibraryPage() {
               </Card>
             ))}
           </div>
-        ) : (
-          <div className="space-y-2">
-            {filteredItems.map((item) => (
-              <Card
-                key={item.id}
-                className="p-4 cursor-pointer hover:bg-background-secondary transition-colors"
-                onClick={() => handleViewImage(item)}
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-background-secondary rounded overflow-hidden flex-shrink-0">
-                    {item.type === "video" ? (
-                      <div className="w-full h-full flex items-center justify-center bg-black">
-                        <Film className="w-8 h-8 text-primary" />
-                      </div>
-                    ) : (
-                      <img
-                        src={item.url}
-                        alt={item.name || "Image"}
-                        className="w-full h-full object-cover"
-                      />
-                    )}
+      );
+    }
+
+    // List view
+    return (
+      <div className="space-y-2">
+        {filteredItems.map((item) => (
+          <Card
+            key={item.id}
+            className="p-4 cursor-pointer hover:bg-background-secondary transition-colors"
+            onClick={() => handleViewImage(item)}
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 bg-background-secondary rounded overflow-hidden flex-shrink-0">
+                {item.type === "video" ? (
+                  <div className="w-full h-full flex items-center justify-center bg-black">
+                    <Film className="w-8 h-8 text-primary" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{item.name}</p>
-                    {item.description && (
-                      <p className="text-sm text-foreground-secondary truncate">
-                        {item.description}
-                      </p>
-                    )}
-                    {item.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {item.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2 py-0.5 bg-primary/10 text-primary text-xs rounded"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                ) : (
+                  <img
+                    src={item.url}
+                    alt={item.name || "Image"}
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium truncate">{item.name}</p>
+                {item.description && (
+                  <p className="text-sm text-foreground-secondary truncate">
+                    {item.description}
+                  </p>
+                )}
+                {item.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {item.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2 py-0.5 bg-primary/10 text-primary text-xs rounded"
+                      >
+                        {tag}
+                      </span>
+                    ))}
                   </div>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={(e) => handleOpenEditModal(item, e)}
-                    >
-                      <Edit className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete(item.id);
-                      }}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
-        )}
+                )}
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={(e) => handleOpenEditModal(item, e)}
+                >
+                  <Edit className="w-4 h-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDelete(item.id);
+                  }}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </Card>
+        ))}
       </div>
-
-      {/* Detail Panel - à implémenter si besoin */}
-
-      {/* Image Viewer Modal */}
-      {viewerOpen && (
-        <ImageViewer
-          imageUrl={viewerImageUrl}
-          imageName={viewerImageName}
-          onClose={() => setViewerOpen(false)}
-        />
-      )}
-
-      {/* Video Viewer Modal */}
-      {videoViewerOpen && (
-        <VideoViewer
-          videoUrl={videoViewerUrl}
-          videoName={videoViewerName}
-          onClose={() => setVideoViewerOpen(false)}
-        />
-      )}
-
-      {/* Add Image Modal - Seulement Upload et URL (pas Bibliothèque) */}
-      {showAddImageModal && (
-        <ImagePicker
-          onChange={handleAddImage}
-          onClose={() => setShowAddImageModal(false)}
-          filterType="image"
-          hideLibraryTab={true}
-        />
-      )}
-
-      {/* Edit Item Modal - Éditer URL, nom, description, tags */}
-      {showEditModal && itemToEdit && (
-        <EditItemModal
-          item={itemToEdit}
-          onSave={handleSaveEdit}
-          onClose={() => {
-            setShowEditModal(false);
-            setItemToEdit(null);
-          }}
-        />
-      )}
-    </div>
-  );
+    );
+  }
 }
