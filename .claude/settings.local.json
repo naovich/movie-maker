@@ -30,7 +30,11 @@
       "Bash(done)",
       "Bash(find:*)",
       "Bash(npx eslint:*)",
-      "Bash(for file in src/components/storyboard/CharacterEditorPanel.tsx src/pages/CharacterFormPage.tsx src/components/library/ImagePicker.tsx)"
+      "Bash(for file in src/components/storyboard/CharacterEditorPanel.tsx src/pages/CharacterFormPage.tsx src/components/library/ImagePicker.tsx)",
+      "Read(//c/Users/nadho/Desktop/**)",
+      "Bash(powershell:*)",
+      "Bash(node:*)",
+      "Bash(del:*)"
     ],
     "deny": [],
     "ask": []

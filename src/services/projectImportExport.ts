@@ -3,8 +3,9 @@ import { useStoryboardStore } from '@/stores/storyboardStore';
 import { useSceneStore } from '@/stores/sceneStore';
 import { useShotLibraryStore } from '@/stores/shotLibraryStore';
 import { useLibraryStore } from '@/stores/libraryStore';
-import { exportProject, importProject, restoreMediaUrls, ProjectExport } from '@/utils/projectExport';
+import { exportProject, importProject, ProjectExport } from '@/utils/projectExport';
 import { Project } from '../../type/project';
+import '../utils/debugImport'; // Pour activer le debug dans la console
 
 /**
  * Service pour exporter et importer des projets
@@ -13,7 +14,7 @@ export class ProjectImportExportService {
   /**
    * Exporte le projet courant avec toutes ses dépendances
    */
-  static async exportCurrentProject(options?: { includeMedia?: boolean }): Promise<void> {
+  static async exportCurrentProject(): Promise<void> {
     const projectStore = useProjectStore.getState();
     const storyboardStore = useStoryboardStore.getState();
     const sceneStore = useSceneStore.getState();
@@ -76,15 +77,14 @@ export class ProjectImportExportService {
       projectStoryboards,
       projectScenes,
       projectShots,
-      projectLibraryItems,
-      options
+      projectLibraryItems
     );
   }
 
   /**
    * Exporte un projet spécifique par son ID
    */
-  static async exportProjectById(projectId: string, options?: { includeMedia?: boolean }): Promise<void> {
+  static async exportProjectById(projectId: string): Promise<void> {
     const projectStore = useProjectStore.getState();
     const storyboardStore = useStoryboardStore.getState();
     const sceneStore = useSceneStore.getState();
@@ -139,8 +139,7 @@ export class ProjectImportExportService {
       projectStoryboards,
       projectScenes,
       projectShots,
-      projectLibraryItems,
-      options
+      projectLibraryItems
     );
   }
 
@@ -168,22 +167,19 @@ export class ProjectImportExportService {
     // Importer et parser le fichier
     const exportData = await importProject(file);
 
-    // Restaurer les URLs des médias
-    const restoredData: ProjectExport = restoreMediaUrls(exportData, exportData.mediaFiles || {});
-
     const projectStore = useProjectStore.getState();
     const storyboardStore = useStoryboardStore.getState();
     const sceneStore = useSceneStore.getState();
     const shotLibraryStore = useShotLibraryStore.getState();
     const libraryStore = useLibraryStore.getState();
 
-    let project = restoredData.project;
-    let characters = restoredData.characters;
-    let locations = restoredData.locations;
-    let storyboards = restoredData.storyboards;
-    let scenes = restoredData.scenes;
-    let shots = restoredData.shots;
-    let libraryItems = restoredData.libraryItems;
+    let project = exportData.project;
+    let characters = exportData.characters;
+    let locations = exportData.locations;
+    let storyboards = exportData.storyboards;
+    let scenes = exportData.scenes;
+    let shots = exportData.shots;
+    let libraryItems = exportData.libraryItems;
 
     // Générer de nouveaux IDs si demandé
     if (generateNewIds) {
@@ -206,6 +202,8 @@ export class ProjectImportExportService {
       // Remplacer les IDs dans toutes les entités
       project = { ...project, id: newProjectId };
 
+      // Passe 1: Générer les nouveaux IDs pour Characters et Locations
+      // (sans mapper les photoIds pour l'instant)
       characters = characters.map(char => ({
         ...char,
         id: generateNewId(char.id),
@@ -218,12 +216,32 @@ export class ProjectImportExportService {
         projectId: loc.projectId === oldProjectId ? newProjectId : loc.projectId,
       }));
 
+      // Passe 2: Mapper les LibraryItems (maintenant que Characters et Locations sont dans idMap)
       libraryItems = libraryItems.map(item => ({
         ...item,
         id: generateNewId(item.id),
         projectId: item.projectId === oldProjectId ? newProjectId : item.projectId,
         characterId: item.characterId ? idMap.get(item.characterId) || item.characterId : undefined,
         locationId: item.locationId ? idMap.get(item.locationId) || item.locationId : undefined,
+      }));
+
+      // Passe 3: Mettre à jour les photoIds des Characters et Locations
+      // (maintenant que les LibraryItems sont dans idMap)
+      characters = characters.map(char => ({
+        ...char,
+        photoIds: char.photoIds ? {
+          headshot: char.photoIds.headshot ? idMap.get(char.photoIds.headshot) || char.photoIds.headshot : undefined,
+          headShootProfile: char.photoIds.headShootProfile ? idMap.get(char.photoIds.headShootProfile) || char.photoIds.headShootProfile : undefined,
+          fullBody: char.photoIds.fullBody ? idMap.get(char.photoIds.fullBody) || char.photoIds.fullBody : undefined,
+          fullBack: char.photoIds.fullBack ? idMap.get(char.photoIds.fullBack) || char.photoIds.fullBack : undefined,
+          others: char.photoIds.others?.map(id => idMap.get(id) || id),
+        } : undefined,
+      }));
+
+      locations = locations.map(loc => ({
+        ...loc,
+        mainPhotoId: loc.mainPhotoId ? idMap.get(loc.mainPhotoId) || loc.mainPhotoId : undefined,
+        otherPhotoIds: loc.otherPhotoIds?.map(id => idMap.get(id) || id),
       }));
 
       shots = shots.map(shot => ({
@@ -276,6 +294,24 @@ export class ProjectImportExportService {
       projectStore.addProject(project);
     }
 
+    // IMPORTANT: Ajouter les LibraryItems EN PREMIER
+    // pour que les références par ID dans les autres entités puissent être résolues
+    console.log(`Import: Ajout de ${libraryItems.length} LibraryItems...`);
+    libraryItems.forEach(item => {
+      const existing = libraryStore.items.find(i => i.id === item.id);
+      if (existing && replaceExisting) {
+        libraryStore.updateItem(item.id, item);
+        console.log(`  ✓ Updated LibraryItem: ${item.id} (${item.url.substring(0, 50)}...)`);
+      } else if (!existing) {
+        // Utiliser addItemWithId au lieu de addItem pour préserver l'ID
+        libraryStore.addItemWithId(item);
+        console.log(`  ✓ Added LibraryItem: ${item.id} (${item.url.substring(0, 50)}...)`);
+      } else {
+        console.log(`  ⊘ Skipped LibraryItem: ${item.id} (already exists)`);
+      }
+    });
+    console.log(`Import: LibraryItems terminés. Total dans le store: ${libraryStore.items.length}`);
+
     // Ajouter les entités liées
     characters.forEach(char => {
       const existing = storyboardStore.characters.find(c => c.id === char.id);
@@ -295,12 +331,14 @@ export class ProjectImportExportService {
       }
     });
 
+    console.log(`Import: Ajout de ${shots.length} Shots...`);
     shots.forEach(shot => {
       const existing = shotLibraryStore.shots.find(s => s.id === shot.id);
       if (existing && replaceExisting) {
         shotLibraryStore.updateShot(shot.id, shot);
       } else if (!existing) {
         shotLibraryStore.addShot(shot);
+        console.log(`  ✓ Added Shot: ${shot.id}, startImageId: ${shot.startImageId || 'none'}`);
       }
     });
 
@@ -319,15 +357,6 @@ export class ProjectImportExportService {
         storyboardStore.updateStoryboard(sb.id, sb);
       } else if (!existing) {
         storyboardStore.addStoryboard(sb);
-      }
-    });
-
-    libraryItems.forEach(item => {
-      const existing = libraryStore.items.find(i => i.id === item.id);
-      if (existing && replaceExisting) {
-        libraryStore.updateItem(item.id, item);
-      } else if (!existing) {
-        libraryStore.addItem(item);
       }
     });
 
