@@ -45,6 +45,9 @@ interface LibraryState {
   getItemsByCharacter: (characterId: string) => LibraryItem[];
   getItemsByLocation: (locationId: string) => LibraryItem[];
   getAllTags: () => string[];
+
+  // Import/Export
+  addItemWithId: (item: LibraryItem) => void; // Pour l'import avec ID existant
 }
 
 const defaultFilters: LibraryFilters = {};
@@ -228,6 +231,13 @@ export const useLibraryStore = create<LibraryState>()(
       getAllTags: () => {
         const allTags = get().items.flatMap((item) => item.tags);
         return [...new Set(allTags)].sort();
+      },
+
+      // Import/Export - Ajouter un item avec un ID existant
+      addItemWithId: (item) => {
+        set((state) => ({
+          items: [...state.items, item],
+        }));
       },
     }),
     {

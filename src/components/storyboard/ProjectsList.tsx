@@ -1,9 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, FolderOpen, Edit2, Trash2, ChevronRight } from "lucide-react";
+import { Plus, FolderOpen, Edit2, Trash2, ChevronRight, Download, Upload } from "lucide-react";
 import { Button, Card } from "../ui";
 import { useProjectStore } from "../../stores/projectStore";
 import { mockProjects } from "../../mocks/projects";
+import { useProjectImportExport } from "../../hooks/useProjectImportExport";
 import type { Project } from "../../../type/project";
 
 interface ProjectsListProps {
@@ -19,6 +20,9 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
     deleteProject,
     setCurrentProject,
   } = useProjectStore();
+
+  const { exportProjectById, importProject, isExporting, isImporting } = useProjectImportExport();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Initialiser avec les données mockées si activées
   useEffect(() => {
@@ -44,6 +48,29 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
     }
   };
 
+  const handleExportProject = async (e: React.MouseEvent, projectId: string) => {
+    e.stopPropagation();
+    await exportProjectById(projectId, { includeMedia: true });
+  };
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      await importProject(file, {
+        generateNewIds: true,
+        setAsCurrent: true,
+      });
+      // Réinitialiser l'input pour permettre de réimporter le même fichier
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
   return (
     <div className="max-w-6xl mx-auto">
       {/* Header */}
@@ -59,11 +86,29 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
               lieux
             </p>
           </div>
-          <Button onClick={() => navigate("/storyboard/project/new")} size="lg">
-            <Plus className="w-5 h-5" />
-            Nouveau Projet
-          </Button>
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              onClick={handleImportClick}
+              size="lg"
+              disabled={isImporting}
+            >
+              <Upload className="w-5 h-5" />
+              {isImporting ? "Import en cours..." : "Importer"}
+            </Button>
+            <Button onClick={() => navigate("/storyboard/project/new")} size="lg">
+              <Plus className="w-5 h-5" />
+              Nouveau Projet
+            </Button>
+          </div>
         </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json"
+          onChange={handleFileChange}
+          className="hidden"
+        />
       </div>
 
       {/* Liste des projets */}
@@ -139,6 +184,15 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
                 >
                   <Edit2 className="w-4 h-4" />
                   Éditer
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={(e) => handleExportProject(e, project.id)}
+                  disabled={isExporting}
+                  title="Exporter le projet"
+                >
+                  <Download className="w-4 h-4" />
                 </Button>
                 <Button
                   variant="ghost"
