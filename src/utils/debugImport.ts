@@ -12,13 +12,13 @@ export function debugImportState() {
   console.log('=== DEBUG IMPORT STATE ===\n');
 
   console.log('📚 LibraryItems:', libraryStore.items.length);
-  libraryStore.items.slice(0, 3).forEach(item => {
+  for (const item of libraryStore.items.slice(0, 3)) {
     console.log(`  - ${item.id}`);
     console.log(`    URL: ${item.url.substring(0, 60)}...`);
-  });
+  }
 
   console.log('\n🎬 Shots:', shotStore.shots.length);
-  shotStore.shots.slice(0, 3).forEach(shot => {
+  for (const shot of shotStore.shots.slice(0, 3)) {
     console.log(`  - ${shot.id}`);
     console.log(`    startImageId: ${shot.startImageId || 'undefined'}`);
 
@@ -30,7 +30,7 @@ export function debugImportState() {
         console.log(`    ❌ LibraryItem NOT FOUND`);
       }
     }
-  });
+  }
 
   // Test de résolution d'ID
   if (shotStore.shots.length > 0 && shotStore.shots[0].startImageId) {
@@ -51,6 +51,10 @@ export function debugImportState() {
 }
 
 // Exposer globalement pour usage dans la console
-if (typeof window !== 'undefined') {
-  (window as any).debugImportState = debugImportState;
+if (globalThis.window !== undefined) {
+  // Étendre l'interface Window avec notre fonction de debug
+  interface WindowWithDebug extends Window {
+    debugImportState?: typeof debugImportState;
+  }
+  (globalThis.window as WindowWithDebug).debugImportState = debugImportState;
 }
