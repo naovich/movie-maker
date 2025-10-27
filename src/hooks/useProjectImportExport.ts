@@ -10,8 +10,8 @@ export interface UseProjectImportExportReturn {
   error: string | null;
 
   // Actions
-  exportCurrentProject: (options?: { includeMedia?: boolean }) => Promise<void>;
-  exportProjectById: (projectId: string, options?: { includeMedia?: boolean }) => Promise<void>;
+  exportCurrentProject: () => Promise<void>;
+  exportProjectById: (projectId: string) => Promise<void>;
   importProject: (
     file: File,
     options?: {
@@ -34,12 +34,12 @@ export function useProjectImportExport(): UseProjectImportExportReturn {
   const { addToast } = useToastStore();
 
   const exportCurrentProject = useCallback(
-    async (options?: { includeMedia?: boolean }) => {
+    async () => {
       setIsExporting(true);
       setError(null);
 
       try {
-        await ProjectImportExportService.exportCurrentProject(options);
+        await ProjectImportExportService.exportCurrentProject();
         addToast({
           message: 'Projet exporté avec succès',
           type: 'success',
@@ -59,12 +59,12 @@ export function useProjectImportExport(): UseProjectImportExportReturn {
   );
 
   const exportProjectById = useCallback(
-    async (projectId: string, options?: { includeMedia?: boolean }) => {
+    async (projectId: string) => {
       setIsExporting(true);
       setError(null);
 
       try {
-        await ProjectImportExportService.exportProjectById(projectId, options);
+        await ProjectImportExportService.exportProjectById(projectId);
         addToast({
           message: 'Projet exporté avec succès',
           type: 'success',

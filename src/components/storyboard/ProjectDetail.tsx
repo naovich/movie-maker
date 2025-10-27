@@ -26,7 +26,7 @@ export default function ProjectDetail({ onBack }: Readonly<ProjectDetailProps>) 
   const project = currentProject;
 
   const handleExport = async () => {
-    await exportCurrentProject({ includeMedia: true });
+    await exportCurrentProject();
   };
 
   // Récupérer l'onglet actif depuis l'URL, par défaut "editor"
@@ -95,7 +95,7 @@ export default function ProjectDetail({ onBack }: Readonly<ProjectDetailProps>) 
             </div>
           </div>
           <Button
-            variant="outline"
+            variant="secondary"
             onClick={handleExport}
             disabled={isExporting}
           >

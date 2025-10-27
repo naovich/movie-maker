@@ -5,7 +5,46 @@ import { useShotLibraryStore } from '@/stores/shotLibraryStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { exportProject, importProject, ProjectExport } from '@/utils/projectExport';
 import { Project } from '../../type/project';
+import { Character } from '../../type/personne';
+import { Location } from '../../type/location';
+import { Storyboard } from '../../type/storyboard';
+import { Scene } from '../../type/scene';
+import { Shot } from '../../type/shot';
+import { LibraryItem } from '../../type/library';
 import '../utils/debugImport'; // Pour activer le debug dans la console
+
+/**
+ * Type pour le générateur d'ID
+ */
+interface IdGenerator {
+  generate: (oldId: string) => string;
+  get: (oldId: string) => string | undefined;
+  getOrFallback: (oldId: string | undefined) => string | undefined;
+}
+
+/**
+ * Type pour les entités remappées
+ */
+interface RemappedEntities {
+  project: Project;
+  characters: Character[];
+  locations: Location[];
+  libraryItems: LibraryItem[];
+  shots: Shot[];
+  scenes: Scene[];
+  storyboards: Storyboard[];
+}
+
+/**
+ * Type pour les stores
+ */
+interface StoreCollection {
+  projectStore: ReturnType<typeof useProjectStore.getState>;
+  storyboardStore: ReturnType<typeof useStoryboardStore.getState>;
+  sceneStore: ReturnType<typeof useSceneStore.getState>;
+  shotLibraryStore: ReturnType<typeof useShotLibraryStore.getState>;
+  libraryStore: ReturnType<typeof useLibraryStore.getState>;
+}
 
 /**
  * Service pour exporter et importer des projets
@@ -34,9 +73,11 @@ export class ProjectImportExportService {
 
     // Collecter tous les sceneIds référencés par les storyboards
     const sceneIds = new Set<string>();
-    projectStoryboards.forEach(sb => {
-      sb.sceneIds.forEach(id => sceneIds.add(id));
-    });
+    for (const sb of projectStoryboards) {
+      for (const id of sb.sceneIds) {
+        sceneIds.add(id);
+      }
+    }
 
     // Collecter les scènes
     const projectScenes = sceneStore.scenes.filter(scene =>
@@ -45,9 +86,11 @@ export class ProjectImportExportService {
 
     // Collecter tous les shotIds référencés par les scènes
     const shotIds = new Set<string>();
-    projectScenes.forEach(scene => {
-      scene.shotIds.forEach(id => shotIds.add(id));
-    });
+    for (const scene of projectScenes) {
+      for (const id of scene.shotIds) {
+        shotIds.add(id);
+      }
+    }
 
     // Collecter les shots
     const projectShots = shotLibraryStore.shots.filter(shot =>
@@ -103,18 +146,22 @@ export class ProjectImportExportService {
     );
 
     const sceneIds = new Set<string>();
-    projectStoryboards.forEach(sb => {
-      sb.sceneIds.forEach(id => sceneIds.add(id));
-    });
+    for (const sb of projectStoryboards) {
+      for (const id of sb.sceneIds) {
+        sceneIds.add(id);
+      }
+    }
 
     const projectScenes = sceneStore.scenes.filter(scene =>
       sceneIds.has(scene.id)
     );
 
     const shotIds = new Set<string>();
-    projectScenes.forEach(scene => {
-      scene.shotIds.forEach(id => shotIds.add(id));
-    });
+    for (const scene of projectScenes) {
+      for (const id of scene.shotIds) {
+        shotIds.add(id);
+      }
+    }
 
     const projectShots = shotLibraryStore.shots.filter(shot =>
       shotIds.has(shot.id) || shot.projectId === project.id
@@ -144,6 +191,222 @@ export class ProjectImportExportService {
   }
 
   /**
+   * Crée un générateur d'ID avec mappage pour éviter les doublons
+   */
+  private static createIdGenerator(): IdGenerator {
+    const idMap = new Map<string, string>();
+
+    return {
+      generate: (oldId: string): string => {
+        if (idMap.has(oldId)) {
+          return idMap.get(oldId)!;
+        }
+        const newId = `${oldId}_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        idMap.set(oldId, newId);
+        return newId;
+      },
+      get: (oldId: string): string | undefined => idMap.get(oldId),
+      getOrFallback: (oldId: string | undefined): string | undefined => {
+        return oldId ? (idMap.get(oldId) || oldId) : undefined;
+      },
+    };
+  }
+
+  /**
+   * Régénère les IDs de toutes les entités importées
+   */
+  private static regenerateAllIds(
+    exportData: ProjectExport,
+    idGenerator: IdGenerator
+  ): RemappedEntities {
+    const oldProjectId = exportData.project.id;
+    const newProjectId = idGenerator.generate(oldProjectId);
+
+    return {
+      project: { ...exportData.project, id: newProjectId },
+      characters: this.remapCharacterIds(exportData.characters, oldProjectId, newProjectId, idGenerator),
+      locations: this.remapLocationIds(exportData.locations, oldProjectId, newProjectId, idGenerator),
+      libraryItems: this.remapLibraryItemIds(exportData.libraryItems, oldProjectId, newProjectId, idGenerator),
+      shots: this.remapShotIds(exportData.shots, oldProjectId, newProjectId, idGenerator),
+      scenes: this.remapSceneIds(exportData.scenes, idGenerator),
+      storyboards: this.remapStoryboardIds(exportData.storyboards, oldProjectId, newProjectId, idGenerator),
+    };
+  }
+
+  private static remapCharacterIds(characters: Character[], oldProjectId: string, newProjectId: string, idGen: IdGenerator): Character[] {
+    return characters.map(char => ({
+      ...char,
+      id: idGen.generate(char.id),
+      projectId: char.projectId === oldProjectId ? newProjectId : char.projectId,
+      photoIds: char.photoIds ? {
+        headshot: idGen.getOrFallback(char.photoIds.headshot),
+        headShootProfile: idGen.getOrFallback(char.photoIds.headShootProfile),
+        fullBody: idGen.getOrFallback(char.photoIds.fullBody),
+        fullBack: idGen.getOrFallback(char.photoIds.fullBack),
+        others: char.photoIds.others?.map(id => idGen.getOrFallback(id)).filter((id): id is string => id !== undefined),
+      } : undefined,
+    }));
+  }
+
+  private static remapLocationIds(locations: Location[], oldProjectId: string, newProjectId: string, idGen: IdGenerator): Location[] {
+    return locations.map(loc => ({
+      ...loc,
+      id: idGen.generate(loc.id),
+      projectId: loc.projectId === oldProjectId ? newProjectId : loc.projectId,
+      mainPhotoId: idGen.getOrFallback(loc.mainPhotoId),
+      otherPhotoIds: loc.otherPhotoIds?.map(id => idGen.getOrFallback(id)).filter((id): id is string => id !== undefined),
+    }));
+  }
+
+  private static remapLibraryItemIds(items: LibraryItem[], oldProjectId: string, newProjectId: string, idGen: IdGenerator): LibraryItem[] {
+    return items.map(item => ({
+      ...item,
+      id: idGen.generate(item.id),
+      projectId: item.projectId === oldProjectId ? newProjectId : item.projectId,
+      characterId: idGen.getOrFallback(item.characterId),
+      locationId: idGen.getOrFallback(item.locationId),
+    }));
+  }
+
+  private static remapShotIds(shots: Shot[], oldProjectId: string, newProjectId: string, idGen: IdGenerator): Shot[] {
+    return shots.map(shot => ({
+      ...shot,
+      id: idGen.generate(shot.id),
+      projectId: shot.projectId === oldProjectId ? newProjectId : shot.projectId,
+      startImageId: idGen.getOrFallback(shot.startImageId),
+      endImageId: idGen.getOrFallback(shot.endImageId),
+      generatedVideoId: idGen.getOrFallback(shot.generatedVideoId),
+      characterIds: shot.characterIds?.map(id => idGen.getOrFallback(id)).filter((id): id is string => id !== undefined),
+      locationId: idGen.getOrFallback(shot.locationId),
+    }));
+  }
+
+  private static remapSceneIds(scenes: Scene[], idGen: IdGenerator): Scene[] {
+    return scenes.map(scene => ({
+      ...scene,
+      id: idGen.generate(scene.id),
+      shotIds: scene.shotIds.map(id => idGen.getOrFallback(id)).filter((id): id is string => id !== undefined),
+      generatedVideoId: idGen.getOrFallback(scene.generatedVideoId),
+    }));
+  }
+
+  private static remapStoryboardIds(storyboards: Storyboard[], oldProjectId: string, newProjectId: string, idGen: IdGenerator): Storyboard[] {
+    return storyboards.map(sb => ({
+      ...sb,
+      id: idGen.generate(sb.id),
+      projectId: sb.projectId === oldProjectId ? newProjectId : sb.projectId,
+      sceneIds: sb.sceneIds.map(id => idGen.getOrFallback(id)).filter((id): id is string => id !== undefined),
+      metadata: sb.metadata ? {
+        ...sb.metadata,
+        characterIds: sb.metadata.characterIds?.map(id => idGen.getOrFallback(id)).filter((id): id is string => id !== undefined),
+        locationIds: sb.metadata.locationIds?.map(id => idGen.getOrFallback(id)).filter((id): id is string => id !== undefined),
+      } : undefined,
+    }));
+  }
+
+  /**
+   * Importe ou remplace une entité dans le store approprié
+   */
+  private static importEntity<T extends { id: string }>(
+    entity: T,
+    existingEntities: T[],
+    replaceExisting: boolean,
+    addFn: (entity: T) => void,
+    updateFn: (id: string, entity: T) => void
+  ) {
+    const existing = existingEntities.find(e => e.id === entity.id);
+
+    if (existing && replaceExisting) {
+      updateFn(entity.id, entity);
+    } else if (!existing) {
+      addFn(entity);
+    }
+  }
+
+  /**
+   * Importe toutes les entités dans leurs stores respectifs
+   */
+  private static importAllEntities(
+    entities: RemappedEntities,
+    replaceExisting: boolean,
+    stores: StoreCollection
+  ) {
+    const { project, characters, locations, libraryItems, shots, scenes, storyboards } = entities;
+    const { projectStore, storyboardStore, sceneStore, shotLibraryStore, libraryStore } = stores;
+
+    // Importer le projet
+    const existingProject = projectStore.projects.find((p: Project) => p.id === project.id);
+
+    if (existingProject && replaceExisting) {
+      projectStore.updateProject(project.id, project);
+    } else {
+      projectStore.addProject(project);
+    }
+
+    // Importer les library items en premier (pour résoudre les références)
+    for (const item of libraryItems) {
+      this.importEntity(
+        item,
+        libraryStore.items,
+        replaceExisting,
+        (entity) => libraryStore.addItemWithId(entity),
+        (id, entity) => libraryStore.updateItem(id, entity)
+      );
+    }
+
+    // Importer les autres entités
+    for (const char of characters) {
+      this.importEntity(
+        char,
+        storyboardStore.characters,
+        replaceExisting,
+        (entity) => storyboardStore.addCharacter(entity),
+        (id, entity) => storyboardStore.updateCharacter(id, entity)
+      );
+    }
+
+    for (const loc of locations) {
+      this.importEntity(
+        loc,
+        storyboardStore.locations,
+        replaceExisting,
+        (entity) => storyboardStore.addLocation(entity),
+        (id, entity) => storyboardStore.updateLocation(id, entity)
+      );
+    }
+
+    for (const shot of shots) {
+      this.importEntity(
+        shot,
+        shotLibraryStore.shots,
+        replaceExisting,
+        (entity) => shotLibraryStore.addShot(entity),
+        (id, entity) => shotLibraryStore.updateShot(id, entity)
+      );
+    }
+
+    for (const scene of scenes) {
+      this.importEntity(
+        scene,
+        sceneStore.scenes,
+        replaceExisting,
+        (entity) => sceneStore.addScene(entity),
+        (id, entity) => sceneStore.updateScene(id, entity)
+      );
+    }
+
+    for (const sb of storyboards) {
+      this.importEntity(
+        sb,
+        storyboardStore.storyboards,
+        replaceExisting,
+        (entity) => storyboardStore.addStoryboard(entity),
+        (id, entity) => storyboardStore.updateStoryboard(id, entity)
+      );
+    }
+  }
+
+  /**
    * Importe un projet depuis un fichier
    * Options:
    * - replaceExisting: si true, remplace le projet existant avec le même ID
@@ -167,205 +430,37 @@ export class ProjectImportExportService {
     // Importer et parser le fichier
     const exportData = await importProject(file);
 
-    const projectStore = useProjectStore.getState();
-    const storyboardStore = useStoryboardStore.getState();
-    const sceneStore = useSceneStore.getState();
-    const shotLibraryStore = useShotLibraryStore.getState();
-    const libraryStore = useLibraryStore.getState();
-
-    let project = exportData.project;
-    let characters = exportData.characters;
-    let locations = exportData.locations;
-    let storyboards = exportData.storyboards;
-    let scenes = exportData.scenes;
-    let shots = exportData.shots;
-    let libraryItems = exportData.libraryItems;
+    const stores: StoreCollection = {
+      projectStore: useProjectStore.getState(),
+      storyboardStore: useStoryboardStore.getState(),
+      sceneStore: useSceneStore.getState(),
+      shotLibraryStore: useShotLibraryStore.getState(),
+      libraryStore: useLibraryStore.getState(),
+    };
 
     // Générer de nouveaux IDs si demandé
-    if (generateNewIds) {
-      const idMap = new Map<string, string>();
-
-      // Helper pour générer et mapper un nouvel ID
-      const generateNewId = (oldId: string): string => {
-        if (idMap.has(oldId)) {
-          return idMap.get(oldId)!;
-        }
-        const newId = `${oldId}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        idMap.set(oldId, newId);
-        return newId;
-      };
-
-      // Mapper tous les IDs principaux
-      const oldProjectId = project.id;
-      const newProjectId = generateNewId(oldProjectId);
-
-      // Remplacer les IDs dans toutes les entités
-      project = { ...project, id: newProjectId };
-
-      // Passe 1: Générer les nouveaux IDs pour Characters et Locations
-      // (sans mapper les photoIds pour l'instant)
-      characters = characters.map(char => ({
-        ...char,
-        id: generateNewId(char.id),
-        projectId: char.projectId === oldProjectId ? newProjectId : char.projectId,
-      }));
-
-      locations = locations.map(loc => ({
-        ...loc,
-        id: generateNewId(loc.id),
-        projectId: loc.projectId === oldProjectId ? newProjectId : loc.projectId,
-      }));
-
-      // Passe 2: Mapper les LibraryItems (maintenant que Characters et Locations sont dans idMap)
-      libraryItems = libraryItems.map(item => ({
-        ...item,
-        id: generateNewId(item.id),
-        projectId: item.projectId === oldProjectId ? newProjectId : item.projectId,
-        characterId: item.characterId ? idMap.get(item.characterId) || item.characterId : undefined,
-        locationId: item.locationId ? idMap.get(item.locationId) || item.locationId : undefined,
-      }));
-
-      // Passe 3: Mettre à jour les photoIds des Characters et Locations
-      // (maintenant que les LibraryItems sont dans idMap)
-      characters = characters.map(char => ({
-        ...char,
-        photoIds: char.photoIds ? {
-          headshot: char.photoIds.headshot ? idMap.get(char.photoIds.headshot) || char.photoIds.headshot : undefined,
-          headShootProfile: char.photoIds.headShootProfile ? idMap.get(char.photoIds.headShootProfile) || char.photoIds.headShootProfile : undefined,
-          fullBody: char.photoIds.fullBody ? idMap.get(char.photoIds.fullBody) || char.photoIds.fullBody : undefined,
-          fullBack: char.photoIds.fullBack ? idMap.get(char.photoIds.fullBack) || char.photoIds.fullBack : undefined,
-          others: char.photoIds.others?.map(id => idMap.get(id) || id),
-        } : undefined,
-      }));
-
-      locations = locations.map(loc => ({
-        ...loc,
-        mainPhotoId: loc.mainPhotoId ? idMap.get(loc.mainPhotoId) || loc.mainPhotoId : undefined,
-        otherPhotoIds: loc.otherPhotoIds?.map(id => idMap.get(id) || id),
-      }));
-
-      shots = shots.map(shot => ({
-        ...shot,
-        id: generateNewId(shot.id),
-        projectId: shot.projectId === oldProjectId ? newProjectId : shot.projectId,
-        startImageId: shot.startImageId ? idMap.get(shot.startImageId) || shot.startImageId : undefined,
-        endImageId: shot.endImageId ? idMap.get(shot.endImageId) || shot.endImageId : undefined,
-        generatedVideoId: shot.generatedVideoId ? idMap.get(shot.generatedVideoId) || shot.generatedVideoId : undefined,
-        characterIds: shot.characterIds?.map(id => idMap.get(id) || id),
-        locationId: shot.locationId ? idMap.get(shot.locationId) || shot.locationId : undefined,
-      }));
-
-      scenes = scenes.map(scene => ({
-        ...scene,
-        id: generateNewId(scene.id),
-        shotIds: scene.shotIds.map(id => idMap.get(id) || id),
-        generatedVideoId: scene.generatedVideoId ? idMap.get(scene.generatedVideoId) || scene.generatedVideoId : undefined,
-      }));
-
-      storyboards = storyboards.map(sb => ({
-        ...sb,
-        id: generateNewId(sb.id),
-        projectId: sb.projectId === oldProjectId ? newProjectId : sb.projectId,
-        sceneIds: sb.sceneIds.map(id => idMap.get(id) || id),
-        metadata: sb.metadata ? {
-          ...sb.metadata,
-          characterIds: sb.metadata.characterIds?.map(id => idMap.get(id) || id),
-          locationIds: sb.metadata.locationIds?.map(id => idMap.get(id) || id),
-        } : undefined,
-      }));
-    }
+    const entities: RemappedEntities = generateNewIds
+      ? this.regenerateAllIds(exportData, this.createIdGenerator())
+      : exportData;
 
     // Vérifier si le projet existe déjà
-    const existingProject = projectStore.projects.find(p => p.id === project.id);
+    const existingProject = stores.projectStore.projects.find((p: Project) => p.id === entities.project.id);
 
     if (existingProject && !replaceExisting) {
       throw new Error(
-        `Un projet avec l'ID ${project.id} existe déjà. ` +
+        `Un projet avec l'ID ${entities.project.id} existe déjà. ` +
         `Utilisez l'option 'replaceExisting' pour le remplacer ou 'generateNewIds' pour créer un nouveau projet.`
       );
     }
 
     // Importer dans les stores
-    if (existingProject && replaceExisting) {
-      // Remplacer le projet existant
-      projectStore.updateProject(project.id, project);
-    } else {
-      // Ajouter comme nouveau projet
-      projectStore.addProject(project);
-    }
-
-    // IMPORTANT: Ajouter les LibraryItems EN PREMIER
-    // pour que les références par ID dans les autres entités puissent être résolues
-    console.log(`Import: Ajout de ${libraryItems.length} LibraryItems...`);
-    libraryItems.forEach(item => {
-      const existing = libraryStore.items.find(i => i.id === item.id);
-      if (existing && replaceExisting) {
-        libraryStore.updateItem(item.id, item);
-        console.log(`  ✓ Updated LibraryItem: ${item.id} (${item.url.substring(0, 50)}...)`);
-      } else if (!existing) {
-        // Utiliser addItemWithId au lieu de addItem pour préserver l'ID
-        libraryStore.addItemWithId(item);
-        console.log(`  ✓ Added LibraryItem: ${item.id} (${item.url.substring(0, 50)}...)`);
-      } else {
-        console.log(`  ⊘ Skipped LibraryItem: ${item.id} (already exists)`);
-      }
-    });
-    console.log(`Import: LibraryItems terminés. Total dans le store: ${libraryStore.items.length}`);
-
-    // Ajouter les entités liées
-    characters.forEach(char => {
-      const existing = storyboardStore.characters.find(c => c.id === char.id);
-      if (existing && replaceExisting) {
-        storyboardStore.updateCharacter(char.id, char);
-      } else if (!existing) {
-        storyboardStore.addCharacter(char);
-      }
-    });
-
-    locations.forEach(loc => {
-      const existing = storyboardStore.locations.find(l => l.id === loc.id);
-      if (existing && replaceExisting) {
-        storyboardStore.updateLocation(loc.id, loc);
-      } else if (!existing) {
-        storyboardStore.addLocation(loc);
-      }
-    });
-
-    console.log(`Import: Ajout de ${shots.length} Shots...`);
-    shots.forEach(shot => {
-      const existing = shotLibraryStore.shots.find(s => s.id === shot.id);
-      if (existing && replaceExisting) {
-        shotLibraryStore.updateShot(shot.id, shot);
-      } else if (!existing) {
-        shotLibraryStore.addShot(shot);
-        console.log(`  ✓ Added Shot: ${shot.id}, startImageId: ${shot.startImageId || 'none'}`);
-      }
-    });
-
-    scenes.forEach(scene => {
-      const existing = sceneStore.scenes.find(s => s.id === scene.id);
-      if (existing && replaceExisting) {
-        sceneStore.updateScene(scene.id, scene);
-      } else if (!existing) {
-        sceneStore.addScene(scene);
-      }
-    });
-
-    storyboards.forEach(sb => {
-      const existing = storyboardStore.storyboards.find(s => s.id === sb.id);
-      if (existing && replaceExisting) {
-        storyboardStore.updateStoryboard(sb.id, sb);
-      } else if (!existing) {
-        storyboardStore.addStoryboard(sb);
-      }
-    });
+    this.importAllEntities(entities, replaceExisting, stores);
 
     // Définir comme projet courant si demandé
     if (setAsCurrent) {
-      projectStore.setCurrentProject(project);
+      stores.projectStore.setCurrentProject(entities.project);
     }
 
-    console.log(`Import réussi: projet "${project.title}" (ID: ${project.id})`);
-    return project;
+    return entities.project;
   }
 }

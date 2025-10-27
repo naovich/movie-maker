@@ -50,7 +50,7 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
 
   const handleExportProject = async (e: React.MouseEvent, projectId: string) => {
     e.stopPropagation();
-    await exportProjectById(projectId, { includeMedia: true });
+    await exportProjectById(projectId);
   };
 
   const handleImportClick = () => {
@@ -88,7 +88,7 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
           </div>
           <div className="flex gap-3">
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={handleImportClick}
               size="lg"
               disabled={isImporting}
