@@ -1,5 +1,6 @@
 import { Camera } from "./camera";
 import { LocationType, Environment } from "./environment";
+import * as Personne from "./personne";
 
 export type ArtisticStyleType =
   | "unspecified"
@@ -154,14 +155,14 @@ export interface CharacterInScene {
   characterId?: string;
 
   // Caractéristiques physiques (pour créer un perso directement)
-  gender?: import("./personne").GenderType;
-  age?: import("./personne").AgeExact;
-  ethnicity?: import("./personne").EthnicityType;
+  gender?: Personne.GenderType;
+  age?: Personne.AgeExact;
+  ethnicity?: Personne.EthnicityType;
   hair?: {
-    type?: import("./personne").HairType;
-    color?: import("./personne").HairColor;
-    length?: import("./personne").HairLength;
-    styleCut?: import("./personne").HairStyle;
+    type?: Personne.HairType;
+    color?: Personne.HairColor;
+    length?: Personne.HairLength;
+    styleCut?: Personne.HairStyle;
   };
   description?: string;
   clothes?: string; // Texte simple pour décrire les vêtements
