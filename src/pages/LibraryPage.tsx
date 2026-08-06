@@ -17,11 +17,11 @@ import EditItemModal from "../components/library/EditItemModal";
 import { useLibraryStore } from "../stores/libraryStore";
 import { useProjectStore } from "../stores/projectStore";
 import type { LibraryItem } from "../../type/library";
+import { ProjectLifecycleService } from "../services/projectLifecycle";
 
 export default function LibraryPage() {
   const {
     items,
-    deleteItem,
     updateItem,
     getAllTags,
     viewMode,
@@ -106,9 +106,11 @@ export default function LibraryPage() {
 
   const handleDelete = (itemId: string) => {
     if (confirm("Êtes-vous sûr de vouloir supprimer cet élément ?")) {
-      deleteItem(itemId);
-      if (selectedItem?.id === itemId) {
-        setSelectedItem(null);
+      try {
+        ProjectLifecycleService.deleteMedia(itemId);
+        if (selectedItem?.id === itemId) setSelectedItem(null);
+      } catch (error) {
+        alert(error instanceof Error ? error.message : "Suppression impossible");
       }
     }
   };

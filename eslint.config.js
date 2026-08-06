@@ -45,4 +45,10 @@ export default tseslint.config(
       'react-hooks/purity': 'off',
     },
   },
+  {
+    files: ['**/*.{test,spec}.{ts,tsx}'],
+    rules: {
+      'sonarjs/no-duplicate-string': 'off',
+    },
+  },
 )

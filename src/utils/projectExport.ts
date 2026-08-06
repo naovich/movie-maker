@@ -1,10 +1,11 @@
-import { Project } from '../../type/project';
-import { Character } from '../../type/personne';
-import { Location } from '../../type/location';
-import { Storyboard } from '../../type/storyboard';
-import { Scene } from '../../type/scene';
-import { Shot } from '../../type/shot';
-import { LibraryItem } from '../../type/library';
+import type { Project } from '../../type/project';
+import type { Character } from '../../type/personne';
+import type { Location } from '../../type/location';
+import type { Storyboard } from '../../type/storyboard';
+import type { Scene } from '../../type/scene';
+import type { Shot } from '../../type/shot';
+import type { LibraryItem } from '../../type/library';
+import { parseProjectExport } from '../domain/projectExportSchema';
 
 /**
  * Structure complète d'export d'un projet
@@ -95,20 +96,12 @@ export async function importProject(file: File): Promise<ProjectExport> {
     reader.onload = (event) => {
       try {
         const jsonString = event.target?.result as string;
-        const data: ProjectExport = JSON.parse(jsonString);
-
-        // Validation basique
-        if (!data.version || !data.project) {
-          throw new Error('Format de fichier invalide: données manquantes');
-        }
-
-        console.log(`Import: projet "${data.project.title}" chargé`);
-        console.log(`Import: ${data.characters.length} personnages, ${data.locations.length} lieux, ${data.storyboards.length} storyboards`);
-        console.log(`Import: ${data.scenes.length} scènes, ${data.shots.length} shots, ${data.libraryItems.length} items de bibliothèque`);
+        const data = parseProjectExport(JSON.parse(jsonString));
 
         resolve(data);
       } catch (error) {
-        reject(new Error(`Erreur lors du parsing du fichier: ${error}`));
+        const message = error instanceof Error ? error.message : String(error);
+        reject(new Error(`Fichier projet invalide : ${message}`));
       }
     };
 
@@ -119,4 +112,3 @@ export async function importProject(file: File): Promise<ProjectExport> {
     reader.readAsText(file);
   });
 }
-

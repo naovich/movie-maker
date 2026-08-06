@@ -5,6 +5,7 @@ import { Button, Card } from "../ui";
 import { useProjectStore } from "../../stores/projectStore";
 import { mockProjects } from "../../mocks/projects";
 import { useProjectImportExport } from "../../hooks/useProjectImportExport";
+import { ProjectLifecycleService } from "../../services/projectLifecycle";
 import type { Project } from "../../../type/project";
 
 interface ProjectsListProps {
@@ -17,7 +18,6 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
     projects,
     currentProject,
     addProject,
-    deleteProject,
     setCurrentProject,
   } = useProjectStore();
 
@@ -41,7 +41,7 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
   const handleDeleteProject = (e: React.MouseEvent, projectId: string) => {
     e.stopPropagation();
     if (confirm("Êtes-vous sûr de vouloir supprimer ce projet ?")) {
-      deleteProject(projectId);
+      ProjectLifecycleService.deleteProject(projectId);
       if (currentProject?.id === projectId) {
         setCurrentProject(null);
       }
