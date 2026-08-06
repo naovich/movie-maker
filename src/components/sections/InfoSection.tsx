@@ -4,6 +4,7 @@ import { Info } from "lucide-react";
 interface InfoSectionProps {
   title: string;
   description: string;
+  mediaLabel: string;
   onTitleChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
 }
@@ -11,6 +12,7 @@ interface InfoSectionProps {
 export default function InfoSection({
   title,
   description,
+  mediaLabel,
   onTitleChange,
   onDescriptionChange,
 }: InfoSectionProps) {
@@ -29,7 +31,7 @@ export default function InfoSection({
           label="Titre"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
-          placeholder="Titre de l'image (pour BDD)"
+          placeholder={`Titre de ${mediaLabel} (pour BDD)`}
         />
         <Input
           label="Description (optionnel)"

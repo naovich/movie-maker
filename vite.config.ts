@@ -20,6 +20,7 @@ export default defineVitestConfig({
         'src/hooks/useModalAccessibility.ts',
         'src/hooks/useConfirmDialog.tsx',
         'src/components/ui/{Input,Textarea,Modal,ModalContainer}.tsx',
+        'src/components/sections/InfoSection.tsx',
         'src/components/errors/AppErrorBoundary.tsx',
         'src/components/errors/ToastViewport.tsx',
         'src/services/projectLifecycle.ts',

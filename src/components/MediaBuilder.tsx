@@ -37,6 +37,7 @@ interface MediaBuilderData {
 
 export interface MediaBuilderConfig<T extends MediaBuilderData> {
   title: string;
+  mediaLabel: string;
   icon: ReactNode;
   sections: {
     info?: boolean;
@@ -249,6 +250,7 @@ export default function MediaBuilder<T extends MediaBuilderData>({
             <InfoSection
               title={title}
               description={description}
+              mediaLabel={config.mediaLabel}
               onTitleChange={setTitle}
               onDescriptionChange={setDescription}
             />

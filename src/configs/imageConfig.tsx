@@ -66,6 +66,7 @@ const fillRandomImage = (): ImageFormData => {
 
 export const imageConfig: MediaBuilderConfig<ImageFormData> = {
   title: "Création d'Image (JSON)",
+  mediaLabel: "l'image",
   icon: <ImageIcon className="w-7 h-7" />,
   sections: {
     info: true,

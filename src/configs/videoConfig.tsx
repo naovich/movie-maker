@@ -34,6 +34,7 @@ const fillRandomVideo = (): VideoData => {
 
 export const videoConfig: MediaBuilderConfig<VideoData> = {
   title: "Création de Vidéo (JSON)",
+  mediaLabel: "la vidéo",
   icon: <VideoIcon className="w-7 h-7" />,
   sections: {
     info: true,
