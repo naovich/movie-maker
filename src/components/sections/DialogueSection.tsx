@@ -7,6 +7,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  OptionItems,
   SelectTrigger,
   SelectValue,
 } from "../ui";
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import type { DialogueLine } from "../../../type/shot";
 import type { MoodExpression, CharacterInScene } from "../../../type/image";
+import { EXPRESSION_OPTIONS } from "../../data/domainOptions";
 
 interface DialogueSectionProps {
   dialogues: DialogueLine[];
@@ -157,15 +159,7 @@ function DialogueForm({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="unspecified">Non spécifié</SelectItem>
-                  <SelectItem value="happy">Heureux</SelectItem>
-                  <SelectItem value="sad">Triste</SelectItem>
-                  <SelectItem value="angry">En colère</SelectItem>
-                  <SelectItem value="surprised">Surpris</SelectItem>
-                  <SelectItem value="neutral">Neutre</SelectItem>
-                  <SelectItem value="thoughtful">Pensif</SelectItem>
-                  <SelectItem value="smiling">Souriant</SelectItem>
-                  <SelectItem value="serious">Sérieux</SelectItem>
+                  <OptionItems options={EXPRESSION_OPTIONS} />
                 </SelectContent>
               </Select>
             </div>

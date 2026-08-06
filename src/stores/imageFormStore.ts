@@ -1,19 +1,20 @@
 import { create } from "zustand";
-import type { Image, CharacterInScene } from "../../type/image";
+import type { CharacterInScene } from "../../type/image";
 import type { Environment } from "../../type/environment";
 import type { Camera } from "../../type/camera";
+import { createImageFormData, type ImageFormData } from "../domain/factories";
 
-type ImageData = Omit<Image, "id" | "title" | "description">;
+type ImageData = ImageFormData;
 
 interface ImageFormState {
   title: string;
   description: string;
-  imageData: ImageData;
+  data: ImageData;
 
   setTitle: (title: string) => void;
   setDescription: (description: string) => void;
-  setImageData: (imageData: ImageData) => void;
-  updateField: (field: keyof ImageData, value: unknown) => void;
+  setData: (data: ImageData | ((previous: ImageData) => ImageData)) => void;
+  updateField: <K extends keyof ImageData>(field: K, value: ImageData[K]) => void;
   updateEnvironment: (field: keyof Environment, value: unknown) => void;
   updateCamera: (field: keyof Camera, value: unknown) => void;
   addCharacter: () => void;
@@ -27,76 +28,58 @@ interface ImageFormState {
   clearAll: () => void;
 }
 
-const getDefaultImageData = (): ImageData => ({
-  artisticStyle: "unspecified",
-  aspectRatio: "unspecified",
-  location: "unspecified",
-  environment: {},
-  time: "unspecified",
-  mode: "unspecified",
-  figuresCount: "unspecified",
-  characters: [],
-  camera: {
-    cameraAngle: "unspecified",
-    cameraType: "unspecified",
-    cameraStyle: "unspecified",
-    colorGrading: "unspecified",
-    movement: "unspecified",
-  },
-  additionalElements: undefined,
-});
-
 export const useImageFormStore = create<ImageFormState>((set) => ({
   title: "",
   description: "",
-  imageData: getDefaultImageData(),
+  data: createImageFormData(),
 
   setTitle: (title) => set({ title }),
   setDescription: (description) => set({ description }),
-  setImageData: (imageData) => set({ imageData }),
+  setData: (data) =>
+    set((state) => ({ data: typeof data === "function" ? data(state.data) : data })),
 
   updateField: (field, value) =>
     set((state) => ({
-      imageData: { ...state.imageData, [field]: value },
+      data: { ...state.data, [field]: value },
     })),
 
   updateEnvironment: (field, value) =>
     set((state) => ({
-      imageData: {
-        ...state.imageData,
-        environment: { ...state.imageData.environment, [field]: value },
+      data: {
+        ...state.data,
+        environment: { ...state.data.environment, [field]: value },
       },
     })),
 
   updateCamera: (field, value) =>
     set((state) => ({
-      imageData: {
-        ...state.imageData,
-        camera: { ...state.imageData.camera, [field]: value },
+      data: {
+        ...state.data,
+        camera: { ...state.data.camera, [field]: value },
       },
     })),
 
   addCharacter: () =>
     set((state) => ({
-      imageData: {
-        ...state.imageData,
-        characters: [...state.imageData.characters, { id: crypto.randomUUID() }],
+      data: {
+        ...state.data,
+        characters: [...state.data.characters, { id: crypto.randomUUID() }],
       },
     })),
 
   removeCharacter: (index) =>
     set((state) => ({
-      imageData: {
-        ...state.imageData,
-        characters: state.imageData.characters.filter((_, i) => i !== index),
+      data: {
+        ...state.data,
+        characters: state.data.characters.filter((_, i) => i !== index),
       },
     })),
 
   updateCharacter: (index, field, value) =>
     set((state) => ({
-      imageData: {
-        ...state.imageData,
-        characters: state.imageData.characters.map((char, i) =>
+      data: {
+        ...state.data,
+        characters: state.data.characters.map((char, i) =>
           i === index ? { ...char, [field]: value } : char,
         ),
       },
@@ -121,9 +104,9 @@ export const useImageFormStore = create<ImageFormState>((set) => ({
     };
 
     set((state) => ({
-      imageData: {
-        ...state.imageData,
-        characters: state.imageData.characters.map(updateCharacterAtIndex),
+      data: {
+        ...state.data,
+        characters: state.data.characters.map(updateCharacterAtIndex),
       },
     }));
   },
@@ -132,6 +115,6 @@ export const useImageFormStore = create<ImageFormState>((set) => ({
     set({
       title: "",
       description: "",
-      imageData: getDefaultImageData(),
+      data: createImageFormData(),
     }),
 }));

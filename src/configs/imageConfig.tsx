@@ -1,7 +1,6 @@
 import { Image as ImageIcon } from "lucide-react";
 import type { MediaBuilderConfig } from "../components/MediaBuilder";
 import type {
-  Image,
   CharacterInScene,
   ArtisticStyleType,
   AspectRatioType,
@@ -16,27 +15,8 @@ import type {
   AtmosphereType,
   LocationType,
 } from "../../type/environment";
+import { createImageFormData, type ImageFormData } from "../domain/factories";
 
-type ImageFormData = Omit<Image, "id" | "title" | "description">;
-
-const initialImageData: ImageFormData = {
-  artisticStyle: "unspecified",
-  aspectRatio: "unspecified",
-  location: "unspecified",
-  environment: {},
-  time: "unspecified",
-  mode: "unspecified",
-  figuresCount: "unspecified",
-  characters: [],
-  camera: {
-    cameraAngle: "unspecified",
-    cameraType: "unspecified",
-    cameraStyle: "unspecified",
-    colorGrading: "unspecified",
-    movement: "unspecified",
-  },
-  additionalElements: undefined,
-};
 
 const cleanImageJSON = (
   data: ImageFormData,
@@ -331,7 +311,7 @@ export const imageConfig: MediaBuilderConfig<ImageFormData> = {
     camera: true,
     additional: true,
   },
-  initialData: initialImageData,
+  initialData: createImageFormData(),
   cleanJSON: cleanImageJSON,
   fillRandom: fillRandomImage,
 };

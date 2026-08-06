@@ -24,15 +24,6 @@ export interface Shot extends Image {
   endImageId?: string;    // ID de l'image source pour la fin (référence LibraryItem)
   generatedVideoId?: string; // ID de la vidéo générée dans la bibliothèque
 
-  // URLs en dur (DEPRECATED - à migrer vers IDs)
-  // Conservées temporairement pour compatibilité ascendante
-  /** @deprecated Use startImageId instead */
-  startImageUrl?: string;
-  /** @deprecated Use endImageId instead */
-  endImageUrl?: string;
-  /** @deprecated Use generatedVideoId instead */
-  generatedVideoUrl?: string;
-
   characterIds?: string[]; // IDs des personnages sélectionnés depuis la bibliothèque
   locationId?: string;    // ID du lieu depuis la bibliothèque (optionnel, peut utiliser location de Image à la place)
   generation?: ShotGeneration;
@@ -59,8 +50,8 @@ export interface ShotGeneration {
   imageOnly?: boolean;        // Si true, ne pas générer de vidéo, afficher juste l'image statique
 
   // Configuration des images sources
-  useStartImage?: boolean;    // Utiliser startImageUrl comme source (mode 1 ou 2 images)
-  useEndImage?: boolean;      // Utiliser endImageUrl comme source (mode 1 ou 2 images)
+  useStartImage?: boolean;    // Utiliser startImageId comme source
+  useEndImage?: boolean;      // Utiliser endImageId comme source
 
   // Paramètres AI
   aiModel?: string;           // Nom du modèle AI choisi (ex: "runway-gen3", "pika-1.0", "stable-video-diffusion")

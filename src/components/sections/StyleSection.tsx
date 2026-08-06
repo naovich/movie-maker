@@ -2,12 +2,17 @@ import {
   Card,
   Select,
   SelectContent,
-  SelectItem,
+  OptionItems,
   SelectTrigger,
   SelectValue,
 } from "../ui";
 import { Palette } from "lucide-react";
 import type { ArtisticStyleType, AspectRatioType } from "../../../type/image";
+import {
+  ARTISTIC_STYLE_OPTIONS,
+  ASPECT_RATIO_OPTIONS,
+  COLOR_GRADING_OPTIONS,
+} from "../../data/domainOptions";
 
 interface StyleSectionProps {
   artisticStyle?: ArtisticStyleType;
@@ -47,21 +52,7 @@ export default function StyleSection({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="unspecified">Non spécifié</SelectItem>
-              <SelectItem value="photorealistic">Photoréaliste</SelectItem>
-              <SelectItem value="cinematic">Cinématique</SelectItem>
-              <SelectItem value="illustration">Illustration</SelectItem>
-              <SelectItem value="anime">Anime</SelectItem>
-              <SelectItem value="cartoon">Cartoon</SelectItem>
-              <SelectItem value="3d_render">Rendu 3D</SelectItem>
-              <SelectItem value="oil_painting">Peinture à l'huile</SelectItem>
-              <SelectItem value="watercolor">Aquarelle</SelectItem>
-              <SelectItem value="sketch">Esquisse</SelectItem>
-              <SelectItem value="comic_book">Bande dessinée</SelectItem>
-              <SelectItem value="pixel_art">Pixel art</SelectItem>
-              <SelectItem value="low_poly">Low poly</SelectItem>
-              <SelectItem value="isometric">Isométrique</SelectItem>
-              <SelectItem value="other">Autre</SelectItem>
+              <OptionItems options={ARTISTIC_STYLE_OPTIONS} />
             </SelectContent>
           </Select>
         </div>
@@ -80,15 +71,7 @@ export default function StyleSection({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="unspecified">Non spécifié</SelectItem>
-              <SelectItem value="1:1">1:1 (Carré)</SelectItem>
-              <SelectItem value="4:3">4:3 (Standard)</SelectItem>
-              <SelectItem value="16:9">16:9 (Widescreen)</SelectItem>
-              <SelectItem value="21:9">21:9 (Ultra-wide)</SelectItem>
-              <SelectItem value="9:16">9:16 (Portrait)</SelectItem>
-              <SelectItem value="2.35:1">2.35:1 (Cinémascope)</SelectItem>
-              <SelectItem value="3:2">3:2 (Photo)</SelectItem>
-              <SelectItem value="other">Autre</SelectItem>
+              <OptionItems options={ASPECT_RATIO_OPTIONS} />
             </SelectContent>
           </Select>
         </div>
@@ -100,17 +83,7 @@ export default function StyleSection({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="unspecified">Non spécifié</SelectItem>
-              <SelectItem value="cinematic_teal_orange">
-                Cinematic teal/orange
-              </SelectItem>
-              <SelectItem value="vintage_film">Vintage film</SelectItem>
-              <SelectItem value="bleach_bypass">Bleach bypass</SelectItem>
-              <SelectItem value="monochrome_noir">Monochrome noir</SelectItem>
-              <SelectItem value="sepia">Sepia</SelectItem>
-              <SelectItem value="vibrant_saturated">Vibrant saturé</SelectItem>
-              <SelectItem value="muted_desaturated">Désaturé</SelectItem>
-              <SelectItem value="other">Autre</SelectItem>
+              <OptionItems options={COLOR_GRADING_OPTIONS} />
             </SelectContent>
           </Select>
         </div>

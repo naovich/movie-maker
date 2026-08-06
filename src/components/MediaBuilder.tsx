@@ -9,11 +9,32 @@ import {
   AdditionalSection,
   JSONPreview,
 } from "./sections";
-import type { CharacterInScene } from "../../type/image";
+import type {
+  ArtisticStyleType,
+  AspectRatioType,
+  CharacterInScene,
+  MoodType,
+  PeopleCountType,
+  TimeOfDayType,
+} from "../../type/image";
 import type { Environment } from "../../type/environment";
+import type { LocationType } from "../../type/environment";
 import type { Camera } from "../../type/camera";
 
-export interface MediaBuilderConfig<T> {
+interface MediaBuilderData {
+  artisticStyle?: ArtisticStyleType;
+  aspectRatio?: AspectRatioType;
+  location: LocationType;
+  environment: Environment;
+  time: TimeOfDayType;
+  mode?: MoodType;
+  figuresCount: PeopleCountType;
+  characters: CharacterInScene[];
+  camera: Camera;
+  additionalElements?: string;
+}
+
+export interface MediaBuilderConfig<T extends MediaBuilderData> {
   title: string;
   icon: ReactNode;
   sections: {
@@ -35,7 +56,7 @@ export interface MediaBuilderConfig<T> {
   enhanceWithAI?: () => void;
 }
 
-interface MediaBuilderStore<T> {
+interface MediaBuilderStore<T extends MediaBuilderData> {
   title: string;
   description: string;
   data: T;
@@ -43,22 +64,21 @@ interface MediaBuilderStore<T> {
   setDescription: (description: string) => void;
   setData: (data: T | ((prev: T) => T)) => void;
   updateField: <K extends keyof T>(field: K, value: T[K]) => void;
-  updateEnvironment?: (field: string, value: unknown) => void;
-  updateCamera?: (field: string, value: unknown) => void;
+  updateEnvironment?: (field: keyof Environment, value: unknown) => void;
+  updateCamera?: (field: keyof Camera, value: unknown) => void;
   addCharacter?: () => void;
   removeCharacter?: (index: number) => void;
-  updateCharacter?: (index: number, field: string, value: unknown) => void;
+  updateCharacter?: (index: number, field: keyof CharacterInScene, value: unknown) => void;
   updateCharacterHair?: (index: number, hairField: string, value: unknown) => void;
   clearAll: () => void;
 }
 
-interface MediaBuilderProps<T> {
+interface MediaBuilderProps<T extends MediaBuilderData> {
   config: MediaBuilderConfig<T>;
   store?: () => MediaBuilderStore<T>;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function MediaBuilder<T extends Record<string, any>>({
+export default function MediaBuilder<T extends MediaBuilderData>({
   config,
   store: useStore
 }: Readonly<MediaBuilderProps<T>>) {

@@ -2,7 +2,7 @@ import {
   Card,
   Select,
   SelectContent,
-  SelectItem,
+  OptionItems,
   SelectTrigger,
   SelectValue,
   Input,
@@ -14,6 +14,11 @@ import type {
   SeasonType,
   AtmosphereType,
 } from "../../../type/environment";
+import {
+  ATMOSPHERE_OPTIONS,
+  SEASON_OPTIONS,
+  WEATHER_OPTIONS,
+} from "../../data/domainOptions";
 
 interface EnvironmentSectionProps {
   environment: Environment;
@@ -51,19 +56,7 @@ export default function EnvironmentSection({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="unspecified">Non spécifié</SelectItem>
-              <SelectItem value="sunny">Ensoleillé</SelectItem>
-              <SelectItem value="cloudy">Nuageux</SelectItem>
-              <SelectItem value="overcast">Couvert</SelectItem>
-              <SelectItem value="rain_light">Pluie légère</SelectItem>
-              <SelectItem value="rain_heavy">Pluie forte</SelectItem>
-              <SelectItem value="stormy">Orageux</SelectItem>
-              <SelectItem value="snowy">Neigeux</SelectItem>
-              <SelectItem value="foggy">Brouillard</SelectItem>
-              <SelectItem value="misty">Brumeux</SelectItem>
-              <SelectItem value="windy">Venteux</SelectItem>
-              <SelectItem value="aurora_borealis">Aurore boréale</SelectItem>
-              <SelectItem value="other">Autre</SelectItem>
+              <OptionItems options={WEATHER_OPTIONS} />
             </SelectContent>
           </Select>
         </div>
@@ -82,13 +75,7 @@ export default function EnvironmentSection({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="unspecified">Non spécifié</SelectItem>
-              <SelectItem value="spring">Printemps</SelectItem>
-              <SelectItem value="summer">Été</SelectItem>
-              <SelectItem value="autumn_fall">Automne</SelectItem>
-              <SelectItem value="winter">Hiver</SelectItem>
-              <SelectItem value="any_unspecified">Indéfini</SelectItem>
-              <SelectItem value="other">Autre</SelectItem>
+              <OptionItems options={SEASON_OPTIONS} />
             </SelectContent>
           </Select>
         </div>
@@ -107,15 +94,7 @@ export default function EnvironmentSection({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="unspecified">Non spécifié</SelectItem>
-              <SelectItem value="clear">Clair</SelectItem>
-              <SelectItem value="hazy">Brumeux</SelectItem>
-              <SelectItem value="mysterious">Mystérieux</SelectItem>
-              <SelectItem value="peaceful">Paisible</SelectItem>
-              <SelectItem value="tense">Tendu</SelectItem>
-              <SelectItem value="ethereal">Éthéré</SelectItem>
-              <SelectItem value="gloomy">Sombre</SelectItem>
-              <SelectItem value="other">Autre</SelectItem>
+              <OptionItems options={ATMOSPHERE_OPTIONS} />
             </SelectContent>
           </Select>
         </div>

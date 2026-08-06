@@ -17,6 +17,7 @@ import { useMediaUrl } from "../../hooks/useMediaUrl";
 import VideoPicker from "../library/VideoPicker";
 import type { Scene } from "../../../type/scene";
 import type { Shot } from "../../../type/shot";
+import { createEmptyShot } from "../../domain/factories";
 
 interface SceneTrackProps {
   scene: Scene;
@@ -128,37 +129,10 @@ export default function SceneTrack({
   };
 
   const handleCreateShot = () => {
-    // Créer un nouveau shot avec des valeurs par défaut
-    const newShot: Shot = {
-      id: `shot_${Date.now()}`,
-      title: `Shot ${scene.shotIds.length + 1}`,
-      description: "",
-      location: "urban",
-      projectId: currentProject?.id,
-      environment: {
-        weather: "sunny",
-        atmosphere: "clear",
-      },
-      time: "afternoon",
-      figuresCount: "one",
-      characters: [],
-      camera: {
-        cameraAngle: "eye_level",
-        cameraType: "cinema_camera",
-        cameraStyle: "static",
-        colorGrading: "unspecified",
-        movement: "static",
-      },
-      sound: {
-        id: `sound_${Date.now()}`,
-        type: "ambient",
-        description: "",
-      },
-      dialogue: [],
-      generation: {
-        imageOnly: true,
-      },
-    };
+    const newShot = createEmptyShot(
+      currentProject?.id,
+      scene.shotIds.length + 1,
+    );
 
     // Ajouter à la bibliothèque
     addShot(newShot);

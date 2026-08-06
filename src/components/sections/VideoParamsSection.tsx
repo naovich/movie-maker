@@ -4,7 +4,7 @@ import {
   Button,
   Select,
   SelectContent,
-  SelectItem,
+  OptionItems,
   SelectTrigger,
   SelectValue,
   Textarea,
@@ -13,6 +13,7 @@ import { Video, Music, Image as ImageIcon, Upload, X } from "lucide-react";
 import ImagePicker from "../library/ImagePicker";
 import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Sound } from "../../../type/sound";
+import { SOUND_STYLE_OPTIONS } from "../../data/domainOptions";
 
 interface VideoParamsSectionProps {
   sound?: Sound;
@@ -60,18 +61,7 @@ export default function VideoParamsSection({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="unspecified">Non spécifié</SelectItem>
-                <SelectItem value="ambient">Ambiant</SelectItem>
-                <SelectItem value="orchestral">Orchestral</SelectItem>
-                <SelectItem value="electronic">Électronique</SelectItem>
-                <SelectItem value="vocal">Vocal</SelectItem>
-                <SelectItem value="cinematic">Cinématique</SelectItem>
-                <SelectItem value="natural">Naturel</SelectItem>
-                <SelectItem value="minimal">Minimal</SelectItem>
-                <SelectItem value="dramatic">Dramatique</SelectItem>
-                <SelectItem value="melancholic">Mélancolique</SelectItem>
-                <SelectItem value="suspenseful">Suspense</SelectItem>
-                <SelectItem value="other">Autre</SelectItem>
+                <OptionItems options={SOUND_STYLE_OPTIONS} />
               </SelectContent>
             </Select>
           </div>

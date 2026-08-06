@@ -14,7 +14,7 @@ import {
   Textarea,
   Select,
   SelectContent,
-  SelectItem,
+  OptionItems,
   SelectTrigger,
   SelectValue,
 } from "../ui";
@@ -24,15 +24,9 @@ import { useShotLibraryStore } from "../../stores/shotLibraryStore";
 import ImagePicker from "../library/ImagePicker";
 import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Location } from "../../../type/location";
+import { createEmptyLocation, createEntityId } from "../../domain/factories";
+import { PLACE_TYPE_OPTIONS } from "../../data/domainOptions";
 
-const getEmptyLocation = (): Omit<Location, "id"> => ({
-  name: "",
-  description: "",
-  type: "interior",
-  mainPhotoId: undefined,
-  otherPhotoIds: [],
-  tags: [],
-});
 
 interface LocationEditorPanelProps {
   locationId: string | null;
@@ -48,7 +42,7 @@ export default function LocationEditorPanel({
   const { currentProject } = useProjectStore();
   const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] =
-    useState<Omit<Location, "id">>(getEmptyLocation());
+    useState<Omit<Location, "id">>(createEmptyLocation());
   const [activeSection, setActiveSection] = useState<"basic" | "photos">(
     "basic"
   );
@@ -71,7 +65,7 @@ export default function LocationEditorPanel({
       };
       setFormData(formattedData);
     } else {
-      setFormData(getEmptyLocation());
+      setFormData(createEmptyLocation());
     }
   }, [existingLocation]);
 
@@ -82,7 +76,7 @@ export default function LocationEditorPanel({
     }
 
     const locationToSave: Location = {
-      id: existingLocation?.id || `location_${Date.now()}`,
+      id: existingLocation?.id || createEntityId("location"),
       ...formData,
       projectId: currentProject?.id,
     };
@@ -241,11 +235,7 @@ export default function LocationEditorPanel({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="interior">🏠 Intérieur</SelectItem>
-                    <SelectItem value="exterior">🌳 Extérieur</SelectItem>
-                    <SelectItem value="urban">🏙️ Urbain</SelectItem>
-                    <SelectItem value="nature">🌲 Nature</SelectItem>
-                    <SelectItem value="other">📍 Autre</SelectItem>
+                    <OptionItems options={PLACE_TYPE_OPTIONS} />
                   </SelectContent>
                 </Select>
               </div>

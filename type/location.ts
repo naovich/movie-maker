@@ -5,7 +5,6 @@
  * - Un lieu doit avoir un nom et un type
  * - Les photos sont optionnelles mais recommandées pour la visualisation
  * - La photo principale (main) est utilisée pour les cartes
- * - imageUrl est maintenu pour la rétrocompatibilité
  * - Les tags permettent le filtrage et la recherche
  */
 export interface Location {
@@ -19,7 +18,7 @@ export interface Location {
   description?: string
 
   /** Type de lieu - définit la catégorie générale */
-  type: "interior" | "exterior" | "urban" | "nature"
+  type: "interior" | "exterior" | "urban" | "nature" | "other"
 
   /** ID du projet auquel appartient le lieu (optionnel pour lieux globaux) */
   projectId?: string
@@ -29,21 +28,6 @@ export interface Location {
   mainPhotoId?: string
   /** IDs des images supplémentaires */
   otherPhotoIds?: string[]
-
-  /**
-   * URL de l'image principale (rétrocompatibilité)
-   * @deprecated Utilisez mainPhotoId à la place
-   */
-  imageUrl?: string
-
-  /** Photos associées au lieu (DEPRECATED - utilisez mainPhotoId et otherPhotoIds) */
-  /** @deprecated Use mainPhotoId and otherPhotoIds instead */
-  photos?: {
-    /** Photo principale affichée dans les cartes */
-    main?: string
-    /** Photos supplémentaires pour référence */
-    others?: string[]
-  }
 
   /** Tags pour la recherche et le filtrage */
   tags?: string[]

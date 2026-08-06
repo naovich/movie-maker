@@ -7,12 +7,13 @@ import {
   Textarea,
   Select,
   SelectContent,
-  SelectItem,
+  OptionItems,
   SelectTrigger,
   SelectValue,
 } from "../components/ui";
 import { useProjectStore } from "../stores/projectStore";
 import type { Project, VisualStyleType } from "../../type/project";
+import { PROJECT_STYLE_OPTIONS } from "../data/domainOptions";
 
 const STORYBOARD_ROUTE = "/storyboard";
 
@@ -179,18 +180,7 @@ export default function ProjectFormPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="cinematic">Cinématique</SelectItem>
-                  <SelectItem value="photorealistic">Photoréaliste</SelectItem>
-                  <SelectItem value="anime">Anime</SelectItem>
-                  <SelectItem value="cartoon">Cartoon</SelectItem>
-                  <SelectItem value="3d_render">Rendu 3D</SelectItem>
-                  <SelectItem value="illustration">Illustration</SelectItem>
-                  <SelectItem value="comic_book">Bande dessinée</SelectItem>
-                  <SelectItem value="noir">Film noir</SelectItem>
-                  <SelectItem value="vintage">Vintage</SelectItem>
-                  <SelectItem value="futuristic">Futuriste</SelectItem>
-                  <SelectItem value="fantasy">Fantasy</SelectItem>
-                  <SelectItem value="sci_fi">Science-fiction</SelectItem>
+                  <OptionItems options={PROJECT_STYLE_OPTIONS} />
                 </SelectContent>
               </Select>
             </div>

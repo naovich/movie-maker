@@ -6,7 +6,7 @@ import {
   Textarea,
   Select,
   SelectContent,
-  SelectItem,
+  OptionItems,
   SelectTrigger,
   SelectValue,
   Modal,
@@ -14,6 +14,8 @@ import {
 import ImagePicker from "../library/ImagePicker";
 import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Location } from "../../../type/location";
+import { createEmptyLocation, createEntityId } from "../../domain/factories";
+import { PLACE_TYPE_OPTIONS } from "../../data/domainOptions";
 
 interface LocationFormModalProps {
   isOpen: boolean;
@@ -21,14 +23,6 @@ interface LocationFormModalProps {
   onSave: (location: Location) => void;
   location?: Location | null;
 }
-
-const getEmptyLocation = (): Omit<Location, "id"> => ({
-  name: "",
-  description: "",
-  type: "interior",
-  imageUrl: "",
-  tags: [],
-});
 
 export default function LocationFormModal({
   isOpen,
@@ -38,7 +32,7 @@ export default function LocationFormModal({
 }: Readonly<LocationFormModalProps>) {
   const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] =
-    useState<Omit<Location, "id">>(getEmptyLocation());
+    useState<Omit<Location, "id">>(createEmptyLocation());
   const [newTag, setNewTag] = useState("");
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
 
@@ -47,7 +41,7 @@ export default function LocationFormModal({
       const { id: _id, ...rest } = location;
       setFormData(rest);
     } else {
-      setFormData(getEmptyLocation());
+      setFormData(createEmptyLocation());
     }
   }, [location, isOpen]);
 
@@ -58,7 +52,7 @@ export default function LocationFormModal({
     }
 
     const locationToSave: Location = {
-      id: location?.id || `loc_${Date.now()}`,
+      id: location?.id || createEntityId("location"),
       ...formData,
     };
 
@@ -129,22 +123,7 @@ export default function LocationFormModal({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="interior">
-                    <span className="flex items-center gap-2">
-                      🏠 Intérieur
-                    </span>
-                  </SelectItem>
-                  <SelectItem value="exterior">
-                    <span className="flex items-center gap-2">
-                      🌳 Extérieur
-                    </span>
-                  </SelectItem>
-                  <SelectItem value="urban">
-                    <span className="flex items-center gap-2">🏙️ Urbain</span>
-                  </SelectItem>
-                  <SelectItem value="nature">
-                    <span className="flex items-center gap-2">🌲 Nature</span>
-                  </SelectItem>
+                  <OptionItems options={PLACE_TYPE_OPTIONS} />
                 </SelectContent>
               </Select>
             </div>

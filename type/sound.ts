@@ -6,7 +6,7 @@ export interface Sound {
 }
 
 
-type SoundStyleType =
+export type SoundStyleType =
   | 'unspecified' | 'ambient' | 'orchestral' | 'electronic' | 'vocal'
   | 'cinematic' | 'natural' | 'minimal' | 'dramatic' | 'melancholic'
   | 'suspenseful' | 'other'

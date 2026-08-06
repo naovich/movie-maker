@@ -2,6 +2,7 @@
 export type GenderType = "male" | "female" | "unspecified";
 
 export type AgeExact =
+  | "unspecified"
   | "birth"
   | "one_month"
   | "three_months"
@@ -141,17 +142,6 @@ export interface Character {
     others?: string[]; // Tableau d'IDs pour les autres photos
   };
 
-  /**
-   * @deprecated Utilisez photoIds à la place. Ce champ sera supprimé dans une version future.
-   * Utilisez le hook useMediaUrl() pour résoudre les IDs en URLs.
-   */
-  photos?: {
-    headshot?: string;
-    headShootProfile?: string;
-    fullBody?: string;
-    fullBack?: string;
-    others?: string[]; // Tableau pour les autres photos
-  };
 }
 
 export interface VoiceProfile {
@@ -176,9 +166,6 @@ export interface HairDetails {
 }
 
 export interface CharacterPhysical {
-  gender?: GenderType;
-  ageExact?: AgeExact;
-  ethnicity?: EthnicityType;
   immutableTraits: string[];
   defaultOutfit: ClothingSet;
   visualRefs?: string[];

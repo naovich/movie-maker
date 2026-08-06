@@ -1,44 +1,13 @@
 import { Video as VideoIcon } from "lucide-react";
 import type { MediaBuilderConfig } from "../components/MediaBuilder";
-import type { Shot, DialogueLine } from "../../type/shot";
+import type { DialogueLine } from "../../type/shot";
 import type { Sound } from "../../type/sound";
 import VideoParamsSection from "../components/sections/VideoParamsSection";
 import DialogueSection from "../components/sections/DialogueSection";
 import { imageConfig } from "./imageConfig";
+import { createVideoFormData, type VideoFormData } from "../domain/factories";
 
-type VideoData = Omit<Shot, "id" | "title" | "description">;
-
-const initialVideoData: VideoData = {
-  // Paramètres vidéo spécifiques
-  sound: {
-    id: "",
-    type: "unspecified",
-    description: undefined,
-  },
-  dialogue: [],
-  startImageId: undefined,
-  endImageId: undefined,
-  generation: undefined,
-  generatedVideoId: undefined,
-
-  // Hérite de Image
-  artisticStyle: "unspecified",
-  aspectRatio: "unspecified",
-  location: "unspecified",
-  environment: {},
-  time: "unspecified",
-  mode: "unspecified",
-  figuresCount: "unspecified",
-  characters: [],
-  camera: {
-    cameraAngle: "unspecified",
-    cameraType: "unspecified",
-    cameraStyle: "unspecified",
-    colorGrading: "unspecified",
-    movement: "unspecified",
-  },
-  additionalElements: undefined,
-};
+type VideoData = VideoFormData;
 
 const cleanVideoJSON = (
   data: VideoData,
@@ -166,7 +135,7 @@ export const videoConfig: MediaBuilderConfig<VideoData> = {
     camera: true,
     additional: true,
   },
-  initialData: initialVideoData,
+  initialData: createVideoFormData(),
   cleanJSON: cleanVideoJSON,
   fillRandom: fillRandomVideo,
 };

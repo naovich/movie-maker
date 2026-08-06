@@ -16,7 +16,7 @@ import {
   Textarea,
   Select,
   SelectContent,
-  SelectItem,
+  OptionItems,
   SelectTrigger,
   SelectValue,
   ImageViewer,
@@ -36,32 +36,17 @@ import type {
   HairStyle,
   HairType,
 } from "../../../type/personne";
+import { createEmptyCharacter, createEntityId } from "../../domain/factories";
+import {
+  AGE_OPTIONS,
+  ETHNICITY_OPTIONS,
+  GENDER_OPTIONS,
+  HAIR_COLOR_OPTIONS,
+  HAIR_LENGTH_OPTIONS,
+  HAIR_STYLE_OPTIONS,
+  HAIR_TYPE_OPTIONS,
+} from "../../data/domainOptions";
 
-const getEmptyCharacter = (): Omit<Character, "id"> => ({
-  name: "",
-  gender: undefined,
-  age: undefined,
-  physical: {
-    gender: undefined,
-    ageExact: undefined,
-    ethnicity: undefined,
-    immutableTraits: [],
-    defaultOutfit: {
-      id: `outfit_${Date.now()}`,
-      name: "Tenue par défaut",
-      elements: [],
-    },
-  },
-  ethnicity: undefined,
-  hair: undefined,
-  description: "",
-  psychology: {
-    personality: [],
-    flaws: [],
-    motivations: [],
-  },
-  clothes: [],
-});
 
 interface CharacterEditorPanelProps {
   readonly characterId: string | null;
@@ -77,7 +62,7 @@ export default function CharacterEditorPanel({
   const { currentProject } = useProjectStore();
   const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] =
-    useState<Omit<Character, "id">>(getEmptyCharacter());
+    useState<Omit<Character, "id">>(createEmptyCharacter());
   const [activeSection, setActiveSection] = useState<
     "physical" | "photos" | "psychology" | "clothes"
   >("physical");
@@ -111,7 +96,7 @@ export default function CharacterEditorPanel({
       const { id: _, ...rest } = existingCharacter;
       setFormData(rest);
     } else {
-      setFormData(getEmptyCharacter());
+      setFormData(createEmptyCharacter());
     }
   }, [existingCharacter]);
 
@@ -122,7 +107,7 @@ export default function CharacterEditorPanel({
     }
 
     const characterToSave: Character = {
-      id: existingCharacter?.id || `character_${Date.now()}`,
+      id: existingCharacter?.id || createEntityId("character"),
       ...formData,
       projectId: currentProject?.id,
     };
@@ -411,9 +396,7 @@ export default function CharacterEditorPanel({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="unspecified">Non spécifié</SelectItem>
-                        <SelectItem value="male">Homme</SelectItem>
-                        <SelectItem value="female">Femme</SelectItem>
+                        <OptionItems options={GENDER_OPTIONS} />
                       </SelectContent>
                     </Select>
                   </div>
@@ -430,17 +413,7 @@ export default function CharacterEditorPanel({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="unspecified">Non spécifié</SelectItem>
-                        <SelectItem value="eighteen_years">18 ans</SelectItem>
-                        <SelectItem value="twenty_years">20 ans</SelectItem>
-                        <SelectItem value="twenty_five_years">25 ans</SelectItem>
-                        <SelectItem value="thirty_years">30 ans</SelectItem>
-                        <SelectItem value="thirty_five_years">35 ans</SelectItem>
-                        <SelectItem value="forty_years">40 ans</SelectItem>
-                        <SelectItem value="fifty_years">50 ans</SelectItem>
-                        <SelectItem value="sixty_years">60 ans</SelectItem>
-                        <SelectItem value="seventy_years">70 ans</SelectItem>
-                        <SelectItem value="eighty_years">80 ans</SelectItem>
+                        <OptionItems options={AGE_OPTIONS} />
                       </SelectContent>
                     </Select>
                   </div>
@@ -460,15 +433,7 @@ export default function CharacterEditorPanel({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="unspecified">Non spécifié</SelectItem>
-                      <SelectItem value="caucasian">Caucasien</SelectItem>
-                      <SelectItem value="asian">Asiatique</SelectItem>
-                      <SelectItem value="black_american">Afro-américain</SelectItem>
-                      <SelectItem value="latina_latino">Latino/Latina</SelectItem>
-                      <SelectItem value="indian">Indien</SelectItem>
-                      <SelectItem value="arab">Arabe</SelectItem>
-                      <SelectItem value="mixed_black_caucasian">Mixte</SelectItem>
-                      <SelectItem value="other">Autre</SelectItem>
+                      <OptionItems options={ETHNICITY_OPTIONS} />
                     </SelectContent>
                   </Select>
                 </div>
@@ -505,13 +470,7 @@ export default function CharacterEditorPanel({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="unspecified">Non spécifié</SelectItem>
-                      <SelectItem value="straight">Raides</SelectItem>
-                      <SelectItem value="wavy">Ondulés</SelectItem>
-                      <SelectItem value="curly">Bouclés</SelectItem>
-                      <SelectItem value="coiled">Crépus</SelectItem>
-                      <SelectItem value="dreadlocks">Dreadlocks</SelectItem>
-                      <SelectItem value="braided">Tressés</SelectItem>
+                      <OptionItems options={HAIR_TYPE_OPTIONS} />
                     </SelectContent>
                   </Select>
                 </div>
@@ -530,16 +489,7 @@ export default function CharacterEditorPanel({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="unspecified">Non spécifié</SelectItem>
-                      <SelectItem value="black">Noir</SelectItem>
-                      <SelectItem value="dark_brown">Brun foncé</SelectItem>
-                      <SelectItem value="brown">Brun</SelectItem>
-                      <SelectItem value="light_brown">Brun clair</SelectItem>
-                      <SelectItem value="blonde">Blond</SelectItem>
-                      <SelectItem value="auburn">Auburn</SelectItem>
-                      <SelectItem value="red_natural">Roux naturel</SelectItem>
-                      <SelectItem value="grey">Gris</SelectItem>
-                      <SelectItem value="white">Blanc</SelectItem>
+                      <OptionItems options={HAIR_COLOR_OPTIONS} />
                     </SelectContent>
                   </Select>
                 </div>
@@ -558,13 +508,7 @@ export default function CharacterEditorPanel({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="unspecified">Non spécifié</SelectItem>
-                      <SelectItem value="bald">Chauve</SelectItem>
-                      <SelectItem value="shaved">Rasé</SelectItem>
-                      <SelectItem value="short">Court</SelectItem>
-                      <SelectItem value="medium_length">Mi-long</SelectItem>
-                      <SelectItem value="long">Long</SelectItem>
-                      <SelectItem value="very_long">Très long</SelectItem>
+                      <OptionItems options={HAIR_LENGTH_OPTIONS} />
                     </SelectContent>
                   </Select>
                 </div>
@@ -583,16 +527,7 @@ export default function CharacterEditorPanel({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="unspecified">Non spécifié</SelectItem>
-                      <SelectItem value="ponytail">Queue de cheval</SelectItem>
-                      <SelectItem value="bun">Chignon</SelectItem>
-                      <SelectItem value="slicked_back">
-                        Plaqué en arrière
-                      </SelectItem>
-                      <SelectItem value="messy">Décoiffé</SelectItem>
-                      <SelectItem value="afro">Afro</SelectItem>
-                      <SelectItem value="buzz_cut">Coupe militaire</SelectItem>
-                      <SelectItem value="undercut">Undercut</SelectItem>
+                      <OptionItems options={HAIR_STYLE_OPTIONS} />
                     </SelectContent>
                   </Select>
                 </div>

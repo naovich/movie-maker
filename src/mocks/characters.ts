@@ -19,9 +19,6 @@ const mockCharactersData: Character[] = [
     description:
       "Un détective privé au regard perçant et à l'intuition affûtée",
     physical: {
-      gender: "male",
-      ageExact: "thirty_years",
-      ethnicity: "asian",
       immutableTraits: [
         "Cicatrice sur la joue gauche",
         "Yeux noisette",
@@ -70,9 +67,6 @@ const mockCharactersData: Character[] = [
     ethnicity: "latina_latino",
     description: "Une journaliste d'investigation courageuse et déterminée",
     physical: {
-      gender: "female",
-      ageExact: "twenty_five_years",
-      ethnicity: "latina_latino",
       immutableTraits: [
         "Tatouage d'oiseau sur l'avant-bras",
         "Yeux marron foncé",
@@ -116,9 +110,6 @@ const mockCharactersData: Character[] = [
     ethnicity: "caucasian",
     description: "Un homme d'affaires impitoyable avec des secrets sombres",
     physical: {
-      gender: "male",
-      ageExact: "fifty_years",
-      ethnicity: "caucasian",
       immutableTraits: [
         "Cheveux grisonnants",
         "Regard froid",
@@ -167,9 +158,6 @@ const mockCharactersData: Character[] = [
     ethnicity: "asian",
     description: "Une médecin légiste brillante et méthodique",
     physical: {
-      gender: "female",
-      ageExact: "forty_years",
-      ethnicity: "asian",
       immutableTraits: ["Lunettes rondes", "Sourire rassurant", "1m70"],
       defaultOutfit: {
         id: "outfit_sarah_001",
@@ -209,9 +197,6 @@ const mockCharactersData: Character[] = [
     ethnicity: "black_american",
     description: "Un ancien flic devenu informateur",
     physical: {
-      gender: "male",
-      ageExact: "thirty_five_years",
-      ethnicity: "black_american",
       immutableTraits: ["Carrure athlétique", "Barbe bien taillée", "1m88"],
       defaultOutfit: {
         id: "outfit_marcus_001",

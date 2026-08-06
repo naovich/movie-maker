@@ -27,10 +27,6 @@ export interface Scene {
   /** ID de la vidéo finale de la scène dans la bibliothèque */
   generatedVideoId?: string
 
-  /** URL de la vidéo finale (DEPRECATED - utiliser generatedVideoId) */
-  /** @deprecated Use generatedVideoId instead */
-  generatedVideoUrl?: string
-
   /** Métadonnées */
   createdAt?: Date
   updatedAt?: Date

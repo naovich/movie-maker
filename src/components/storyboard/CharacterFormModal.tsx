@@ -41,9 +41,6 @@ const getEmptyCharacter = (): Omit<Character, "id"> => ({
   gender: undefined,
   age: undefined,
   physical: {
-    gender: undefined,
-    ageExact: undefined,
-    ethnicity: undefined,
     immutableTraits: [],
     defaultOutfit: {
       id: `outfit_${Date.now()}`,

@@ -32,7 +32,7 @@ type BokehType =
   | "anamorphic"
   | "other";
 
-type CameraAngleType =
+export type CameraAngleType =
   | "unspecified"
   | "eye_level"
   | "high_angle"
@@ -43,7 +43,7 @@ type CameraAngleType =
   | "worms_eye_nadiral"
   | "other";
 
-type MovementType =
+export type MovementType =
   | "unspecified"
   | "static"
   | "pan_left_right"
@@ -60,7 +60,7 @@ type MovementType =
   | "rotate_360"
   | "other";
 
-type CameraStyleType =
+export type CameraStyleType =
   | "unspecified"
   | "handheld"
   | "static"
@@ -77,7 +77,7 @@ type CameraStyleType =
   | "wide"
   | "other";
 
-type CameraType =
+export type CameraType =
   | "unspecified"
   | "dslr"
   | "smartphone"
@@ -91,7 +91,7 @@ type CameraType =
   | "gopro"
   | "other";
 
-type ColorGradingType =
+export type ColorGradingType =
   | "unspecified"
   | "cinematic_teal_orange"
   | "vintage_film"

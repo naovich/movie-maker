@@ -11,37 +11,7 @@ import { useShotLibraryStore } from "../../stores/shotLibraryStore";
 import { useProjectStore } from "../../stores/projectStore";
 import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Shot } from "../../../type/shot";
-
-const createEmptyShot = (projectId: string | undefined, count: number): Shot => ({
-  id: `shot_${Date.now()}`,
-  title: `Shot ${count + 1}`,
-  description: "",
-  location: "urban",
-  projectId,
-  environment: {
-    weather: "sunny",
-    atmosphere: "clear",
-  },
-  time: "afternoon",
-  figuresCount: "one",
-  characters: [],
-  camera: {
-    cameraAngle: "eye_level",
-    cameraType: "cinema_camera",
-    cameraStyle: "static",
-    colorGrading: "unspecified",
-    movement: "static",
-  },
-  sound: {
-    id: `sound_${Date.now()}`,
-    type: "ambient",
-    description: "",
-  },
-  dialogue: [],
-  generation: {
-    imageOnly: true,
-  },
-});
+import { createEmptyShot } from "../../domain/factories";
 
 /**
  * Panneau de bibliothèque de shots
@@ -83,7 +53,7 @@ export default function ShotLibraryPanel() {
 
   const handleCreateShot = () => {
     // Créer immédiatement le shot dans la bibliothèque
-    const newShot = createEmptyShot(currentProject?.id, projectShots.length);
+    const newShot = createEmptyShot(currentProject?.id, projectShots.length + 1);
     addShot(newShot);
 
     // Ouvrir le panneau d'édition avec ce shot
@@ -151,10 +121,7 @@ export default function ShotLibraryPanel() {
                 {/* Thumbnail */}
                 <div className="h-24 bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center relative">
                   {(() => {
-                    const thumbnailUrl = resolveImageUrl(
-                      shot.startImageId,
-                      shot.startImageUrl
-                    );
+                    const thumbnailUrl = resolveImageUrl(shot.startImageId);
                     return thumbnailUrl ? (
                       <img
                         src={thumbnailUrl}
