@@ -14,6 +14,7 @@ import {
 import { useProjectStore } from "../stores/projectStore";
 import type { Project, VisualStyleType } from "../../type/project";
 import { PROJECT_STYLE_OPTIONS } from "../data/domainOptions";
+import { useToastStore } from "../stores/toastStore";
 
 const STORYBOARD_ROUTE = "/storyboard";
 
@@ -31,7 +32,11 @@ const getEmptyProject = (): Omit<Project, "id"> => ({
 export default function ProjectFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { projects, addProject, updateProject, setCurrentProject } = useProjectStore();
+  const projects = useProjectStore((state) => state.projects);
+  const addProject = useProjectStore((state) => state.addProject);
+  const updateProject = useProjectStore((state) => state.updateProject);
+  const setCurrentProject = useProjectStore((state) => state.setCurrentProject);
+  const addToast = useToastStore((state) => state.addToast);
   const [formData, setFormData] =
     useState<Omit<Project, "id">>(getEmptyProject());
 
@@ -47,7 +52,10 @@ export default function ProjectFormPage() {
 
   const handleSave = () => {
     if (!formData.title.trim() || !formData.universe.title.trim()) {
-      alert("Le titre du projet et de l'univers sont obligatoires");
+      addToast({
+        type: "warning",
+        message: "Le titre du projet et celui de l’univers sont obligatoires.",
+      });
       return;
     }
 

@@ -24,8 +24,10 @@ import { createEmptyShot } from "../../domain/factories";
  * - Recherche par titre
  */
 export default function ShotLibraryPanel() {
-  const { shots, addShot, setSelectedShotId } = useShotLibraryStore();
-  const { currentProject } = useProjectStore();
+  const shots = useShotLibraryStore((state) => state.shots);
+  const addShot = useShotLibraryStore((state) => state.addShot);
+  const setSelectedShotId = useShotLibraryStore((state) => state.setSelectedShotId);
+  const currentProject = useProjectStore((state) => state.currentProject);
   const { resolveImageUrl } = useMediaUrl();
   const [searchQuery, setSearchQuery] = useState("");
   const [draggedShotId, setDraggedShotId] = useState<string | null>(null);

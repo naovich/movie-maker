@@ -28,7 +28,8 @@ interface LocationSelectorProps {
  * - Supprimer la sélection
  */
 export default function LocationSelector({ locationId, onChange }: LocationSelectorProps) {
-  const { locations, addLocation } = useStoryboardStore();
+  const locations = useStoryboardStore((state) => state.locations);
+  const addLocation = useStoryboardStore((state) => state.addLocation);
   const { resolveImageUrl } = useMediaUrl();
   const [showLocationModal, setShowLocationModal] = useState(false);
 

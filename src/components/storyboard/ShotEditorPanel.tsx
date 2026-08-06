@@ -26,8 +26,10 @@ interface ShotEditorPanelProps {
  * Peut être masqué quand aucun shot n'est sélectionné.
  */
 export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleExpand }: ShotEditorPanelProps) {
-  const { getShotById, updateShot, addShot } = useShotLibraryStore();
-  const { characters } = useStoryboardStore();
+  const getShotById = useShotLibraryStore((state) => state.getShotById);
+  const updateShot = useShotLibraryStore((state) => state.updateShot);
+  const addShot = useShotLibraryStore((state) => state.addShot);
+  const characters = useStoryboardStore((state) => state.characters);
   const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] = useState<Partial<Shot> | null>(null);
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
@@ -167,6 +169,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
           {onClose && (
             <button
               onClick={onClose}
+              aria-label="Fermer l’éditeur de shot"
               className="p-1.5 hover:bg-background-secondary rounded transition-colors"
             >
               <X className="w-4 h-4" />
@@ -248,6 +251,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                     <Button
                       size="sm"
                       variant="destructive"
+                      aria-label="Retirer l’image de départ"
                       onClick={() => setFormData({
                         ...formData,
                         startImageId: undefined,
@@ -303,6 +307,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                     <Button
                       size="sm"
                       variant="destructive"
+                      aria-label="Retirer l’image de fin"
                       onClick={() => setFormData({
                         ...formData,
                         endImageId: undefined,
@@ -374,6 +379,7 @@ export default function ShotEditorPanel({ shotId, onClose, isExpanded, onToggleE
                     <Button
                       size="sm"
                       variant="destructive"
+                      aria-label="Retirer la vidéo générée"
                       onClick={() => setFormData({
                         ...formData,
                         generatedVideoId: undefined,

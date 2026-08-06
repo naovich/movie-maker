@@ -17,13 +17,13 @@ export interface LibraryItem {
   // Métadonnées
   name?: string;              // Nom donné par l'utilisateur
   description?: string;
-  createdAt: Date;
+  createdAt: string;
   source: LibraryItemSource;
   originalPrompt?: string;    // Si généré par AI, le prompt utilisé
 
   // Statistiques d'utilisation
   usageCount?: number;
-  lastUsedAt?: Date;
+  lastUsedAt?: string;
 }
 
 export interface LibraryFilters {
@@ -35,8 +35,8 @@ export interface LibraryFilters {
   types?: LibraryItemType[];
   source?: LibraryItemSource;
   dateRange?: {
-    from: Date;
-    to: Date;
+    from: string;
+    to: string;
   };
   searchQuery?: string;       // Recherche textuelle dans name/description
 }

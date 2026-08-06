@@ -8,8 +8,9 @@ import LocationCard from "./LocationCard";
 import LocationEditorPanel from "./LocationEditorPanel";
 
 export default function LocationsTab() {
-  const { locations, addLocation } = useStoryboardStore();
-  const { currentProject } = useProjectStore();
+  const locations = useStoryboardStore((state) => state.locations);
+  const addLocation = useStoryboardStore((state) => state.addLocation);
+  const currentProject = useProjectStore((state) => state.currentProject);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
   const [showEditor, setShowEditor] = useState(true);

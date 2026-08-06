@@ -28,7 +28,7 @@ export interface Scene {
   generatedVideoId?: string
 
   /** Métadonnées */
-  createdAt?: Date
-  updatedAt?: Date
+  createdAt?: string
+  updatedAt?: string
   tags?: string[]
 }

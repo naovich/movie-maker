@@ -10,14 +10,13 @@ import ShotLibraryPanel from "./ShotLibraryPanel";
 import ShotEditorPanel from "./ShotEditorPanel";
 
 export default function StoryboardEditorTab() {
-  const {
-    storyboards,
-    currentStoryboard,
-    setCurrentStoryboard,
-    addStoryboard,
-  } = useStoryboardStore();
-  const { currentProject } = useProjectStore();
-  const { selectedShotId, setSelectedShotId } = useShotLibraryStore();
+  const storyboards = useStoryboardStore((state) => state.storyboards);
+  const currentStoryboard = useStoryboardStore((state) => state.currentStoryboard);
+  const setCurrentStoryboard = useStoryboardStore((state) => state.setCurrentStoryboard);
+  const addStoryboard = useStoryboardStore((state) => state.addStoryboard);
+  const currentProject = useProjectStore((state) => state.currentProject);
+  const selectedShotId = useShotLibraryStore((state) => state.selectedShotId);
+  const setSelectedShotId = useShotLibraryStore((state) => state.setSelectedShotId);
   const [showLibrary, setShowLibrary] = useState(true);
   const [showStoryboard, setShowStoryboard] = useState(true);
   const [showEditor, setShowEditor] = useState(true);
@@ -95,8 +94,8 @@ export default function StoryboardEditorTab() {
       description: "",
       projectId: currentProject?.id,
       sceneIds: [],
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
       tags: [],
     };
 

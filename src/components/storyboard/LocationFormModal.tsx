@@ -16,6 +16,7 @@ import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Location } from "../../../type/location";
 import { createEmptyLocation, createEntityId } from "../../domain/factories";
 import { PLACE_TYPE_OPTIONS } from "../../data/domainOptions";
+import { useToastStore } from "../../stores/toastStore";
 
 interface LocationFormModalProps {
   isOpen: boolean;
@@ -31,6 +32,7 @@ export default function LocationFormModal({
   location,
 }: Readonly<LocationFormModalProps>) {
   const { resolveImageUrl } = useMediaUrl();
+  const addToast = useToastStore((state) => state.addToast);
   const [formData, setFormData] =
     useState<Omit<Location, "id">>(createEmptyLocation());
   const [newTag, setNewTag] = useState("");
@@ -47,7 +49,7 @@ export default function LocationFormModal({
 
   const handleSave = () => {
     if (!formData.name.trim()) {
-      alert("Le nom est obligatoire");
+      addToast({ type: "warning", message: "Le nom du lieu est obligatoire." });
       return;
     }
 
@@ -95,6 +97,7 @@ export default function LocationFormModal({
           </h2>
           <button
             onClick={onClose}
+            aria-label="Fermer"
             className="p-2 hover:bg-background-secondary rounded-md transition-colors"
           >
             <X className="w-5 h-5" />
@@ -160,6 +163,7 @@ export default function LocationFormModal({
                       <Button
                         size="sm"
                         variant="destructive"
+                        aria-label="Retirer la photo principale"
                         onClick={() => {
                           updateField("mainPhotoId", undefined);
                         }}
@@ -199,6 +203,7 @@ export default function LocationFormModal({
                       {tag}
                       <button
                         onClick={() => removeTag(tag)}
+                        aria-label={`Retirer le tag ${tag}`}
                         className="hover:bg-primary/20 rounded-full p-0.5"
                       >
                         <X className="w-3 h-3" />

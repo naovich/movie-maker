@@ -23,8 +23,8 @@ export interface Storyboard {
 
   // Métadonnées
   projectId?: string; // Lien vers le projet parent
-  createdAt?: Date;
-  updatedAt?: Date;
+  createdAt?: string;
+  updatedAt?: string;
   thumbnailUrl?: string; // Image de preview du storyboard
   tags?: string[]; // Tags pour organisation bibliothèque
 

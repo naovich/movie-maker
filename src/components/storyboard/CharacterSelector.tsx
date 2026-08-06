@@ -25,7 +25,7 @@ interface CharacterSelectorProps {
  * - Supprimer des personnages de la sélection
  */
 export default function CharacterSelector({ selectedCharacterIds, onChange }: CharacterSelectorProps) {
-  const { characters } = useStoryboardStore();
+  const characters = useStoryboardStore((state) => state.characters);
   const { resolveImageUrl } = useMediaUrl();
   const [selectValue, setSelectValue] = useState<string>("");
 
@@ -119,6 +119,7 @@ export default function CharacterSelector({ selectedCharacterIds, onChange }: Ch
                 variant="ghost"
                 onClick={() => handleRemoveCharacter(character!.id)}
                 className="flex-shrink-0"
+                aria-label={`Retirer ${character!.name}`}
               >
                 <X className="w-4 h-4" />
               </Button>

@@ -1,6 +1,7 @@
 import { X, ZoomIn, ZoomOut, Download } from "lucide-react";
 import { useState } from "react";
 import { Button } from "./index";
+import { useModalAccessibility } from "../../hooks/useModalAccessibility";
 
 interface ImageViewerProps {
   imageUrl: string;
@@ -14,6 +15,7 @@ export default function ImageViewer({
   onClose,
 }: ImageViewerProps) {
   const [zoom, setZoom] = useState(1);
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, onClose);
 
   const handleZoomIn = () => {
     setZoom((prev) => Math.min(prev + 0.25, 3));
@@ -38,6 +40,11 @@ export default function ImageViewer({
 
   return (
     <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={imageName ? `Aperçu de ${imageName}` : "Aperçu de l’image"}
+      tabIndex={-1}
       className="fixed inset-0 bg-black/90 z-50 flex items-start justify-center p-4 pt-20 overflow-auto"
       onClick={handleBackgroundClick}
     >
@@ -51,6 +58,7 @@ export default function ImageViewer({
             variant="ghost"
             size="sm"
             onClick={handleZoomOut}
+            aria-label="Zoom arrière"
             disabled={zoom <= 0.5}
             className="text-white hover:bg-white/20"
           >
@@ -60,6 +68,7 @@ export default function ImageViewer({
             variant="ghost"
             size="sm"
             onClick={handleZoomIn}
+            aria-label="Zoom avant"
             disabled={zoom >= 3}
             className="text-white hover:bg-white/20"
           >
@@ -69,6 +78,7 @@ export default function ImageViewer({
             variant="ghost"
             size="sm"
             onClick={handleDownload}
+            aria-label="Télécharger l’image"
             className="text-white hover:bg-white/20"
           >
             <Download className="w-5 h-5" />
@@ -77,6 +87,7 @@ export default function ImageViewer({
             variant="ghost"
             size="sm"
             onClick={onClose}
+            aria-label="Fermer l’aperçu"
             className="text-white hover:bg-white/20"
           >
             <X className="w-5 h-5" />

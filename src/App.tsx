@@ -1,18 +1,30 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import MainLayout from "./components/layout/MainLayout";
-import ImagesPage from "./pages/ImagesPage";
-import VideosPage from "./pages/VideosPage";
-import StoryboardPage from "./pages/StoryboardPage";
-import LibraryPage from "./pages/LibraryPage";
-import CharacterFormPage from "./pages/CharacterFormPage";
-import LocationFormPage from "./pages/LocationFormPage";
-import ProjectFormPage from "./pages/ProjectFormPage";
-import DesignShowcase from "./pages/DesignShowcase";
+import AppErrorBoundary from "./components/errors/AppErrorBoundary";
+import ToastViewport from "./components/errors/ToastViewport";
+
+const ImagesPage = lazy(() => import("./pages/ImagesPage"));
+const VideosPage = lazy(() => import("./pages/VideosPage"));
+const StoryboardPage = lazy(() => import("./pages/StoryboardPage"));
+const LibraryPage = lazy(() => import("./pages/LibraryPage"));
+const CharacterFormPage = lazy(() => import("./pages/CharacterFormPage"));
+const LocationFormPage = lazy(() => import("./pages/LocationFormPage"));
+const ProjectFormPage = lazy(() => import("./pages/ProjectFormPage"));
+const DesignShowcase = lazy(() => import("./pages/DesignShowcase"));
+
+const loadingFallback = (
+  <div className="min-h-[40vh] grid place-items-center text-foreground-secondary" role="status">
+    Chargement…
+  </div>
+);
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <AppErrorBoundary onReload={() => window.location.reload()}>
+      <BrowserRouter>
+        <Suspense fallback={loadingFallback}>
+          <Routes>
         {/* Design showcase - accessible via /design */}
         <Route path="/design" element={<DesignShowcase />} />
 
@@ -49,8 +61,11 @@ function App() {
             element={<ProjectFormPage />}
           />
         </Route>
-      </Routes>
-    </BrowserRouter>
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+      <ToastViewport />
+    </AppErrorBoundary>
   );
 }
 

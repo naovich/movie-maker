@@ -1,10 +1,11 @@
-import { Plus, Trash2, Edit2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Card, Button } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { useSceneStore } from "../../stores/sceneStore";
 import SceneTrack from "./SceneTrack";
 import type { Storyboard } from "../../../type/storyboard";
 import type { Scene } from "../../../type/scene";
+import { useConfirmDialog } from "../../hooks/useConfirmDialog";
 
 interface StoryboardCanvasProps {
   storyboard: Storyboard;
@@ -19,8 +20,11 @@ interface StoryboardCanvasProps {
 export default function StoryboardCanvas({
   storyboard,
 }: Readonly<StoryboardCanvasProps>) {
-  const { updateStoryboard } = useStoryboardStore();
-  const { addScene, updateScene, getSceneById } = useSceneStore();
+  const updateStoryboard = useStoryboardStore((state) => state.updateStoryboard);
+  const addScene = useSceneStore((state) => state.addScene);
+  const updateScene = useSceneStore((state) => state.updateScene);
+  const getSceneById = useSceneStore((state) => state.getSceneById);
+  const { requestConfirmation, confirmationDialog } = useConfirmDialog();
 
   // Utiliser directement les sceneIds du storyboard
   const sceneIds = storyboard.sceneIds || [];
@@ -32,8 +36,8 @@ export default function StoryboardCanvas({
       title: `Scène ${scenes.length + 1}`,
       description: "",
       shotIds: [],
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
 
     // Ajouter au store de scènes
@@ -48,7 +52,7 @@ export default function StoryboardCanvas({
   const handleUpdateScene = (scene: Scene) => {
     updateScene(scene.id, {
       ...scene,
-      updatedAt: new Date(),
+      updatedAt: new Date().toISOString(),
     });
   };
 
@@ -57,10 +61,6 @@ export default function StoryboardCanvas({
     updateStoryboard(storyboard.id, {
       sceneIds: sceneIds.filter(id => id !== sceneId),
     });
-  };
-
-  const handleEditSceneInfo = (scene: Scene) => {
-    console.log('Edit scene:', scene.id);
   };
 
   const totalShots = scenes.reduce((sum, scene) => sum + scene.shotIds.length, 0);
@@ -149,17 +149,15 @@ export default function StoryboardCanvas({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => handleEditSceneInfo(scene)}
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
+                    aria-label={`Retirer la scène ${scene.title}`}
                     onClick={() => {
-                      if (confirm(`Retirer "${scene.title}" du storyboard ?`)) {
-                        handleDeleteScene(scene.id);
-                      }
+                      requestConfirmation(
+                        {
+                          title: "Retirer la scène",
+                          description: `Retirer « ${scene.title} » de ce storyboard ? La scène restera disponible dans la bibliothèque.`,
+                        },
+                        () => handleDeleteScene(scene.id),
+                      );
                     }}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -172,7 +170,6 @@ export default function StoryboardCanvas({
                 <SceneTrack
                   scene={scene}
                   onUpdate={handleUpdateScene}
-                  onDelete={() => handleDeleteScene(scene.id)}
                 />
               </div>
             </Card>
@@ -211,6 +208,7 @@ export default function StoryboardCanvas({
           </div>
         </div>
       </Card>
+      {confirmationDialog}
     </div>
   );
 }

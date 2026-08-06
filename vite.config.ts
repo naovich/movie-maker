@@ -15,7 +15,15 @@ export default defineVitestConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json-summary'],
-      include: ['src/domain/**/*.ts'],
+      include: [
+        'src/domain/**/*.ts',
+        'src/hooks/useModalAccessibility.ts',
+        'src/hooks/useConfirmDialog.tsx',
+        'src/components/ui/{Input,Textarea,Modal,ModalContainer}.tsx',
+        'src/components/errors/AppErrorBoundary.tsx',
+        'src/components/errors/ToastViewport.tsx',
+        'src/services/projectLifecycle.ts',
+      ],
       thresholds: {
         lines: 95,
         functions: 95,

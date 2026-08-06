@@ -98,6 +98,7 @@ export default function VideoParamsSection({
                     <Button
                       size="sm"
                       variant="secondary"
+                      aria-label="Changer l’image de départ"
                       onClick={() => {
                         setImagePickerTarget('start');
                         setImagePickerOpen(true);
@@ -108,6 +109,7 @@ export default function VideoParamsSection({
                     <Button
                       size="sm"
                       variant="destructive"
+                      aria-label="Retirer l’image de départ"
                       onClick={() => onStartImageIdChange(undefined)}
                     >
                       <X className="w-3 h-3" />
@@ -148,6 +150,7 @@ export default function VideoParamsSection({
                     <Button
                       size="sm"
                       variant="secondary"
+                      aria-label="Changer l’image de fin"
                       onClick={() => {
                         setImagePickerTarget('end');
                         setImagePickerOpen(true);
@@ -158,6 +161,7 @@ export default function VideoParamsSection({
                     <Button
                       size="sm"
                       variant="destructive"
+                      aria-label="Retirer l’image de fin"
                       onClick={() => onEndImageIdChange(undefined)}
                     >
                       <X className="w-3 h-3" />

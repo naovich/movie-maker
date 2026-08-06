@@ -4,7 +4,8 @@ import ProjectDetail from "../components/storyboard/ProjectDetail";
 import type { Project } from "../../type/project";
 
 export default function StoryboardPage() {
-  const { currentProject, setCurrentProject } = useProjectStore();
+  const currentProject = useProjectStore((state) => state.currentProject);
+  const setCurrentProject = useProjectStore((state) => state.setCurrentProject);
 
   const handleSelectProject = (project: Project) => {
     setCurrentProject(project);

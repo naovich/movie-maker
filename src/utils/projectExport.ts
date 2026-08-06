@@ -81,8 +81,6 @@ export async function exportProject(
 
   // Télécharger le fichier
   downloadBlob(blob, filename);
-
-  console.log(`Export réussi: ${filename}`);
 }
 
 /**

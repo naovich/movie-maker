@@ -18,20 +18,23 @@ import VideoPicker from "../library/VideoPicker";
 import type { Scene } from "../../../type/scene";
 import type { Shot } from "../../../type/shot";
 import { createEmptyShot } from "../../domain/factories";
+import { useConfirmDialog } from "../../hooks/useConfirmDialog";
 
 interface SceneTrackProps {
   scene: Scene;
   onUpdate: (scene: Scene) => void;
-  onDelete: () => void;
 }
 
 export default function SceneTrack({
   scene,
   onUpdate,
 }: Readonly<SceneTrackProps>) {
-  const { getShotById, addShot, setSelectedShotId } = useShotLibraryStore();
-  const { currentProject } = useProjectStore();
+  const getShotById = useShotLibraryStore((state) => state.getShotById);
+  const addShot = useShotLibraryStore((state) => state.addShot);
+  const setSelectedShotId = useShotLibraryStore((state) => state.setSelectedShotId);
+  const currentProject = useProjectStore((state) => state.currentProject);
   const { resolveImageUrl } = useMediaUrl();
+  const { requestConfirmation, confirmationDialog } = useConfirmDialog();
   const [selectedShotIndex, setSelectedShotIndex] = useState<number | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const [videoPickerOpen, setVideoPickerOpen] = useState(false);
@@ -250,6 +253,7 @@ export default function SceneTrack({
                     <Button
                       size="sm"
                       variant="destructive"
+                      aria-label="Retirer la vidéo générée"
                       onClick={() =>
                         onUpdate({
                           ...scene,
@@ -391,9 +395,13 @@ export default function SceneTrack({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (confirm("Retirer ce shot de la scène ?")) {
-                              removeShot(index);
-                            }
+                            requestConfirmation(
+                              {
+                                title: "Retirer le shot",
+                                description: "Le shot sera retiré de cette scène mais restera dans la bibliothèque.",
+                              },
+                              () => removeShot(index),
+                            );
                           }}
                           className="p-2 bg-red-500/90 hover:bg-red-500 rounded-full transition-colors"
                           title="Retirer"
@@ -439,6 +447,7 @@ export default function SceneTrack({
           onClose={() => setVideoPickerOpen(false)}
         />
       )}
+      {confirmationDialog}
     </div>
   );
 }

@@ -52,7 +52,6 @@ export const useShotLibraryStore = create<ShotLibraryStoreState>()(
         set((state) => {
           // Éviter les doublons
           if (state.shots.some((s) => s.id === shot.id)) {
-            console.warn(`Shot ${shot.id} already exists`);
             return state;
           }
           return {

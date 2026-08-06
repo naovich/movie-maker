@@ -12,7 +12,7 @@ import { useLibraryStore } from "../stores/libraryStore";
  * const imageUrl = getMediaUrl(shot.startImageId);
  */
 export function useMediaUrl() {
-  const { getItem } = useLibraryStore();
+  const getItem = useLibraryStore((state) => state.getItem);
 
   /**
    * Récupère l'URL d'un média depuis son ID

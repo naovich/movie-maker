@@ -8,8 +8,9 @@ import CharacterCard from "./CharacterCard";
 import CharacterEditorPanel from "./CharacterEditorPanel";
 
 export default function CharactersTab() {
-  const { characters, addCharacter } = useStoryboardStore();
-  const { currentProject } = useProjectStore();
+  const characters = useStoryboardStore((state) => state.characters);
+  const addCharacter = useStoryboardStore((state) => state.addCharacter);
+  const currentProject = useProjectStore((state) => state.currentProject);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null);
   const [showEditor, setShowEditor] = useState(true);

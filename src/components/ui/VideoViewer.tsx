@@ -1,5 +1,6 @@
 import { X, ExternalLink } from "lucide-react";
 import { Button } from "./index";
+import { useModalAccessibility } from "../../hooks/useModalAccessibility";
 
 interface VideoViewerProps {
   videoUrl: string;
@@ -12,6 +13,7 @@ export default function VideoViewer({
   videoName,
   onClose,
 }: VideoViewerProps) {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, onClose);
   // Convert YouTube/Google Drive URLs to embed format
   const getEmbedUrl = (url: string): string => {
     // YouTube
@@ -56,6 +58,11 @@ export default function VideoViewer({
 
   return (
     <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={videoName ? `Aperçu de ${videoName}` : "Aperçu de la vidéo"}
+      tabIndex={-1}
       className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
       onClick={handleBackgroundClick}
     >
@@ -70,6 +77,7 @@ export default function VideoViewer({
             variant="ghost"
             size="sm"
             onClick={handleOpenInNewTab}
+            aria-label="Ouvrir la vidéo dans un nouvel onglet"
             className="text-white hover:bg-white/20"
           >
             <ExternalLink className="w-5 h-5" />
@@ -78,6 +86,7 @@ export default function VideoViewer({
             variant="ghost"
             size="sm"
             onClick={onClose}
+            aria-label="Fermer l’aperçu"
             className="text-white hover:bg-white/20"
           >
             <X className="w-5 h-5" />

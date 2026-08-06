@@ -68,7 +68,7 @@ export const useLibraryStore = create<LibraryState>()(
         const newItem: LibraryItem = {
           ...itemData,
           id: `lib_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-          createdAt: new Date(),
+          createdAt: new Date().toISOString(),
           usageCount: 0,
         };
         set((state) => ({ items: [...state.items, newItem] }));
@@ -159,7 +159,7 @@ export const useLibraryStore = create<LibraryState>()(
         if (item) {
           get().updateItem(id, {
             usageCount: (item.usageCount || 0) + 1,
-            lastUsedAt: new Date(),
+            lastUsedAt: new Date().toISOString(),
           });
         }
       },

@@ -46,6 +46,8 @@ import {
   HAIR_STYLE_OPTIONS,
   HAIR_TYPE_OPTIONS,
 } from "../../data/domainOptions";
+import { useToastStore } from "../../stores/toastStore";
+import { useConfirmDialog } from "../../hooks/useConfirmDialog";
 
 
 interface CharacterEditorPanelProps {
@@ -57,9 +59,13 @@ export default function CharacterEditorPanel({
   characterId,
   onClose,
 }: CharacterEditorPanelProps) {
-  const { characters, addCharacter, updateCharacter, deleteCharacter } =
-    useStoryboardStore();
-  const { currentProject } = useProjectStore();
+  const characters = useStoryboardStore((state) => state.characters);
+  const addCharacter = useStoryboardStore((state) => state.addCharacter);
+  const updateCharacter = useStoryboardStore((state) => state.updateCharacter);
+  const deleteCharacter = useStoryboardStore((state) => state.deleteCharacter);
+  const currentProject = useProjectStore((state) => state.currentProject);
+  const addToast = useToastStore((state) => state.addToast);
+  const { requestConfirmation, confirmationDialog } = useConfirmDialog();
   const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] =
     useState<Omit<Character, "id">>(createEmptyCharacter());
@@ -102,7 +108,7 @@ export default function CharacterEditorPanel({
 
   const handleSave = () => {
     if (!formData.name.trim()) {
-      alert("Le nom est obligatoire");
+      addToast({ type: "warning", message: "Le nom du personnage est obligatoire." });
       return;
     }
 
@@ -130,22 +136,23 @@ export default function CharacterEditorPanel({
     );
 
     if (usedInShots.length > 0) {
-      alert(
-        `Impossible de supprimer "${existingCharacter.name}".\n\n` +
-          `Ce personnage est utilisé dans ${usedInShots.length} shot(s).\n` +
-          `Veuillez d'abord le retirer de tous les shots avant de pouvoir le supprimer.`
-      );
+      addToast({
+        type: "error",
+        message: `Impossible de supprimer « ${existingCharacter.name} » : ce personnage est utilisé dans ${usedInShots.length} shot(s).`,
+      });
       return;
     }
 
-    if (
-      confirm(
-        `Voulez-vous vraiment supprimer le personnage "${existingCharacter.name}" ?\n\nCette action est irréversible.`
-      )
-    ) {
-      deleteCharacter(existingCharacter.id);
-      onClose();
-    }
+    requestConfirmation(
+      {
+        title: "Supprimer le personnage",
+        description: `Voulez-vous vraiment supprimer « ${existingCharacter.name} » ? Cette action est irréversible.`,
+      },
+      () => {
+        deleteCharacter(existingCharacter.id);
+        onClose();
+      },
+    );
   };
 
   const updateField = <K extends keyof Omit<Character, "id">>(
@@ -313,6 +320,7 @@ export default function CharacterEditorPanel({
               variant="ghost"
               onClick={onClose}
               className="w-8 h-8 p-0"
+              aria-label="Fermer l’éditeur de personnage"
             >
               <X className="w-4 h-4" />
             </Button>
@@ -322,7 +330,12 @@ export default function CharacterEditorPanel({
           </div>
           <div className="flex gap-2">
             {isEdit && (
-              <Button size="sm" variant="destructive" onClick={handleDelete}>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={handleDelete}
+                aria-label={`Supprimer ${existingCharacter?.name ?? "le personnage"}`}
+              >
                 <Trash2 className="w-4 h-4" />
               </Button>
             )}
@@ -799,6 +812,7 @@ export default function CharacterEditorPanel({
                               size="sm"
                               className="bg-black/70 hover:bg-black/90"
                               onClick={() => openImagePicker("others", index)}
+                              aria-label={`Changer la photo ${index + 1}`}
                             >
                               <Upload className="w-4 h-4" />
                             </Button>
@@ -806,6 +820,7 @@ export default function CharacterEditorPanel({
                               size="sm"
                               variant="destructive"
                               onClick={() => removeOtherPhoto(index)}
+                              aria-label={`Supprimer la photo ${index + 1}`}
                             >
                               <X className="w-4 h-4" />
                             </Button>
@@ -860,7 +875,7 @@ export default function CharacterEditorPanel({
                     placeholder="Ex: Courageux"
                     onKeyDown={(e) => e.key === "Enter" && addPersonalityTrait()}
                   />
-                  <Button onClick={addPersonalityTrait}>
+                  <Button onClick={addPersonalityTrait} aria-label="Ajouter le trait">
                     <Plus className="w-4 h-4" />
                   </Button>
                 </div>
@@ -874,6 +889,7 @@ export default function CharacterEditorPanel({
                       <button
                         type="button"
                         onClick={() => removePersonalityTrait(trait.id)}
+                        aria-label={`Retirer le trait ${trait.value}`}
                         className="text-foreground-secondary hover:text-foreground"
                       >
                         <X className="w-3 h-3" />
@@ -895,7 +911,7 @@ export default function CharacterEditorPanel({
                     placeholder="Ex: Impulsif"
                     onKeyDown={(e) => e.key === "Enter" && addFlaw()}
                   />
-                  <Button onClick={addFlaw}>
+                  <Button onClick={addFlaw} aria-label="Ajouter le défaut">
                     <Plus className="w-4 h-4" />
                   </Button>
                 </div>
@@ -909,6 +925,7 @@ export default function CharacterEditorPanel({
                       <button
                         type="button"
                         onClick={() => removeFlaw(flaw.id)}
+                        aria-label={`Retirer le défaut ${flaw.value}`}
                         className="text-foreground-secondary hover:text-foreground"
                       >
                         <X className="w-3 h-3" />
@@ -930,7 +947,7 @@ export default function CharacterEditorPanel({
                     placeholder="Ex: Protéger sa famille"
                     onKeyDown={(e) => e.key === "Enter" && addMotivation()}
                   />
-                  <Button onClick={addMotivation}>
+                  <Button onClick={addMotivation} aria-label="Ajouter la motivation">
                     <Plus className="w-4 h-4" />
                   </Button>
                 </div>
@@ -944,6 +961,7 @@ export default function CharacterEditorPanel({
                       <button
                         type="button"
                         onClick={() => removeMotivation(motivation.id)}
+                        aria-label={`Retirer la motivation ${motivation.value}`}
                         className="text-foreground-secondary hover:text-foreground"
                       >
                         <X className="w-3 h-3" />
@@ -989,6 +1007,7 @@ export default function CharacterEditorPanel({
           onClose={() => setViewerOpen(false)}
         />
       )}
+      {confirmationDialog}
     </div>
   );
 }

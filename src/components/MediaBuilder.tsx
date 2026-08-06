@@ -20,6 +20,7 @@ import type {
 import type { Environment } from "../../type/environment";
 import type { LocationType } from "../../type/environment";
 import type { Camera } from "../../type/camera";
+import { useToastStore } from "../stores/toastStore";
 
 interface MediaBuilderData {
   artisticStyle?: ArtisticStyleType;
@@ -82,6 +83,7 @@ export default function MediaBuilder<T extends MediaBuilderData>({
   config,
   store: useStore
 }: Readonly<MediaBuilderProps<T>>) {
+  const addToast = useToastStore((state) => state.addToast);
   // Si un store est fourni, l'utiliser, sinon utiliser des états locaux
   const [localTitle, setLocalTitle] = useState("");
   const [localDescription, setLocalDescription] = useState("");
@@ -191,9 +193,14 @@ export default function MediaBuilder<T extends MediaBuilderData>({
     return config.cleanJSON(data, title, description);
   };
 
-  const copyJSON = () => {
+  const copyJSON = async () => {
     const cleanJSON = getCleanJSON();
-    navigator.clipboard.writeText(JSON.stringify(cleanJSON, null, 2));
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(cleanJSON, null, 2));
+      addToast({ type: "success", message: "JSON copié dans le presse-papiers." });
+    } catch {
+      addToast({ type: "error", message: "Impossible de copier le JSON." });
+    }
   };
 
   const fillRandomFields = () => {
@@ -205,9 +212,10 @@ export default function MediaBuilder<T extends MediaBuilderData>({
     if (config.enhanceWithAI) {
       config.enhanceWithAI();
     } else {
-      alert(
-        "Fonctionnalité IA à venir : améliorera les descriptions des champs remplis",
-      );
+      addToast({
+        type: "info",
+        message: "Fonctionnalité IA à venir : elle améliorera les descriptions des champs remplis.",
+      });
     }
   };
 

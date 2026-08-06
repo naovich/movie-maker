@@ -66,7 +66,7 @@ export interface ShotGeneration {
   };
 
   // Métadonnées de génération
-  generatedAt?: Date;         // Timestamp de génération
+  generatedAt?: string;       // Timestamp ISO de génération
   status?: GenerationStatus;  // Statut de la génération
   errorMessage?: string;      // Message d'erreur si status === 'failed'
 }

@@ -45,7 +45,6 @@ export const useSceneStore = create<SceneStoreState>()(
         set((state) => {
           // Éviter les doublons
           if (state.scenes.some((s) => s.id === scene.id)) {
-            console.warn(`Scene ${scene.id} already exists`);
             return state;
           }
           return {

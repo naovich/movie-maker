@@ -18,16 +18,18 @@ import { useLibraryStore } from "../stores/libraryStore";
 import { useProjectStore } from "../stores/projectStore";
 import type { LibraryItem } from "../../type/library";
 import { ProjectLifecycleService } from "../services/projectLifecycle";
+import { useToastStore } from "../stores/toastStore";
+import { useConfirmDialog } from "../hooks/useConfirmDialog";
 
 export default function LibraryPage() {
-  const {
-    items,
-    updateItem,
-    getAllTags,
-    viewMode,
-    setViewMode,
-  } = useLibraryStore();
-  const { currentProject } = useProjectStore();
+  const items = useLibraryStore((state) => state.items);
+  const updateItem = useLibraryStore((state) => state.updateItem);
+  const getAllTags = useLibraryStore((state) => state.getAllTags);
+  const viewMode = useLibraryStore((state) => state.viewMode);
+  const setViewMode = useLibraryStore((state) => state.setViewMode);
+  const currentProject = useProjectStore((state) => state.currentProject);
+  const addToast = useToastStore((state) => state.addToast);
+  const { requestConfirmation, confirmationDialog } = useConfirmDialog();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -105,14 +107,23 @@ export default function LibraryPage() {
   };
 
   const handleDelete = (itemId: string) => {
-    if (confirm("Êtes-vous sûr de vouloir supprimer cet élément ?")) {
+    requestConfirmation(
+      {
+        title: "Supprimer le média",
+        description: "Ce média sera supprimé définitivement s’il n’est utilisé nulle part.",
+      },
+      () => {
       try {
         ProjectLifecycleService.deleteMedia(itemId);
         if (selectedItem?.id === itemId) setSelectedItem(null);
       } catch (error) {
-        alert(error instanceof Error ? error.message : "Suppression impossible");
+        addToast({
+          type: "error",
+          message: error instanceof Error ? error.message : "Suppression impossible",
+        });
       }
-    }
+      },
+    );
   };
 
   const handleViewImage = (item: LibraryItem) => {
@@ -234,6 +245,7 @@ export default function LibraryPage() {
               variant={viewMode === "grid" ? "primary" : "secondary"}
               size="sm"
               onClick={() => setViewMode("grid")}
+              aria-label="Vue en grille"
             >
               <Grid3x3 className="w-4 h-4" />
             </Button>
@@ -241,6 +253,7 @@ export default function LibraryPage() {
               variant={viewMode === "list" ? "primary" : "secondary"}
               size="sm"
               onClick={() => setViewMode("list")}
+              aria-label="Vue en liste"
             >
               <List className="w-4 h-4" />
             </Button>
@@ -348,6 +361,7 @@ export default function LibraryPage() {
           }}
         />
       )}
+      {confirmationDialog}
     </div>
   );
 
@@ -392,12 +406,14 @@ export default function LibraryPage() {
                       size="sm"
                       variant="secondary"
                       onClick={(e) => handleOpenEditModal(item, e)}
+                      aria-label={`Modifier ${item.name ?? "le média"}`}
                     >
                       <Edit className="w-4 h-4" />
                     </Button>
                     <Button
                       size="sm"
                       variant="destructive"
+                      aria-label={`Supprimer ${item.name ?? "le média"}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         handleDelete(item.id);
@@ -481,12 +497,14 @@ export default function LibraryPage() {
                   size="sm"
                   variant="secondary"
                   onClick={(e) => handleOpenEditModal(item, e)}
+                  aria-label={`Modifier ${item.name ?? "le média"}`}
                 >
                   <Edit className="w-4 h-4" />
                 </Button>
                 <Button
                   size="sm"
                   variant="destructive"
+                  aria-label={`Supprimer ${item.name ?? "le média"}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleDelete(item.id);

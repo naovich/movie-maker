@@ -17,6 +17,7 @@ import { Button, Input, Card, ImageViewer } from "../ui";
 import { useLibraryStore } from "../../stores/libraryStore";
 import { useProjectStore } from "../../stores/projectStore";
 import type { LibraryItem } from "../../../type/library";
+import { useModalAccessibility } from "../../hooks/useModalAccessibility";
 
 interface ImagePickerProps {
   value?: string; // URL de l'image sélectionnée
@@ -45,12 +46,11 @@ export default function ImagePicker({
   hideLibraryTab = false,
   disableAutoAdd = false,
 }: Readonly<ImagePickerProps>) {
-  const {
-    items,
-    addItem,
-    getAllTags,
-  } = useLibraryStore();
-  const { currentProject } = useProjectStore();
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, onClose);
+  const items = useLibraryStore((state) => state.items);
+  const addItem = useLibraryStore((state) => state.addItem);
+  const getAllTags = useLibraryStore((state) => state.getAllTags);
+  const currentProject = useProjectStore((state) => state.currentProject);
   const [activeTab, setActiveTab] = useState<"library" | "upload" | "url">(
     hideLibraryTab ? "upload" : "library",
   );
@@ -327,14 +327,21 @@ export default function ImagePicker({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="p-4 bg-background rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Sélectionner une image"
+        tabIndex={-1}
+        className="p-4 bg-background rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col"
+      >
         {/* Header */}
         <div className="border-b border-border flex items-center justify-between">
           <h2 className="text-xl font-bold flex items-center gap-2">
             <ImageIcon className="w-6 h-6" />
             Sélectionner une image
           </h2>
-          <Button variant="ghost" size="sm" onClick={onClose}>
+          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Fermer">
             <X className="w-5 h-5" />
           </Button>
         </div>
@@ -595,6 +602,7 @@ export default function ImagePicker({
                             size="sm"
                             variant="destructive"
                             onClick={() => handleRemoveUploadedFile(index)}
+                            aria-label={`Retirer l’image ${index + 1}`}
                           >
                             <X className="w-4 h-4" />
                           </Button>
@@ -623,6 +631,7 @@ export default function ImagePicker({
                               <button
                                 type="button"
                                 onClick={() => handleRemoveTag(tag)}
+                                aria-label={`Retirer le tag ${tag}`}
                                 className="hover:opacity-70"
                               >
                                 <X className="w-3 h-3" />
@@ -638,7 +647,7 @@ export default function ImagePicker({
                           onKeyDown={handleTagInputKeyDown}
                           placeholder="Ajouter un tag..."
                         />
-                        <Button onClick={handleAddTag}>
+                        <Button onClick={handleAddTag} aria-label="Ajouter le tag">
                           <Plus className="w-4 h-4" />
                         </Button>
                       </div>
@@ -675,6 +684,7 @@ export default function ImagePicker({
                         <button
                           type="button"
                           onClick={handleClearSingleUpload}
+                          aria-label="Retirer l’image sélectionnée"
                           className="absolute top-2 right-2 p-2 bg-destructive text-destructive-foreground rounded hover:bg-destructive/90"
                         >
                           <X className="w-4 h-4" />
@@ -705,6 +715,7 @@ export default function ImagePicker({
                               <button
                                 type="button"
                                 onClick={() => handleRemoveTag(tag)}
+                                aria-label={`Retirer le tag ${tag}`}
                                 className="hover:opacity-70"
                               >
                                 <X className="w-3 h-3" />
@@ -720,7 +731,7 @@ export default function ImagePicker({
                           onKeyDown={handleTagInputKeyDown}
                           placeholder="Ajouter un tag..."
                         />
-                        <Button onClick={handleAddTag}>
+                        <Button onClick={handleAddTag} aria-label="Ajouter le tag">
                           <Plus className="w-4 h-4" />
                         </Button>
                       </div>
@@ -773,6 +784,7 @@ export default function ImagePicker({
                             <button
                               type="button"
                               onClick={() => handleRemoveTag(tag)}
+                              aria-label={`Retirer le tag ${tag}`}
                               className="hover:opacity-70"
                             >
                               <X className="w-3 h-3" />
@@ -793,7 +805,7 @@ export default function ImagePicker({
                         }}
                         placeholder="Ajouter un tag..."
                       />
-                      <Button onClick={handleAddTag}>
+                      <Button onClick={handleAddTag} aria-label="Ajouter le tag">
                         <Plus className="w-4 h-4" />
                       </Button>
                     </div>

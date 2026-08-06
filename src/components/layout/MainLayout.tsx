@@ -5,7 +5,8 @@ import { useNavigationStore } from "../../stores/navigationStore";
 
 export default function MainLayout() {
   const location = useLocation();
-  const { lastStoryboardPath, setLastStoryboardPath } = useNavigationStore();
+  const lastStoryboardPath = useNavigationStore((state) => state.lastStoryboardPath);
+  const setLastStoryboardPath = useNavigationStore((state) => state.setLastStoryboardPath);
 
   // Sauvegarder le chemin Storyboard actuel quand on navigue dedans
   useEffect(() => {

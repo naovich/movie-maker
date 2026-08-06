@@ -31,7 +31,7 @@ export function useProjectImportExport(): UseProjectImportExportReturn {
   const [isImporting, setIsImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { addToast } = useToastStore();
+  const addToast = useToastStore((state) => state.addToast);
 
   const exportCurrentProject = useCallback(
     async () => {

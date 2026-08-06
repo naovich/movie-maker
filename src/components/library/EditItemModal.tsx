@@ -39,7 +39,7 @@ export default function EditItemModal({
         {/* Header */}
         <div className="sticky top-0 bg-background border-b border-border p-4 flex items-center justify-between z-10">
           <h2 className="text-xl font-semibold">Éditer l'élément</h2>
-          <Button variant="ghost" size="sm" onClick={onClose}>
+          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Fermer">
             <X className="w-5 h-5" />
           </Button>
         </div>

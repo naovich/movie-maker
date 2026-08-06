@@ -6,50 +6,23 @@ import VideoParamsSection from "../components/sections/VideoParamsSection";
 import DialogueSection from "../components/sections/DialogueSection";
 import { imageConfig } from "./imageConfig";
 import { createVideoFormData, type VideoFormData } from "../domain/factories";
+import { cleanMediaData } from "../domain/cleanMediaData";
+import { RANDOM_MEDIA_OPTIONS } from "../data/randomMediaOptions";
+import { pickRandom } from "../domain/randomChoice";
 
 type VideoData = VideoFormData;
-
-const cleanVideoJSON = (
-  data: VideoData,
-  title: string,
-  description: string,
-) => {
-  // Utilise la même fonction de nettoyage que les images
-  return imageConfig.cleanJSON(data as unknown as Parameters<typeof imageConfig.cleanJSON>[0], title, description);
-};
 
 const fillRandomVideo = (): VideoData => {
   // Commence avec les données aléatoires d'image
   const randomImageData = imageConfig.fillRandom();
 
   // Ajoute les paramètres vidéo aléatoires
-  const randomSelect = <T,>(options: T[]): T => {
-    return options[Math.floor(Math.random() * options.length)];
-  };
-
-  const soundTypes = [
-    "ambient",
-    "orchestral",
-    "electronic",
-    "cinematic",
-    "dramatic",
-    "natural",
-  ] as const;
-  const soundDescriptions = [
-    "Epic orchestral music with dramatic crescendos",
-    "Ambient electronic soundscape with subtle synths",
-    "Natural forest sounds with birds chirping",
-    "Dramatic cinematic score with intense strings",
-    "Melancholic piano melody with soft pad",
-    "Suspenseful atmospheric tension builder",
-  ];
-
   return {
     ...randomImageData,
     sound: {
       id: `sound_${Date.now()}`,
-      type: randomSelect([...soundTypes]),
-      description: randomSelect(soundDescriptions),
+      type: pickRandom(RANDOM_MEDIA_OPTIONS.soundType),
+      description: pickRandom(RANDOM_MEDIA_OPTIONS.soundDescription),
     },
     dialogue: [],
     startImageId: undefined,
@@ -136,6 +109,6 @@ export const videoConfig: MediaBuilderConfig<VideoData> = {
     additional: true,
   },
   initialData: createVideoFormData(),
-  cleanJSON: cleanVideoJSON,
+  cleanJSON: cleanMediaData,
   fillRandom: fillRandomVideo,
 };

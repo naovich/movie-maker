@@ -1,10 +1,12 @@
 import { ReactNode } from "react";
+import { useModalAccessibility } from "../../hooks/useModalAccessibility";
 
 interface ModalContainerProps {
   isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
   size?: "small" | "medium" | "large" | "xlarge";
+  label?: string;
 }
 
 /**
@@ -21,7 +23,10 @@ export default function ModalContainer({
   onClose,
   children,
   size = "medium",
+  label = "Fenêtre de dialogue",
 }: ModalContainerProps) {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const sizeClasses = {
@@ -41,6 +46,11 @@ export default function ModalContainer({
 
       {/* Modal */}
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
         className={`relative bg-background border border-border rounded-lg shadow-2xl ${sizeClasses[size]} w-full z-10 max-h-[90vh] flex flex-col`}
       >
         {children}

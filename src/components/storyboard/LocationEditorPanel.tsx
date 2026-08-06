@@ -26,6 +26,8 @@ import { useMediaUrl } from "../../hooks/useMediaUrl";
 import type { Location } from "../../../type/location";
 import { createEmptyLocation, createEntityId } from "../../domain/factories";
 import { PLACE_TYPE_OPTIONS } from "../../data/domainOptions";
+import { useToastStore } from "../../stores/toastStore";
+import { useConfirmDialog } from "../../hooks/useConfirmDialog";
 
 
 interface LocationEditorPanelProps {
@@ -37,9 +39,13 @@ export default function LocationEditorPanel({
   locationId,
   onClose,
 }: Readonly<LocationEditorPanelProps>) {
-  const { locations, addLocation, updateLocation, deleteLocation } =
-    useStoryboardStore();
-  const { currentProject } = useProjectStore();
+  const locations = useStoryboardStore((state) => state.locations);
+  const addLocation = useStoryboardStore((state) => state.addLocation);
+  const updateLocation = useStoryboardStore((state) => state.updateLocation);
+  const deleteLocation = useStoryboardStore((state) => state.deleteLocation);
+  const currentProject = useProjectStore((state) => state.currentProject);
+  const addToast = useToastStore((state) => state.addToast);
+  const { requestConfirmation, confirmationDialog } = useConfirmDialog();
   const { resolveImageUrl } = useMediaUrl();
   const [formData, setFormData] =
     useState<Omit<Location, "id">>(createEmptyLocation());
@@ -71,7 +77,7 @@ export default function LocationEditorPanel({
 
   const handleSave = () => {
     if (!formData.name.trim()) {
-      alert("Le nom est obligatoire");
+      addToast({ type: "warning", message: "Le nom du lieu est obligatoire." });
       return;
     }
 
@@ -99,22 +105,23 @@ export default function LocationEditorPanel({
     );
 
     if (usedInShots.length > 0) {
-      alert(
-        `Impossible de supprimer "${existingLocation.name}".\n\n` +
-          `Ce lieu est utilisé dans ${usedInShots.length} shot(s).\n` +
-          `Veuillez d'abord le retirer de tous les shots avant de pouvoir le supprimer.`
-      );
+      addToast({
+        type: "error",
+        message: `Impossible de supprimer « ${existingLocation.name} » : ce lieu est utilisé dans ${usedInShots.length} shot(s).`,
+      });
       return;
     }
 
-    if (
-      confirm(
-        `Voulez-vous vraiment supprimer le lieu "${existingLocation.name}" ?\n\nCette action est irréversible.`
-      )
-    ) {
-      deleteLocation(existingLocation.id);
-      onClose();
-    }
+    requestConfirmation(
+      {
+        title: "Supprimer le lieu",
+        description: `Voulez-vous vraiment supprimer « ${existingLocation.name} » ? Cette action est irréversible.`,
+      },
+      () => {
+        deleteLocation(existingLocation.id);
+        onClose();
+      },
+    );
   };
 
   const updateField = <K extends keyof Omit<Location, "id">>(
@@ -167,6 +174,7 @@ export default function LocationEditorPanel({
               variant="ghost"
               onClick={onClose}
               className="w-8 h-8 p-0"
+              aria-label="Fermer l’éditeur de lieu"
             >
               <X className="w-4 h-4" />
             </Button>
@@ -176,7 +184,12 @@ export default function LocationEditorPanel({
           </div>
           <div className="flex gap-2">
             {isEdit && (
-              <Button size="sm" variant="destructive" onClick={handleDelete}>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={handleDelete}
+                aria-label={`Supprimer ${existingLocation?.name ?? "le lieu"}`}
+              >
                 <Trash2 className="w-4 h-4" />
               </Button>
             )}
@@ -261,7 +274,7 @@ export default function LocationEditorPanel({
                     placeholder="Ajouter un tag..."
                     onKeyDown={(e) => e.key === "Enter" && addTag()}
                   />
-                  <Button onClick={addTag}>
+                  <Button onClick={addTag} aria-label="Ajouter le tag">
                     <Plus className="w-4 h-4" />
                   </Button>
                 </div>
@@ -274,6 +287,7 @@ export default function LocationEditorPanel({
                       <span className="text-sm">{tag}</span>
                       <button
                         onClick={() => removeTag(tag)}
+                        aria-label={`Retirer le tag ${tag}`}
                         className="text-foreground-secondary hover:text-foreground"
                       >
                         <X className="w-3 h-3" />
@@ -314,6 +328,7 @@ export default function LocationEditorPanel({
                         <Button
                           size="sm"
                           variant="destructive"
+                          aria-label="Retirer la photo principale"
                           onClick={() => {
                             updateField("mainPhotoId", undefined);
                           }}
@@ -352,6 +367,7 @@ export default function LocationEditorPanel({
           locationId={existingLocation?.id}
         />
       )}
+      {confirmationDialog}
     </div>
   );
 }

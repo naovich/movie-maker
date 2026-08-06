@@ -1,189 +1,34 @@
 import { Image as ImageIcon } from "lucide-react";
 import type { MediaBuilderConfig } from "../components/MediaBuilder";
-import type {
-  CharacterInScene,
-  ArtisticStyleType,
-  AspectRatioType,
-
-  TimeOfDayType,
-  MoodType,
-
-} from "../../type/image";
-import type {
-  WeatherType,
-  SeasonType,
-  AtmosphereType,
-  LocationType,
-} from "../../type/environment";
+import type { CharacterInScene } from "../../type/image";
 import { createImageFormData, type ImageFormData } from "../domain/factories";
+import { cleanMediaData } from "../domain/cleanMediaData";
+import { RANDOM_MEDIA_OPTIONS } from "../data/randomMediaOptions";
+import { pickRandom } from "../domain/randomChoice";
 
-
-const cleanImageJSON = (
-  data: ImageFormData,
-) => {
-  const shouldSkipValue = (value: unknown): boolean => {
-    return value === undefined || value === "unspecified" || value === "";
-  };
-
-  const isNonEmptyObject = (obj: unknown): boolean => {
-    return obj !== null && typeof obj === "object" && Object.keys(obj).length > 0;
-  };
-
-  const cleanArray = (arr: unknown[]): unknown[] => {
-    return arr
-      .map(cleanObject)
-      .filter((item) => item !== null && item !== undefined);
-  };
-
-  const cleanObjectEntries = (obj: Record<string, unknown>): Record<string, unknown> => {
-    const cleaned: Record<string, unknown> = {};
-
-    for (const [key, value] of Object.entries(obj)) {
-      if (shouldSkipValue(value)) continue;
-
-      if (typeof value === "object" && value !== null) {
-        const cleanedNested = cleanObject(value);
-        if (isNonEmptyObject(cleanedNested)) {
-          cleaned[key] = cleanedNested;
-        }
-      } else {
-        cleaned[key] = value;
-      }
-    }
-
-    return cleaned;
-  };
-
-  const cleanObject = (obj: unknown): unknown => {
-    if (Array.isArray(obj)) {
-      return cleanArray(obj);
-    }
-
-    if (obj !== null && typeof obj === "object") {
-      return cleanObjectEntries(obj as Record<string, unknown>);
-    }
-
-    return obj;
-  };
-
-  return cleanObject(data);
-};
 
 const fillRandomImage = (): ImageFormData => {
-  const randomSelect = <T extends string>(options: readonly T[]): T => {
-    return options[Math.floor(Math.random() * options.length)];
-  };
-
   // Générer des personnages aléatoires (entre 1 et 4)
   const numCharacters = Math.floor(Math.random() * 4) + 1;
   const characters: CharacterInScene[] = [];
 
-  const genderOptions = ["male", "female"] as const;
-  const ageOptions = [
-    "twenty_years",
-    "twenty_five_years",
-    "thirty_years",
-    "thirty_five_years",
-    "forty_years",
-    "fifty_years",
-    "eighteen_years",
-  ] as const;
-  const ethnicityOptions = [
-    "caucasian",
-    "asian",
-    "black_american",
-    "latina_latino",
-    "indian",
-    "arab",
-    "mixed_black_caucasian",
-  ] as const;
-  const hairTypeOptions = ["straight", "wavy", "curly", "coiled"] as const;
-  const hairColorOptions = [
-    "black",
-    "dark_brown",
-    "brown",
-    "blonde",
-    "auburn",
-    "red_natural",
-    "light_brown",
-  ] as const;
-  const hairLengthOptions = ["short", "medium_length", "long"] as const;
-  const emotionOptions = [
-    "happy",
-    "neutral",
-    "surprised",
-    "serious",
-    "smiling",
-    "thoughtful",
-  ] as const;
-  const actionOptions = [
-    "standing",
-    "sitting",
-    "walking",
-    "talking",
-    "thinking",
-    "looking_at_camera",
-  ] as const;
-  const lookingOptions = [
-    "looking_at_camera",
-    "looking_away",
-    "looking_at_other_character",
-  ] as const;
-
-  const descriptions = [
-    "Athletic build with confident posture and strong presence",
-    "Slim elegant figure with graceful demeanor",
-    "Tall imposing presence with commanding stance",
-    "Petite delicate features with gentle expression",
-    "Muscular strong appearance with powerful build",
-    "Average height with warm friendly expression",
-    "Sophisticated well-groomed professional appearance",
-    "Casual relaxed appearance with approachable vibe",
-    "Distinguished mature look with refined features",
-    "Youthful energetic appearance with bright eyes",
-  ];
-
-  const clothesOptions = [
-    "Business suit, white shirt, tie",
-    "Casual jeans and t-shirt",
-    "Elegant evening dress, heels",
-    "Sporty outfit, sneakers",
-    "Leather jacket, dark jeans",
-    "Summer dress, sandals",
-    "Hoodie and joggers",
-    "Professional blazer, slacks",
-    "Vintage coat, scarf",
-    "Designer outfit, accessories",
-  ];
-
-  const characterIdPrefixes = [
-    "hero",
-    "villain",
-    "guard",
-    "citizen",
-    "stranger",
-    "friend",
-    "mentor",
-    "assistant",
-  ];
-
   for (let i = 0; i < numCharacters; i++) {
     characters.push({
       id: crypto.randomUUID(),
-      characterId: `${randomSelect(characterIdPrefixes)}_${i + 1}`,
-      gender: randomSelect(genderOptions),
-      age: randomSelect(ageOptions),
-      ethnicity: randomSelect(ethnicityOptions),
+      characterId: `${pickRandom(RANDOM_MEDIA_OPTIONS.characterIdPrefix)}_${i + 1}`,
+      gender: pickRandom(RANDOM_MEDIA_OPTIONS.gender),
+      age: pickRandom(RANDOM_MEDIA_OPTIONS.age),
+      ethnicity: pickRandom(RANDOM_MEDIA_OPTIONS.ethnicity),
       hair: {
-        type: randomSelect(hairTypeOptions),
-        color: randomSelect(hairColorOptions),
-        length: randomSelect(hairLengthOptions),
+        type: pickRandom(RANDOM_MEDIA_OPTIONS.hairType),
+        color: pickRandom(RANDOM_MEDIA_OPTIONS.hairColor),
+        length: pickRandom(RANDOM_MEDIA_OPTIONS.hairLength),
       },
-      description: randomSelect(descriptions),
-      clothes: randomSelect(clothesOptions),
-      emotion: randomSelect(emotionOptions),
-      action: randomSelect(actionOptions),
-      lookingAt: randomSelect(lookingOptions),
+      description: pickRandom(RANDOM_MEDIA_OPTIONS.characterDescription),
+      clothes: pickRandom(RANDOM_MEDIA_OPTIONS.clothes),
+      emotion: pickRandom(RANDOM_MEDIA_OPTIONS.expression),
+      action: pickRandom(RANDOM_MEDIA_OPTIONS.action),
+      lookingAt: pickRandom(RANDOM_MEDIA_OPTIONS.looking),
     });
   }
 
@@ -195,104 +40,24 @@ const fillRandomImage = (): ImageFormData => {
   };
 
   return {
-    artisticStyle: randomSelect<ArtisticStyleType>([
-      "photorealistic",
-      "cinematic",
-      "illustration",
-      "anime",
-      "cartoon",
-      "3d_render",
-    ]),
-    aspectRatio: randomSelect<AspectRatioType>([
-      "16:9",
-      "1:1",
-      "4:3",
-      "9:16",
-      "21:9",
-    ]),
-    location: randomSelect<LocationType>([
-      "interior",
-      "exterior",
-      "urban",
-      "nature",
-    ]),
-    time: randomSelect<TimeOfDayType>([
-      "morning",
-      "afternoon",
-      "golden_hour_evening",
-      "night_starry",
-      "dawn_sunrise",
-      "dusk_sunset",
-    ]),
-    mode: randomSelect<MoodType>([
-      "happy",
-      "serene",
-      "dramatic",
-      "mysterious",
-      "romantic",
-      "energetic",
-    ]),
+    artisticStyle: pickRandom(RANDOM_MEDIA_OPTIONS.artisticStyle),
+    aspectRatio: pickRandom(RANDOM_MEDIA_OPTIONS.aspectRatio),
+    location: pickRandom(RANDOM_MEDIA_OPTIONS.location),
+    time: pickRandom(RANDOM_MEDIA_OPTIONS.time),
+    mode: pickRandom(RANDOM_MEDIA_OPTIONS.mood),
     figuresCount: getFiguresCount(numCharacters),
     environment: {
-      weather: randomSelect<WeatherType>([
-        "sunny",
-        "cloudy",
-        "foggy",
-        "rain_light",
-      ]),
-      season: randomSelect<SeasonType>([
-        "spring",
-        "summer",
-        "autumn_fall",
-        "winter",
-      ]),
-      atmosphere: randomSelect<AtmosphereType>([
-        "clear",
-        "peaceful",
-        "mysterious",
-        "ethereal",
-      ]),
-      colorPalette: randomSelect([
-        "warm golden tones",
-        "cool blue hues",
-        "vibrant saturated colors",
-        "muted pastel palette",
-        "dramatic contrasts",
-        "monochromatic scheme",
-      ]),
+      weather: pickRandom(RANDOM_MEDIA_OPTIONS.weather),
+      season: pickRandom(RANDOM_MEDIA_OPTIONS.season),
+      atmosphere: pickRandom(RANDOM_MEDIA_OPTIONS.atmosphere),
+      colorPalette: pickRandom(RANDOM_MEDIA_OPTIONS.colorPalette),
     },
     camera: {
-      cameraAngle: randomSelect([
-        "eye_level",
-        "high_angle",
-        "low_angle",
-        "birds_eye_overhead",
-        "worms_eye_nadiral",
-      ]),
-      cameraType: randomSelect([
-        "dslr",
-        "cinema_camera",
-        "drone",
-        "film_camera",
-      ]),
-      cameraStyle: randomSelect([
-        "static",
-        "handheld",
-        "tracking",
-        "first_person",
-      ]),
-      colorGrading: randomSelect([
-        "cinematic_teal_orange",
-        "vibrant_saturated",
-        "vintage_film",
-        "bleach_bypass",
-      ]),
-      movement: randomSelect([
-        "static",
-        "pan_left_right",
-        "dolly_track",
-        "zoom_in_out",
-      ]),
+      cameraAngle: pickRandom(RANDOM_MEDIA_OPTIONS.cameraAngle),
+      cameraType: pickRandom(RANDOM_MEDIA_OPTIONS.cameraType),
+      cameraStyle: pickRandom(RANDOM_MEDIA_OPTIONS.cameraStyle),
+      colorGrading: pickRandom(RANDOM_MEDIA_OPTIONS.colorGrading),
+      movement: pickRandom(RANDOM_MEDIA_OPTIONS.movement),
     },
     characters,
     additionalElements: undefined,
@@ -312,6 +77,6 @@ export const imageConfig: MediaBuilderConfig<ImageFormData> = {
     additional: true,
   },
   initialData: createImageFormData(),
-  cleanJSON: cleanImageJSON,
+  cleanJSON: cleanMediaData,
   fillRandom: fillRandomImage,
 };

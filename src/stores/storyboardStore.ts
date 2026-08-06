@@ -74,17 +74,9 @@ export const useStoryboardStore = create<StoryboardState>()(
       // Character actions
       addCharacter: (character) =>
         set((state) => {
-          console.log("=== addCharacter called ===");
-          console.log("Character to add:", character);
-          console.log("Current characters:", state.characters);
-
-          // Éviter les doublons
           if (state.characters.some((c) => c.id === character.id)) {
-            console.log("⚠️ Character already exists, not adding");
             return state;
           }
-
-          console.log("✅ Adding character to store");
           return {
             characters: [...state.characters, character],
           };
@@ -105,11 +97,7 @@ export const useStoryboardStore = create<StoryboardState>()(
       // Location actions
       addLocation: (location) =>
         set((state) => {
-          console.log("=== addLocation called ===");
-          console.log("Location to add:", location);
-          console.log("Current locations:", state.locations);
-          console.log("✅ Adding location to store");
-
+          if (state.locations.some((item) => item.id === location.id)) return state;
           return {
             locations: [...state.locations, location],
           };

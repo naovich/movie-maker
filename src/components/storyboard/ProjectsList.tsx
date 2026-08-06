@@ -6,6 +6,7 @@ import { useProjectStore } from "../../stores/projectStore";
 import { mockProjects } from "../../mocks/projects";
 import { useProjectImportExport } from "../../hooks/useProjectImportExport";
 import { ProjectLifecycleService } from "../../services/projectLifecycle";
+import { useConfirmDialog } from "../../hooks/useConfirmDialog";
 import type { Project } from "../../../type/project";
 
 interface ProjectsListProps {
@@ -14,15 +15,14 @@ interface ProjectsListProps {
 
 export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListProps>) {
   const navigate = useNavigate();
-  const {
-    projects,
-    currentProject,
-    addProject,
-    setCurrentProject,
-  } = useProjectStore();
+  const projects = useProjectStore((state) => state.projects);
+  const currentProject = useProjectStore((state) => state.currentProject);
+  const addProject = useProjectStore((state) => state.addProject);
+  const setCurrentProject = useProjectStore((state) => state.setCurrentProject);
 
   const { exportProjectById, importProject, isExporting, isImporting } = useProjectImportExport();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { requestConfirmation, confirmationDialog } = useConfirmDialog();
 
   // Initialiser avec les données mockées si activées
   useEffect(() => {
@@ -40,12 +40,18 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
 
   const handleDeleteProject = (e: React.MouseEvent, projectId: string) => {
     e.stopPropagation();
-    if (confirm("Êtes-vous sûr de vouloir supprimer ce projet ?")) {
+    requestConfirmation(
+      {
+        title: "Supprimer le projet",
+        description: "Le projet et ses données associées seront supprimés définitivement.",
+      },
+      () => {
       ProjectLifecycleService.deleteProject(projectId);
       if (currentProject?.id === projectId) {
         setCurrentProject(null);
       }
-    }
+      },
+    );
   };
 
   const handleExportProject = async (e: React.MouseEvent, projectId: string) => {
@@ -191,6 +197,7 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
                   onClick={(e) => handleExportProject(e, project.id)}
                   disabled={isExporting}
                   title="Exporter le projet"
+                  aria-label={`Exporter ${project.title}`}
                 >
                   <Download className="w-4 h-4" />
                 </Button>
@@ -199,6 +206,7 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
                   size="sm"
                   className="text-destructive hover:bg-destructive/10"
                   onClick={(e) => handleDeleteProject(e, project.id)}
+                  aria-label={`Supprimer ${project.title}`}
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>
@@ -207,6 +215,7 @@ export default function ProjectsList({ onSelectProject }: Readonly<ProjectsListP
           ))}
         </div>
       )}
+      {confirmationDialog}
     </div>
   );
 }

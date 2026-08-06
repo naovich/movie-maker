@@ -14,7 +14,7 @@ interface ProjectDetailProps {
 type ProjectSubTab = "characters" | "locations" | "editor";
 
 export default function ProjectDetail({ onBack }: Readonly<ProjectDetailProps>) {
-  const { currentProject } = useProjectStore();
+  const currentProject = useProjectStore((state) => state.currentProject);
   const [searchParams, setSearchParams] = useSearchParams();
   const { exportCurrentProject, isExporting } = useProjectImportExport();
 

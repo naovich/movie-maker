@@ -97,7 +97,12 @@ function DialogueForm({
             {speakerName}{dialoguePreview}
           </span>
         </button>
-        <Button size="sm" variant="destructive" onClick={() => onRemove(index)}>
+        <Button
+          size="sm"
+          variant="destructive"
+          onClick={() => onRemove(index)}
+          aria-label={`Supprimer la réplique ${index + 1}`}
+        >
           <Trash2 className="w-3 h-3" />
         </Button>
       </div>
