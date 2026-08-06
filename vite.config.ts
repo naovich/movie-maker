@@ -23,6 +23,8 @@ export default defineVitestConfig({
         'src/components/errors/AppErrorBoundary.tsx',
         'src/components/errors/ToastViewport.tsx',
         'src/services/projectLifecycle.ts',
+        'src/components/library/Image{TagsEditor,UploadTab,UrlTab}.tsx',
+        'src/components/storyboard/CharacterPsychologySection.tsx',
       ],
       thresholds: {
         lines: 95,

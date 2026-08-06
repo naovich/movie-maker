@@ -4,7 +4,6 @@ import { Button, Card } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { useProjectStore } from "../../stores/projectStore";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
-import { mockStoryboards } from "../../mocks/storyboards";
 import StoryboardCanvas from "./StoryboardCanvas";
 import ShotLibraryPanel from "./ShotLibraryPanel";
 import ShotEditorPanel from "./ShotEditorPanel";
@@ -50,15 +49,6 @@ export default function StoryboardEditorTab() {
   const projectStoryboards = storyboards.filter(
     (sb) => sb.projectId === currentProject?.id
   );
-
-  // Initialiser avec les données mockées si activées
-  useEffect(() => {
-    if (storyboards.length === 0 && mockStoryboards.length > 0) {
-      for (const sb of mockStoryboards) {
-        addStoryboard(sb);
-      }
-    }
-  }, [addStoryboard, storyboards.length]);
 
   // Sélectionner automatiquement le premier storyboard du projet si aucun n'est sélectionné
   // Et réinitialiser le shot sélectionné quand on change de projet

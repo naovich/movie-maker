@@ -63,7 +63,7 @@ export default function LocationEditorPanel({
   useEffect(() => {
     if (existingLocation) {
       const { id: _, ...rest } = existingLocation;
-      // Migration: si l'ancien format photos existe, convertir vers le nouveau format
+      // Normaliser les collections optionnelles après restauration du stockage local.
       const formattedData = {
         ...rest,
         mainPhotoId: rest.mainPhotoId || undefined,

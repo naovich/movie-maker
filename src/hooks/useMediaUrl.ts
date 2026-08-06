@@ -17,24 +17,14 @@ export function useMediaUrl() {
   /**
    * Récupère l'URL d'un média depuis son ID
    * @param mediaId - ID du média dans la bibliothèque
-   * @param fallbackUrl - URL de secours si l'ID n'est pas trouvé (pour compatibilité)
    * @returns L'URL du média ou undefined
    */
-  const getMediaUrl = (
-    mediaId?: string,
-    fallbackUrl?: string
-  ): string | undefined => {
-    // Priorité 1: Chercher par ID dans la bibliothèque
+  const getMediaUrl = (mediaId?: string): string | undefined => {
     if (mediaId) {
       const item = getItem(mediaId);
       if (item) {
         return item.url;
       }
-    }
-
-    // Priorité 2: Utiliser l'URL de secours (compatibilité ascendante)
-    if (fallbackUrl) {
-      return fallbackUrl;
     }
 
     return undefined;
@@ -50,12 +40,9 @@ export function useMediaUrl() {
   };
 
   /**
-   * Résout l'URL d'une image de shot avec fallback
-   * Support de la migration progressive: essaie d'abord l'ID, puis l'URL en dur
+   * Résout l'URL canonique d'une image depuis son ID de bibliothèque.
    */
-  const resolveImageUrl = (imageId?: string, legacyUrl?: string): string | undefined => {
-    return getMediaUrl(imageId, legacyUrl);
-  };
+  const resolveImageUrl = (imageId?: string): string | undefined => getMediaUrl(imageId);
 
   return {
     getMediaUrl,
