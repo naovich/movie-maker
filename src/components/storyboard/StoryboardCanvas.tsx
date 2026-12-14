@@ -3,6 +3,7 @@ import { Card, Button } from "../ui";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { useSceneStore } from "../../stores/sceneStore";
 import SceneTrack from "./SceneTrack";
+import SequencePanel from "./SequencePanel";
 import type { Storyboard } from "../../../type/storyboard";
 import type { Scene } from "../../../type/scene";
 import { useConfirmDialog } from "../../hooks/useConfirmDialog";
@@ -23,12 +24,12 @@ export default function StoryboardCanvas({
   const updateStoryboard = useStoryboardStore((state) => state.updateStoryboard);
   const addScene = useSceneStore((state) => state.addScene);
   const updateScene = useSceneStore((state) => state.updateScene);
-  const getSceneById = useSceneStore((state) => state.getSceneById);
+  const allScenes = useSceneStore((state) => state.scenes);
   const { requestConfirmation, confirmationDialog } = useConfirmDialog();
 
   // Utiliser directement les sceneIds du storyboard
   const sceneIds = storyboard.sceneIds || [];
-  const scenes = sceneIds.map(id => getSceneById(id)).filter(Boolean) as Scene[];
+  const scenes = sceneIds.flatMap((id) => allScenes.find((scene) => scene.id === id) ?? []);
 
   const handleCreateScene = () => {
     const newScene: Scene = {
@@ -106,6 +107,8 @@ export default function StoryboardCanvas({
           </div>
         </div>
       </Card>
+
+      <SequencePanel key={storyboard.id} storyboard={storyboard} scenes={scenes} />
 
       {/* Scènes empilées verticalement */}
       <div className="space-y-4">

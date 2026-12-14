@@ -216,6 +216,14 @@ export function remapProjectExport(
     id: mapRequired(storyboard.id),
     projectId: storyboard.projectId === data.project.id ? projectId : storyboard.projectId,
     sceneIds: storyboard.sceneIds.map(mapRequired),
+    sequence: storyboard.sequence && {
+      ...storyboard.sequence,
+      shots: storyboard.sequence.shots.map((shot) => ({
+        ...shot,
+        sceneId: mapRequired(shot.sceneId),
+        shotId: mapRequired(shot.shotId),
+      })),
+    },
     metadata: storyboard.metadata
       ? {
           characterIds: storyboard.metadata.characterIds?.map(mapRequired),

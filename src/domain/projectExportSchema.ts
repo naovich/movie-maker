@@ -1,3 +1,4 @@
+import { sequenceSchema } from "./sequence";
 import { z } from "zod";
 import type { ProjectExport } from "../utils/projectExport";
 
@@ -49,7 +50,7 @@ const shot = entity.extend({
   ),
 });
 const scene = entity.extend({ title: z.string(), shotIds: z.array(id) });
-const storyboard = entity.extend({ title: z.string(), sceneIds: z.array(id) });
+const storyboard = entity.extend({ title: z.string(), sceneIds: z.array(id), sequence: sequenceSchema.optional() });
 
 export const projectExportSchema = z
   .object({
