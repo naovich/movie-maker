@@ -1,3 +1,4 @@
+import { sequenceSchema } from "./sequence";
 import { z } from "zod";
 import type { ProjectExport } from "../utils/projectExport";
 
@@ -31,6 +32,9 @@ const libraryItem = entity.extend({
   source: z.enum(["generated", "imported"]),
 });
 const shot = entity.extend({
+  externalRenders: z.object({ mediaIds: z.array(id), selectedMediaId: id.optional() }).refine(
+    ({ mediaIds, selectedMediaId }) => !selectedMediaId || mediaIds.includes(selectedMediaId),
+  ).optional(),
   title: z.string(),
   location: z.string(),
   environment: z.record(z.string(), z.unknown()),
@@ -49,7 +53,7 @@ const shot = entity.extend({
   ),
 });
 const scene = entity.extend({ title: z.string(), shotIds: z.array(id) });
-const storyboard = entity.extend({ title: z.string(), sceneIds: z.array(id) });
+const storyboard = entity.extend({ title: z.string(), sceneIds: z.array(id), sequence: sequenceSchema.optional() });
 
 export const projectExportSchema = z
   .object({

@@ -183,6 +183,24 @@ function asExport(state: ProjectGraphState): ProjectExport {
   };
 }
 
+describe("rendus externes", () => {
+  it("conserve et remappe toutes les prises, y compris les médias globaux", () => {
+    const state = createState();
+    state.shots[0].externalRenders = {
+      mediaIds: ["media-unrelated", "media-video"], selectedMediaId: "media-unrelated",
+    };
+    expect(findMediaReferences("media-unrelated", state)).toContain("shot:shot-1");
+    const backup = asExport(state);
+    expect(backup.libraryItems.some((item) => item.id === "media-unrelated")).toBe(true);
+    let next = 0;
+    const copy = remapProjectExport(backup, () => `copie-${++next}`);
+    const selected = copy.shots[0].externalRenders?.selectedMediaId;
+    expect(selected).not.toEqual("media-unrelated");
+    expect(copy.shots[0].externalRenders?.mediaIds).toContain(selected);
+    expect(copy.libraryItems.find((item) => item.id === selected)?.url).toBe("https://example.test/unrelated");
+  });
+});
+
 describe("collectProjectGraph", () => {
   it("collecte le graphe et les médias globaux réellement référencés", () => {
     const graph = collectProjectGraph("project-1", createState());

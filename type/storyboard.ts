@@ -1,3 +1,5 @@
+import type { Sequence } from "../src/domain/sequence";
+
 /**
  * Storyboard = Collection de scènes empilées verticalement
  *
@@ -20,6 +22,7 @@ export interface Storyboard {
    * Les scènes sont stockées dans sceneStore
    */
   sceneIds: string[];
+  sequence?: Sequence;
 
   // Métadonnées
   projectId?: string; // Lien vers le projet parent

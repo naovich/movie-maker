@@ -74,6 +74,7 @@ function referencedLibraryIds(
     add(shot.startImageId);
     add(shot.endImageId);
     add(shot.generatedVideoId);
+    shot.externalRenders?.mediaIds.forEach(add);
   }
 
   scenes.forEach((scene) => add(scene.generatedVideoId));
@@ -194,6 +195,10 @@ export function remapProjectExport(
     startImageId: mapOptional(shot.startImageId),
     endImageId: mapOptional(shot.endImageId),
     generatedVideoId: mapOptional(shot.generatedVideoId),
+    externalRenders: shot.externalRenders && {
+      mediaIds: shot.externalRenders.mediaIds.map(mapRequired),
+      selectedMediaId: mapOptional(shot.externalRenders.selectedMediaId),
+    },
     characterIds: shot.characterIds?.map(mapRequired),
     locationId: mapOptional(shot.locationId),
     sound: { ...shot.sound, id: mapRequired(shot.sound.id) },
@@ -216,6 +221,14 @@ export function remapProjectExport(
     id: mapRequired(storyboard.id),
     projectId: storyboard.projectId === data.project.id ? projectId : storyboard.projectId,
     sceneIds: storyboard.sceneIds.map(mapRequired),
+    sequence: storyboard.sequence && {
+      ...storyboard.sequence,
+      shots: storyboard.sequence.shots.map((shot) => ({
+        ...shot,
+        sceneId: mapRequired(shot.sceneId),
+        shotId: mapRequired(shot.shotId),
+      })),
+    },
     metadata: storyboard.metadata
       ? {
           characterIds: storyboard.metadata.characterIds?.map(mapRequired),
@@ -308,7 +321,7 @@ export function findMediaReferences(mediaId: string, state: ProjectGraphState): 
     if (
       shot.startImageId === mediaId ||
       shot.endImageId === mediaId ||
-      shot.generatedVideoId === mediaId
+      shot.generatedVideoId === mediaId || shot.externalRenders?.mediaIds.includes(mediaId)
     ) {
       references.push(`shot:${shot.id}`);
     }
