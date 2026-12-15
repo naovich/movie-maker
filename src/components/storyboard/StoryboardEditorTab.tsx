@@ -7,6 +7,7 @@ import { useShotLibraryStore } from "../../stores/shotLibraryStore";
 import StoryboardCanvas from "./StoryboardCanvas";
 import ShotLibraryPanel from "./ShotLibraryPanel";
 import ShotEditorPanel from "./ShotEditorPanel";
+import ComptinesImportPanel from "./ComptinesImportPanel";
 
 export default function StoryboardEditorTab() {
   const storyboards = useStoryboardStore((state) => state.storyboards);
@@ -170,6 +171,8 @@ export default function StoryboardEditorTab() {
           </Button>
         </div>
       </div>
+
+      {currentProject && <ComptinesImportPanel key={currentProject.id} projectId={currentProject.id} />}
 
       {/* Zone principale */}
       <div className="flex-1 flex gap-4 overflow-hidden min-h-0">

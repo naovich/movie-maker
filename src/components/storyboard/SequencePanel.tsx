@@ -8,6 +8,8 @@ import { useShotLibraryStore } from "../../stores/shotLibraryStore";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { Button, Card } from "../ui";
 import SequenceChecks from "./SequenceChecks";
+import ShotRenderPicker from "./ShotRenderPicker";
+import MontageExportPanel from "./MontageExportPanel";
 
 const field = "rounded border border-border bg-background px-2 py-1 text-sm";
 
@@ -125,11 +127,16 @@ export default function SequencePanel({ storyboard, scenes }: Readonly<{ storybo
               const key = shotKey({ sceneId: scene.id, shotId });
               const timed = timings.get(key);
               const shot = timed ?? { sceneId: scene.id, shotId, start: 0, end: 1 };
-              return <ShotTimingForm key={key} sequence={sequence} shot={shot} title={shots.find((item) => item.id === shotId)?.title || shotId} save={save} />;
+              const sourceShot = shots.find((item) => item.id === shotId);
+              return <div key={key} className="space-y-2">
+                <ShotTimingForm sequence={sequence} shot={shot} title={sourceShot?.title || shotId} save={save} />
+                {sourceShot && <ShotRenderPicker shot={sourceShot} />}
+              </div>;
             })}
           </fieldset>
         ))}
         <SequenceChecks sequence={sequence} scenes={scenes} shots={shots} save={save} />
+        <MontageExportPanel sequence={sequence} title={storyboard.title} scenes={scenes} shots={shots} />
       </details>
     </Card>
   );

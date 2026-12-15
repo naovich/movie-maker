@@ -27,6 +27,12 @@ export interface Shot extends Image {
   characterIds?: string[]; // IDs des personnages sélectionnés depuis la bibliothèque
   locationId?: string;    // ID du lieu depuis la bibliothèque (optionnel, peut utiliser location de Image à la place)
   generation?: ShotGeneration;
+  externalRenders?: { mediaIds: string[]; selectedMediaId?: string };
+  storyboardSource?: {
+    prompt: string;
+    negativePrompt?: string;
+    variants: { id: string; angle_note?: string; prompt: string }[];
+  };
 }
 
 export interface DialogueLine {

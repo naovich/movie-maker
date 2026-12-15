@@ -17,11 +17,11 @@ export default function SequenceChecks({ sequence, scenes, shots, save }: Readon
   const assets = new Set(items.filter((item) => item.url).map((item) => item.id));
   const plans = scenes.flatMap((scene) => scene.shotIds.map((shotId) => {
     const shot = shots.find((item) => item.id === shotId);
-    const mediaId = shot?.generatedVideoId ?? shot?.startImageId;
+    const mediaId = shot?.externalRenders?.selectedMediaId ?? shot?.generatedVideoId ?? shot?.startImageId;
     return {
       sceneId: scene.id, shotId, title: shot?.title || shotId,
       mediaAvailable: mediaId !== undefined && assets.has(mediaId),
-      mediaDurationSeconds: shot?.generatedVideoId ? shot.generation?.duration : undefined,
+      mediaDurationSeconds: shot?.generatedVideoId && !shot.externalRenders?.selectedMediaId ? shot.generation?.duration : undefined,
     };
   }));
   const issues = inspectSequence(sequence, plans);

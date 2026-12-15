@@ -32,6 +32,9 @@ const libraryItem = entity.extend({
   source: z.enum(["generated", "imported"]),
 });
 const shot = entity.extend({
+  externalRenders: z.object({ mediaIds: z.array(id), selectedMediaId: id.optional() }).refine(
+    ({ mediaIds, selectedMediaId }) => !selectedMediaId || mediaIds.includes(selectedMediaId),
+  ).optional(),
   title: z.string(),
   location: z.string(),
   environment: z.record(z.string(), z.unknown()),
