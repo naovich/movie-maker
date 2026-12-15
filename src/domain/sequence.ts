@@ -21,6 +21,7 @@ export const sequenceSchema = z.object({
     format: id,
     durationSeconds: z.number().positive(),
   }).optional(),
+  intentionalGaps: z.array(z.object({ id, start: frame, end: frame })).optional(),
   markers: z.array(z.object({ id, label: z.string(), frame })),
   shots: z.array(z.object({ sceneId: id, shotId: id, start: frame, end: frame })),
 }).superRefine((sequence, context) => {
@@ -46,6 +47,10 @@ export type TimedShot = Sequence["shots"][number];
 
 export function shotKey(shot: Pick<TimedShot, "sceneId" | "shotId">): string {
   return JSON.stringify([shot.sceneId, shot.shotId]);
+}
+
+export function planAnchor(sceneId: string, shotId: string): string {
+  return `plan-${encodeURIComponent(shotKey({ sceneId, shotId }))}`;
 }
 
 export function setShotTiming(sequence: Sequence, shot: TimedShot): Sequence {

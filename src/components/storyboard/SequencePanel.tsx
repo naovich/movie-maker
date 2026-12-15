@@ -2,11 +2,12 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Scene } from "../../../type/scene";
 import type { Storyboard } from "../../../type/storyboard";
-import { emptySequence, frameRates, frameToSeconds, sequenceSchema, setShotTiming, shotKey } from "../../domain/sequence";
+import { emptySequence, frameRates, frameToSeconds, planAnchor, sequenceSchema, setShotTiming, shotKey } from "../../domain/sequence";
 import type { Sequence, TimedShot } from "../../domain/sequence";
 import { useShotLibraryStore } from "../../stores/shotLibraryStore";
 import { useStoryboardStore } from "../../stores/storyboardStore";
 import { Button, Card } from "../ui";
+import SequenceChecks from "./SequenceChecks";
 
 const field = "rounded border border-border bg-background px-2 py-1 text-sm";
 
@@ -27,7 +28,7 @@ function ShotTimingForm({ sequence, shot, title, save }: Readonly<{
     if (result.success) save(result.data);
   }
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
+    <form id={planAnchor(shot.sceneId, shot.shotId)} onSubmit={submit} className="flex flex-wrap items-end gap-2">
       <span className="min-w-36 text-sm">{title}</span>
       <label className="grid gap-1 text-xs">Début (image)
         <input className={field + " w-24"} type="number" name="start" min="0" step="1" defaultValue={shot.start} required />
@@ -45,8 +46,9 @@ function ShotTimingForm({ sequence, shot, title, save }: Readonly<{
 export default function SequencePanel({ storyboard, scenes }: Readonly<{ storyboard: Storyboard; scenes: Scene[] }>) {
   const updateStoryboard = useStoryboardStore((state) => state.updateStoryboard);
   const shots = useShotLibraryStore((state) => state.shots);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
   const sequence = storyboard.sequence ?? emptySequence();
+  const rateLocked = sequence.shots.length > 0 || sequence.markers.length > 0 || Boolean(sequence.intentionalGaps?.length);
   const timings = new Map(sequence.shots.map((shot) => [shotKey(shot), shot]));
   function save(next: Sequence) {
     updateStoryboard(storyboard.id, { sequence: next, updatedAt: new Date().toISOString() });
@@ -59,10 +61,10 @@ export default function SequencePanel({ storyboard, scenes }: Readonly<{ storybo
     const durationSeconds = data.get("duration");
     const result = sequenceSchema.safeParse({
       ...sequence,
-      rate: data.get("rate"),
+      rate: rateLocked ? sequence.rate : data.get("rate"),
       master: fileName || format || durationSeconds ? { fileName, format, durationSeconds: Number(durationSeconds) } : undefined,
     });
-    setError(!result.success);
+    setError(result.success ? "" : "Indiquez le fichier, le format et une durée positive, ou laissez les trois champs vides.");
     if (result.success) save(result.data);
   }
   function saveMarker(event: FormEvent<HTMLFormElement>, id?: string) {
@@ -85,7 +87,7 @@ export default function SequencePanel({ storyboard, scenes }: Readonly<{ storybo
         <p className="my-2 text-sm text-foreground-secondary">Repères et plans sont enregistrés dans le storyboard. Les bornes sont en images ; la fin est exclue.</p>
         <form onSubmit={saveSettings} className="flex flex-wrap items-end gap-2">
           <label className="grid gap-1 text-xs">Cadence (i/s)
-            <select className={field} name="rate" defaultValue={sequence.rate}>
+            <select className={field} name="rate" defaultValue={sequence.rate} disabled={rateLocked}>
               {Object.keys(frameRates).map((rate) => <option key={rate}>{rate}</option>)}
             </select>
           </label>
@@ -100,7 +102,8 @@ export default function SequencePanel({ storyboard, scenes }: Readonly<{ storybo
           </label>
           <Button type="submit" size="sm" variant="secondary">Enregistrer les réglages</Button>
         </form>
-        {error && <p role="alert" className="text-sm">Indiquez le fichier, le format et une durée positive, ou laissez les trois champs vides.</p>}
+        {rateLocked && <p className="text-sm text-foreground-secondary">Cadence verrouillée pour conserver la synchronisation des repères et des coupes.</p>}
+        {error && <p role="alert" className="text-sm">{error}</p>}
         <h4 className="mb-2 mt-4 font-medium">Repères</h4>
         {[...sequence.markers, undefined].map((marker) => (
           <form key={marker?.id ?? "new-marker"} onSubmit={(event) => saveMarker(event, marker?.id)} className="mb-2 flex flex-wrap items-end gap-2">
@@ -126,6 +129,7 @@ export default function SequencePanel({ storyboard, scenes }: Readonly<{ storybo
             })}
           </fieldset>
         ))}
+        <SequenceChecks sequence={sequence} scenes={scenes} shots={shots} save={save} />
       </details>
     </Card>
   );

@@ -23,6 +23,8 @@ it("enregistre et restaure un repère modifié et un plan de moins de trois seco
   fireEvent.change(screen.getByLabelText("Nom du repère"), { target: { value: "Couplet" } });
   fireEvent.change(screen.getByLabelText("Position (image)"), { target: { value: "7" } });
   fireEvent.click(screen.getByRole("button", { name: "Ajouter un repère" }));
+  expect((screen.getByLabelText("Cadence (i/s)") as HTMLSelectElement).disabled).toBe(true);
+  expect(useStoryboardStore.getState().currentStoryboard?.sequence?.rate).toBe("25");
   fireEvent.change(screen.getAllByLabelText("Nom du repère")[0], { target: { value: "Refrain" } });
   fireEvent.click(screen.getByRole("button", { name: "Enregistrer le repère" }));
   fireEvent.change(screen.getByLabelText("Fin exclue (image)"), { target: { value: "25" } });
