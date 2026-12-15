@@ -59,3 +59,24 @@ describe("export FilmCraft", () => {
     expect(() => buildMontage(f)).toThrow("après la fin");
   });
 });
+
+describe("durée mesurée d’un rendu local", () => {
+  it("bloque une vidéo de 62 images prévue pour un plan de 75", () => {
+    const f = fixture(75);
+    const assets = new Map(f.assets);
+    assets.set("shared", { fileName: "rendu.mp4", size: 64, videoDurationSeconds: 62 / 25 });
+    expect(() => buildMontage({ ...f, assets })).toThrow("Plan A : rendu trop court ou illisible (62 images disponibles, 75 prévues)");
+  });
+
+  it("conserve le créneau et encode la durée disponible pour une prise plus longue", () => {
+    const f = fixture(75);
+    const assets = new Map(f.assets);
+    assets.set("shared", { fileName: "rendu.mp4", size: 64, videoDurationSeconds: 9 });
+    const output = buildMontage({ ...f, assets });
+    expect(output.warnings).toEqual(["Plan A : le rendu est plus long (225 images) et sera coupé à 75 images."]);
+    expect(output.otio.tracks.children[0].children[0]).toMatchObject({
+      source_range: { duration: { value: 75 } },
+      media_reference: { available_range: { duration: { value: 225 } } },
+    });
+  });
+});

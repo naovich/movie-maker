@@ -31,7 +31,17 @@ export interface Shot extends Image {
   storyboardSource?: {
     prompt: string;
     negativePrompt?: string;
-    variants: { id: string; angle_note?: string; prompt: string }[];
+    variants: { id: string; angle_note?: string; prompt: string; camera?: Record<string, unknown> }[];
+    metadata?: {
+      imageId: string;
+      aspectRatio?: string;
+      style?: string;
+      styleOverrides?: string;
+      beatImportance?: string;
+      camera?: Record<string, unknown>;
+      environment?: Record<string, unknown>;
+      characters?: Record<string, unknown>[];
+    };
   };
 }
 
