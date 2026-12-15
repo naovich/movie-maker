@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { zipSync, strToU8 } from "fflate";
 import type { Scene } from "../../../type/scene";
 import type { Shot } from "../../../type/shot";
 import { buildMontage, masterKey } from "../../domain/montageExport";
-import type { MontagePlan } from "../../domain/montageExport";
+import { readLocalVideoDuration } from "../../domain/localVideoDuration";
+import { archiveMontage } from "../../domain/montageArchive";
+import type { MontageAsset, MontagePlan } from "../../domain/montageExport";
 import type { Sequence } from "../../domain/sequence";
 import { useLibraryStore } from "../../stores/libraryStore";
 import { Button } from "../ui";
 
-function download(fileMap: Record<string, Uint8Array>) {
-  const bytes = zipSync(fileMap, { level: 0 });
+function download(bytes: Uint8Array) {
   const blob = new Blob([new Uint8Array(bytes)], { type: "application/zip" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
@@ -34,6 +34,8 @@ export default function MontageExportPanel({ sequence, title, scenes, shots }: R
       sceneId: scene.id, shotId: id, title: shot?.title || id,
       mediaId: shot?.externalRenders?.selectedMediaId ?? shot?.generatedVideoId ?? shot?.startImageId,
       notes: shot?.description,
+      prompt: shot?.storyboardSource?.prompt,
+      negativePrompt: shot?.storyboardSource?.negativePrompt,
       variants: shot?.storyboardSource?.variants,
       renderVersionIds: shot?.externalRenders?.mediaIds,
       mediaDurationSeconds: shot?.generatedVideoId && !shot.externalRenders?.selectedMediaId ? shot.generation?.duration : undefined,
@@ -51,22 +53,32 @@ export default function MontageExportPanel({ sequence, title, scenes, shots }: R
     setBusy(true);
     setMessage("");
     try {
-      const assets = new Map([...picked].map(([key, file]) => [key, { fileName: file.name, size: file.size }]));
+      const assets = new Map<string, MontageAsset>([...picked].map(([key, file]) => [key, { fileName: file.name, size: file.size }]));
+      // Probe each chosen video once, including externally selected renders.
+      for (const shot of shots) {
+        const id = shot.externalRenders?.selectedMediaId ?? shot.generatedVideoId;
+        if (!id || !sources.has(id)) continue;
+        const asset = assets.get(id);
+        const file = picked.get(id);
+        if (!asset || !file || asset.videoDurationSeconds !== undefined) continue;
+        try {
+          asset.videoDurationSeconds = await readLocalVideoDuration(file);
+        } catch {
+          throw new Error(`${shot.title || shot.id} : durée vidéo illisible. Sélectionnez un rendu lisible par ce navigateur.`);
+        }
+      }
       const bundle = buildMontage({ title, sequence, plans, assets });
       const media = bundle.manifest.media;
       const total = media.reduce((sum, item) => sum + (assets.get(item.id)?.size ?? 0), 0);
       if (total > 256 * 1024 * 1024) throw new Error("Cet export autonome est limité à 256 Mo.");
-      const files: Record<string, Uint8Array> = {
-        "sequence.otio": strToU8(JSON.stringify(bundle.otio, null, 2)),
-        "manifest.json": strToU8(JSON.stringify(bundle.manifest, null, 2)),
-      };
+      const bytesByMediaId = new Map<string, Uint8Array>();
       for (const item of media) {
         const file = picked.get(item.id);
         if (!file) throw new Error("Un média sélectionné est introuvable.");
-        files[item.path] = new Uint8Array(await file.arrayBuffer());
+        bytesByMediaId.set(item.id, new Uint8Array(await file.arrayBuffer()));
       }
-      download(files);
-      setMessage("Dossier téléchargé. Décompressez-le avant d’ouvrir sequence.otio dans FilmCraft (ou EffectCraft pour un plan seul).");
+      download(archiveMontage(bundle, bytesByMediaId));
+      setMessage(["Dossier téléchargé. Décompressez-le avant d’ouvrir sequence.otio dans FilmCraft (ou EffectCraft pour un plan seul).", ...bundle.warnings].join(" "));
     } catch (issue) {
       setMessage(issue instanceof Error ? issue.message : "Export impossible.");
     } finally {

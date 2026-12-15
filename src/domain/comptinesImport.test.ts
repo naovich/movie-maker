@@ -28,6 +28,39 @@ describe("adaptateur Comptines", () => {
     expect((await previewComptines(sample, "project-2")).storyboard.id).not.toBe(preview.storyboard.id);
   });
 
+  it("préserve format, caméra, décor, participants et identifiant source sans ajouter de plan", async () => {
+    const source = {
+      ...sample, style: "Papier découpé", aspect_ratio: "9:16",
+      beats: [{ ...sample.beats[0], importance: "forte" }, sample.beats[1]],
+      images: [
+        {
+          ...sample.images[0],
+          style_overrides: "Couleurs froides",
+          camera: { shot: "wide", angle: "high", lens: "24mm" },
+          environment: { time_of_day: "dawn", lighting: "soft" },
+          characters: [{ name: "Guide", action: "waves" }],
+          variants: [{ id: "a", prompt: "Autre angle", angle_note: "Contrechamp", camera: { angle: "low" }, extra: "ignoré" }],
+        },
+        sample.images[1],
+        sample.images[2],
+      ],
+    };
+    const preview = await previewComptines(source, "project-1");
+    expect(preview.shots).toHaveLength(3);
+    expect(preview.shots[0].aspectRatio).toBe("9:16");
+    expect(preview.shots[0].storyboardSource?.metadata).toEqual({
+      imageId: "c1", aspectRatio: "9:16", style: "Papier découpé",
+      styleOverrides: "Couleurs froides", beatImportance: "forte",
+      camera: { shot: "wide", angle: "high", lens: "24mm" },
+      environment: { time_of_day: "dawn", lighting: "soft" },
+      characters: [{ name: "Guide", action: "waves" }],
+    });
+    expect(preview.shots[0].storyboardSource?.variants[0].camera).toEqual({ angle: "low" });
+    expect(preview.warnings).toContain("Champs non importés : variante.extra.");
+    // Exact same storyboard remains deduplicated against imports done before this metadata support.
+    expect(preview.storyboard.id).toBe((await previewComptines(sample, "project-1")).storyboard.id);
+  });
+
   it("signale un début sans image et une scène sans image dans l’aperçu", async () => {
     const preview = await previewComptines({
       ...sample, images: [{ ...sample.images[1], timestamp_sec: 1 }],

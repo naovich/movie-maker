@@ -8,6 +8,8 @@ export interface MontagePlan extends Pick<TimedShot, "sceneId" | "shotId"> {
   title: string;
   mediaId?: string;
   notes?: string;
+  prompt?: string;
+  negativePrompt?: string;
   variants?: { id: string; angle_note?: string; prompt: string }[];
   renderVersionIds?: string[];
   mediaDurationSeconds?: number;
@@ -16,6 +18,7 @@ export interface MontagePlan extends Pick<TimedShot, "sceneId" | "shotId"> {
 export interface MontageAsset {
   fileName: string;
   size: number;
+  videoDurationSeconds?: number;
 }
 
 export interface MontageInput {
@@ -66,23 +69,35 @@ export function buildMontage({ title, sequence, plans, assets }: MontageInput) {
     return entry;
   }
 
-  function clip(name: string, key: string, duration: number, metadata: Record<string, string>) {
+  function clip(name: string, key: string, duration: number, metadata: Record<string, string>, available = duration) {
     return {
       OTIO_SCHEMA: "Clip.1", name, source_range: range(duration), metadata,
       media_reference: {
         OTIO_SCHEMA: "ExternalReference.1", name,
-        target_url: bind(key).path, available_range: range(duration), metadata: {},
+        target_url: bind(key).path, available_range: range(available), metadata: {},
       },
       effects: [], markers: [],
     };
   }
 
+  const warnings: string[] = [];
   const edits = sequence.shots.filter((shot) => samples.has(shotKey(shot))).map((shot) => {
     const plan = samples.get(shotKey(shot))!;
+    const duration = shot.end - shot.start;
+    const measured = assets.get(plan.mediaId!)?.videoDurationSeconds;
+    const available = measured === undefined ? duration : Math.floor(measured * fps + 1e-6);
+    if (!Number.isSafeInteger(available) || available < duration) {
+      throw new Error(`${plan.title} : rendu trop court ou illisible (${available} images disponibles, ${duration} prévues).`);
+    }
+    if (available - duration > 1) warnings.push(`${plan.title} : le rendu est plus long (${available} images) et sera coupé à ${duration} images.`);
     return {
       start: shot.start, end: shot.end,
-      item: clip(plan.title, plan.mediaId!, shot.end - shot.start, { sceneId: shot.sceneId, shotId: shot.shotId }),
-      shot: { ...shot, title: plan.title, mediaId: plan.mediaId, notes: plan.notes, variants: plan.variants, renderVersionIds: plan.renderVersionIds },
+      item: clip(plan.title, plan.mediaId!, duration, { sceneId: shot.sceneId, shotId: shot.shotId }, available),
+      shot: {
+        ...shot, title: plan.title, mediaId: plan.mediaId, notes: plan.notes,
+        prompt: plan.prompt, negativePrompt: plan.negativePrompt,
+        variants: plan.variants, renderVersionIds: plan.renderVersionIds,
+      },
     };
   });
   const gaps = (sequence.intentionalGaps ?? []).map((gap) => ({
@@ -107,7 +122,7 @@ export function buildMontage({ title, sequence, plans, assets }: MontageInput) {
     tracks: { OTIO_SCHEMA: "Stack.1", name: "Séquence", children, markers, metadata: {}, effects: [] },
   };
   return {
-    otio,
+    otio, warnings,
     manifest: {
       ...version, title, cadence: frameRates[sequence.rate], durationFrames,
       markers: sequence.markers, audioMaster: sequence.master, shots: edits.map(({ shot }) => shot),

@@ -38,3 +38,25 @@ it("rattache le MP4 au plan, le sélectionne et conserve le média d’origine",
   expect(useShotLibraryStore.getState().shots[0].externalRenders?.mediaIds).toEqual([]);
   expect(useLibraryStore.getState().items[0].id).toBe("effet");
 });
+
+it("compare deux prises sans les remplacer et signale un fichier illisible", () => {
+  const shot = {
+    ...createEmptyShot("p", 1, () => "s"),
+    externalRenders: { mediaIds: ["a", "b", "absent"], selectedMediaId: "a" },
+  };
+  useLibraryStore.setState({ items: ["a", "b"].map((id) => ({
+    id, name: `Prise ${id}`, type: "video", url: `https://example.test/${id}.mp4`,
+    createdAt: "2026-01-01", tags: [], source: "imported", projectId: "p",
+  })) });
+  render(<ShotRenderPicker shot={shot} />);
+  expect(screen.queryByLabelText("Aperçu de Prise a")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Voir l’aperçu de Prise a" }));
+  fireEvent.click(screen.getByRole("button", { name: "Voir l’aperçu de Prise b" }));
+  expect(screen.getByLabelText("Aperçu de Prise a").getAttribute("src")).toContain("a.mp4");
+  const second = screen.getByLabelText("Aperçu de Prise b");
+  expect(second.getAttribute("src")).toContain("b.mp4");
+  fireEvent.error(second);
+  expect(screen.getByRole("status").textContent).toContain("Fichier introuvable ou illisible : Prise b");
+  expect(screen.getByText("Média manquant · absent", { selector: "span" })).toBeTruthy();
+  expect((screen.getByLabelText("Rendu sélectionné pour le montage") as HTMLSelectElement).value).toBe("a");
+});

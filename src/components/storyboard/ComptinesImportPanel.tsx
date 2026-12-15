@@ -54,6 +54,9 @@ export default function ComptinesImportPanel({ projectId }: Readonly<{ projectId
       </label>
       {preview && <section className="space-y-2" aria-label="Aperçu de l’import">
         <p>{preview.storyboard.title} · {preview.scenes.length} scènes · {preview.shots.length} plans</p>
+        {preview.shots[0]?.storyboardSource?.metadata?.aspectRatio && (
+          <p className="text-sm">Format d’origine : {preview.shots[0].storyboardSource.metadata.aspectRatio}</p>
+        )}
         <ul className="text-sm">{preview.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
         <Button size="sm" onClick={apply}>Créer le storyboard</Button>
       </section>}
